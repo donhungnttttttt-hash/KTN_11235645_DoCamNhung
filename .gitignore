@@ -102,3 +102,29 @@ Backend/.idea/
 
 # Private snapshots and local checks for legacy Ticket reconciliation.
 /var/legacy-ticket-20261121/
+
+# Reviewed local browser profiles and document work files (12/12/2026).
+# Keep these files on disk; publish source and reviewed documentation separately.
+/var/status-id-history-chrome/
+/var/status-colors/
+/var/nhungchuan-20261211/
+/var/nhungchuan-312-20261211/
+/var/nhungchuan-polish-20261211/
+/var/nhungchuan-toc3-20261211/
+/var/report-comparison-20261126/
+/var/report-v4/
+/var/sequence-review-20261210/
+/var/thesis-26tables-20261211/
+/var/thesis-a-final-20261211/
+/var/thesis-appendix-20261211/
+/var/thesis-bibliography-20261211/
+/var/thesis-caption-tms-20261211/
+/var/thesis-final-20261211/
+/var/thesis-format-20261211/
+/var/thesis-remove-intro-20261211/
+/var/thesis-restore-20261211/
+/var/thesis-slides-20261123/
+/var/thesis-sources-20261211/
+/var/thesis-standard-audit-20261211/
+/var/thesis-status-20261211/
+/var/thesis-tms-abbreviation-20261211/

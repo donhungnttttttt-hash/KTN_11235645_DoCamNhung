@@ -9,6 +9,11 @@
     "scope": "All current Backend/Frontend source, migrations, workbooks, preparation script and repository documentation; local var artifacts, dependencies and secrets excluded",
     "verification": "Remote branch verified by ls-remote; frontend1521 PASS and build PASS; latest backend results794 PASS/5 conditional skip after rerunning8 corrected MVC tests; staged diff and credential-pattern scan passed; no new coverage/native integration run",
     "report": "docs/reviews/2026-12-12-source-push.md",
+    "localArtifactsFollowup": {
+      "status": "DONE",
+      "scope": "Add explicit ignores for23 reviewed local var directories previously left visible in Source Control",
+      "verification": "2723 files preserved with unchanged sizes and modification times;2057 Chrome profile/cache files and666 document artifacts;0 remaining untracked files;git diff --check PASS;no application test rerun for ignore/docs-only change"
+    },
     "committed": true,
     "pushed": true,
     "remainingRequiredWork": []

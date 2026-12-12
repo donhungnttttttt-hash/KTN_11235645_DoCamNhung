@@ -23,3 +23,9 @@ The user requested all current code to be pushed to the working branch. Commit `
 Dependencies, secrets, logs/build outputs, database backups, Chrome profiles and temporary var artifacts remain local. All source files outside var were included. Statements saying not committed/pushed in earlier reports describe their historical state; this handover records publication of the current source.
 
 Skills: git-workflow-and-versioning, systematic-debugging and verification-before-completion. No required source work remains for this push request.
+
+## Follow-up: remaining Source Control entries
+
+The user reported more than 2,000 remaining Changes after the source push. Inspection found 2,723 untracked files, all under var: 2,057 Chrome profile/cache files and 666 document-processing artifacts (Word/PDF copies, images, manifests and temporary helpers). Source files were already committed and synchronized; the earlier handover had omitted ignore rules for these local directories.
+
+Added explicit .gitignore entries for the 23 reviewed directories instead of ignoring all of var. Verification: all 2,723 original files still exist with unchanged sizes and modification times; no untracked files remain; git diff --check passes. No application code or data changed, so application tests and coverage were not rerun. Skill: git-workflow-and-versioning.
