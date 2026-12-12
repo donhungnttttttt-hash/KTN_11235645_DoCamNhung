@@ -1,6 +1,18 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-12",
+  "sourcePush20261212": {
+    "status": "DONE",
+    "branch": "system-design",
+    "remote": "origin",
+    "sourceCommit": "6b23c95db3fae1e7437e05b63e89c1fc4ad2e7d3",
+    "scope": "All current Backend/Frontend source, migrations, workbooks, preparation script and repository documentation; local var artifacts, dependencies and secrets excluded",
+    "verification": "Remote branch verified by ls-remote; frontend1521 PASS and build PASS; latest backend results794 PASS/5 conditional skip after rerunning8 corrected MVC tests; staged diff and credential-pattern scan passed; no new coverage/native integration run",
+    "report": "docs/reviews/2026-12-12-source-push.md",
+    "committed": true,
+    "pushed": true,
+    "remainingRequiredWork": []
+  },
   "fileActionsAssignment20261212": {
     "status": "DONE",
     "scope": "Move workbook actions to file rows and result filter into status header; show current case assignees in file list; display assigned ranges and support successive additive claims with success feedback and cleared input",

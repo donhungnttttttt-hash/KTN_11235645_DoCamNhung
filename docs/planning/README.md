@@ -1,3 +1,5 @@
+B?n giao source 12/12/2026: ?? push to?n b? code v? t?i li?u hi?n t?i l?n `origin/system-design`, commit `6b23c95`. Frontend 1.521 PASS, build PASS; k?t qu? backend m?i nh?t 794 PASS/5 skip sau ch?y l?i nh?m ?? s?a. [Chi ti?t ki?m ch?ng v? ph?m vi b?n giao](../reviews/2026-12-12-source-push.md). C?c d?ng ch?a commit/push b?n d??i l? ghi nh?n l?ch s?.
+
 Thao tác file và phân công 12/12/2026: đưa xuất/tải gốc ra danh sách file; lọc ở cột Trạng thái; sửa tên người nhận case ngoài danh sách; popup hiện phạm vi hiện tại, báo thành công và xóa ô để nhận thêm. 97 frontend, 9 backend tests, build và Chrome PASS; dữ liệu cũ không đổi. [Bằng chứng và giới hạn](../reviews/2026-12-12-file-actions-assignment.md). Chưa commit/push.
 
 Co giãn bảng test case 12/12/2026: sửa MT & Ver tràn sang Status bằng giới hạn chiều rộng từng cột và context co theo ô. 85 test, build và Chrome 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-12-12-testing-grid-resize.md). Không đổi dữ liệu; chưa commit/push.
