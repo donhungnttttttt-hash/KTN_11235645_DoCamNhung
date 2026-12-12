@@ -4,6 +4,7 @@ import {render,screen,fireEvent,within,waitFor} from '@testing-library/react';
 import {TicketActionComposer} from './TicketActionComposer';
 import {FeatureIssueBoard} from './FeatureIssueBoard';
 import {DraftAttachments,TicketAttachments} from './TicketAttachments';
+import {ticketColumns} from './ticketWorkflow';
 const item={id:1,key:'T-1',type:'BUG',version:2,canComment:true,canEdit:true,canAssign:true,allowedTransitions:[]};
 const directory={canManage:true,currentUserId:'self',members:[{membershipId:5,userId:'self',displayName:'Tôi',projectRole:'PM',duties:[]}],milestones:[{id:9,name:'Release 1'}]};
 afterEach(()=>vi.unstubAllGlobals());
@@ -30,7 +31,7 @@ it('selects an allowed completion reason directly and confirms before closing th
  expect(within(reasons).queryByRole('option',{name:'Không được hỗ trợ'})).toBeNull();
  fireEvent.change(reasons,{target:{value:'FIXED'}});
  expect(screen.getByLabelText('Trạng thái mới')).toHaveValue('CLOSED');
- expect(screen.getByLabelText('Trạng thái mới').parentElement.querySelector('.ticket-selected-status-dot')).toHaveStyle({backgroundColor:'#22c55e'});
+ expect(screen.getByLabelText('Trạng thái mới').parentElement.querySelector('.ticket-selected-status-dot')).toHaveStyle({backgroundColor:ticketColumns.find(column=>column.id==='fixed').color});
  fireEvent.click(screen.getByRole('button',{name:'Đăng',exact:true}));expect(api.action).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Xác nhận cập nhật'}));
  await waitFor(()=>expect(api.action).toHaveBeenCalledWith(1,1,expect.objectContaining({state:'CLOSED',closureReason:'FIXED'}),expect.anything()));

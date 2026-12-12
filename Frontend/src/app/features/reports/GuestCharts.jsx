@@ -32,7 +32,7 @@ export function TrendChart({rows,series,label}){
 }
 export function QualityChart({metrics}){
  const {t,number}=useGuestLanguage();
- const items=[['OK','ok','#13b78a'],['NG','ng','#e55a63'],['P','pending','#f4bb46'],['NA','na','#7d8b99'],['Unexecuted','notRun','#c0c7cb']];
- let cursor=0;const stops=items.map(([,key,color])=>{const start=cursor;cursor+=metrics.total?metrics[key]/metrics.total*100:0;return `${color} ${start}% ${cursor}%`;});
- return <div className="gd-quality"><div className="gd-donut" role="img" aria-label={t("Trạng thái {0} case",{0:(number(metrics.total))})} style={{background:metrics.total?`conic-gradient(${stops.join(',')})`:'#e8eeee'}}><div><strong>{number(metrics.total)}</strong><span>{t("test case")}</span></div></div><dl>{items.map(([label,key,color])=><div key={key}><dt><i style={{background:color}}/>{t(label)}</dt><dd>{number(metrics[key])}<small>{metrics.total?number(metrics[key]*100/metrics.total):0}%</small></dd></div>)}</dl></div>;
+ const items=[['OK','ok','var(--color-result-ok)'],['NG','ng','var(--color-result-ng)'],['P','pending','var(--color-result-pending)'],['Fixed','fixed','var(--color-result-fixed)'],['NA','na','var(--color-result-na)'],['Unexecuted','notRun','var(--color-result-not-run)']];
+ let cursor=0;const stops=items.map(([,key,color])=>{const start=cursor;cursor+=metrics.total?(metrics[key]??0)/metrics.total*100:0;return `${color} ${start}% ${cursor}%`;});
+ return <div className="gd-quality"><div className="gd-donut" role="img" aria-label={t("Trạng thái {0} case",{0:(number(metrics.total))})} style={{background:metrics.total?`conic-gradient(${stops.join(',')})`:'#e8eeee'}}><div><strong>{number(metrics.total)}</strong><span>{t("test case")}</span></div></div><dl>{items.map(([label,key,color])=><div key={key}><dt><i style={{background:color}}/>{t(label)}</dt><dd>{number((metrics[key]??0))}<small>{metrics.total?number((metrics[key]??0)*100/metrics.total):0}%</small></dd></div>)}</dl></div>;
 }

@@ -25,6 +25,9 @@ import vn.syp.tms.shared.search.MultiWordSearch;
 @Service
 @Transactional
 public class FeatureService {
+    private static final String SELECTED_CATALOGUES = ",selected_environment_id AS selectedEnvironmentId,selected_test_version_id AS selectedTestVersionId,"
+            + "(SELECT e.name FROM feature_test_environments e WHERE e.project_id=testing_features.project_id AND e.feature_id=testing_features.id AND e.id=selected_environment_id) AS selectedEnvironmentName,"
+            + "(SELECT v.name FROM feature_test_versions v WHERE v.project_id=testing_features.project_id AND v.feature_id=testing_features.id AND v.id=selected_test_version_id) AS selectedTestVersionName";
     private final JdbcTemplate db;
     private final ProjectService projects;
     private final IdentityService identity;
@@ -58,7 +61,7 @@ public class FeatureService {
         return new Actor(pm,num(members.getFirst(),"id"));
     }
     private Map<String,Object> feature(long p,long f,boolean lock) {
-        var rows=db.queryForList("SELECT id,project_id AS projectId,name,environment,description,archived_at AS archivedAt,lock_version AS version,created_at AS createdAt,updated_at AS updatedAt FROM testing_features WHERE project_id=? AND id=?"+(lock?" FOR UPDATE":""),p,f);
+        var rows=db.queryForList("SELECT id,project_id AS projectId,name,environment,description,archived_at AS archivedAt,lock_version AS version,created_at AS createdAt,updated_at AS updatedAt"+SELECTED_CATALOGUES+" FROM testing_features WHERE project_id=? AND id=?"+(lock?" FOR UPDATE":""),p,f);
         if(rows.isEmpty())throw missing();return rows.getFirst();
     }
     private void active(Map<String,Object> value) {if(value.get("archivedAt")!=null)fail(409,"ARCHIVED","Đợt kiểm thử hoặc file đã lưu trữ.");}
@@ -94,6 +97,7 @@ public class FeatureService {
         var rows=db.queryForList("SELECT deleted_at FROM feature_test_versions WHERE project_id=? AND feature_id=? AND id=? FOR UPDATE",p,f,id);
         if(rows.isEmpty())throw missing();
         if(rows.getFirst().get("deleted_at")!=null)return;
+        db.update("UPDATE testing_features SET selected_test_version_id=NULL,lock_version=lock_version+1,updated_by=?,updated_at=UTC_TIMESTAMP(6) WHERE project_id=? AND id=? AND selected_test_version_id=?",actor,p,f,id);
         db.update("UPDATE feature_test_versions SET deleted_at=UTC_TIMESTAMP(6),deleted_by=? WHERE project_id=? AND feature_id=? AND id=?",actor,p,f,id);
         db.update("INSERT INTO project_audit(project_id,actor_id,entity_type,entity_id,action,occurred_at) VALUES(?,?,'FEATURE_TEST_VERSION',?,'DELETE',UTC_TIMESTAMP(6))",p,actor,id);
     }
@@ -119,6 +123,7 @@ public class FeatureService {
         var rows=db.queryForList("SELECT deleted_at FROM feature_test_environments WHERE project_id=? AND feature_id=? AND id=? FOR UPDATE",p,f,id);
         if(rows.isEmpty())throw missing();
         if(rows.getFirst().get("deleted_at")!=null)return;
+        db.update("UPDATE testing_features SET selected_environment_id=NULL,lock_version=lock_version+1,updated_by=?,updated_at=UTC_TIMESTAMP(6) WHERE project_id=? AND id=? AND selected_environment_id=?",actor,p,f,id);
         db.update("UPDATE feature_test_environments SET deleted_at=UTC_TIMESTAMP(6),deleted_by=? WHERE project_id=? AND feature_id=? AND id=?",actor,p,f,id);
         db.update("INSERT INTO project_audit(project_id,actor_id,entity_type,entity_id,action,occurred_at) VALUES(?,?,'FEATURE_TEST_ENVIRONMENT',?,'DELETE',UTC_TIMESTAMP(6))",p,actor,id);
     }
@@ -158,7 +163,7 @@ public class FeatureService {
         if(through!=null){where+=" AND created_at<?";args.add(creationDateStartUtc(through.plusDays(1)));}
         long total=Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM testing_features"+where,Long.class,args.toArray()));
         args.add(size);args.add((long)page*size);
-        var items=db.queryForList("SELECT id,project_id AS projectId,name,environment,description,archived_at AS archivedAt,lock_version AS version,created_at AS createdAt,updated_at AS updatedAt FROM testing_features"+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",args.toArray());
+        var items=db.queryForList("SELECT id,project_id AS projectId,name,environment,description,archived_at AS archivedAt,lock_version AS version,created_at AS createdAt,updated_at AS updatedAt"+SELECTED_CATALOGUES+" FROM testing_features"+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",args.toArray());
         for(var item:items)item.putAll(metrics(p,num(item,"id"),null));
         return page(items,total,page,size);
     }
@@ -183,6 +188,16 @@ public class FeatureService {
         writer(p,actor,true);String payload=encode(input);var replay=replay(p,actor,input.requestKey().toString(),"FEATURE_CREATE",payload);if(replay!=null)return replay;
         long id=insert("INSERT INTO testing_features(project_id,name,environment,description,created_by,updated_by,created_at,updated_at) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))",p,input.name().trim(),input.environment().trim(),input.description().trim(),actor,actor);
         var result=get(p,actor,id);remember(p,id,null,actor,input.requestKey().toString(),"FEATURE_CREATE",payload,result);return result;
+    }
+    public Map<String,Object> selectCatalogues(long p,String actor,long f,FeatureDtos.CatalogueSelection input) {
+        writer(p,actor,true);var previous=feature(p,f,true);active(previous);version(previous,input.expectedVersion());
+        if(input.environmentId()!=null&&db.queryForList("SELECT id FROM feature_test_environments WHERE project_id=? AND feature_id=? AND id=? AND deleted_at IS NULL FOR UPDATE",p,f,input.environmentId()).isEmpty())
+            fail(422,"INVALID_TEST_ENVIRONMENT","Môi trường không còn khả dụng trong Đợt kiểm thử.");
+        if(input.testVersionId()!=null&&db.queryForList("SELECT id FROM feature_test_versions WHERE project_id=? AND feature_id=? AND id=? AND deleted_at IS NULL FOR UPDATE",p,f,input.testVersionId()).isEmpty())
+            fail(422,"INVALID_TEST_VERSION","Version không còn khả dụng trong Đợt kiểm thử.");
+        db.update("UPDATE testing_features SET selected_environment_id=?,selected_test_version_id=?,lock_version=lock_version+1,updated_by=?,updated_at=UTC_TIMESTAMP(6) WHERE project_id=? AND id=?",input.environmentId(),input.testVersionId(),actor,p,f);
+        db.update("INSERT INTO project_audit(project_id,actor_id,entity_type,entity_id,action,occurred_at) VALUES(?,?,'TESTING_FEATURE',?,'CATALOGUE_SELECTION',UTC_TIMESTAMP(6))",p,actor,f);
+        return feature(p,f,false);
     }
     public Map<String,Object> update(long p,String actor,long f,FeatureDtos.Update input) {
         writer(p,actor,true);var previous=feature(p,f,true);active(previous);version(previous,input.expectedVersion());
@@ -211,8 +226,8 @@ public class FeatureService {
         var search=MultiWordSearch.sql(keyword,"file_name");where+=search.sql();args.addAll(search.args());
         long total=Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM import_batches"+where,Long.class,args.toArray()));
         args.add(size);args.add((long)page*size);
-        var items=db.queryForList("SELECT id,feature_id AS featureId,file_name AS fileName,sheet_name AS sheetName,mapping_version AS format,lock_version AS version,archived_at AS archivedAt,created_at AS createdAt,committed_at AS updatedAt,(source_workbook IS NOT NULL) AS hasSourceFile FROM import_batches"+where+" ORDER BY id DESC LIMIT ? OFFSET ?",args.toArray());
-        for(var item:items){long id=num(item,"id");item.putAll(metrics(p,f,id));item.put("canRestore",archived&&blocked.isEmpty());item.put("restoreBlockedReason",archived?blocked:"");item.put("assignees",ownerRows(p,id));}
+        var items=db.queryForList("SELECT id,feature_id AS featureId,file_name AS fileName,sheet_name AS sheetName,mapping_version AS format,lock_version AS version,archived_at AS archivedAt,created_at AS createdAt,committed_at AS updatedAt,(source_workbook IS NOT NULL) AS hasSourceFile FROM import_batches"+where+" ORDER BY committed_at ASC,id ASC LIMIT ? OFFSET ?",args.toArray());
+        for(var item:items){long id=num(item,"id");item.putAll(metrics(p,f,id));item.put("canRestore",archived&&blocked.isEmpty());item.put("restoreBlockedReason",archived?blocked:"");item.put("assignees",ownerRows(p,id));item.put("caseAssignees",caseAssignees(p,id));}
         return page(items,total,page,size);
     }
     @Transactional(readOnly=true)
@@ -222,11 +237,11 @@ public class FeatureService {
         if(docs.isEmpty())throw missing();long f=num(docs.getFirst(),"feature_id");
         Map<String,Object> detail=json.convertValue(documents.get(p,actor,d),new TypeReference<LinkedHashMap<String,Object>>(){});
         @SuppressWarnings("unchecked") Map<String,Object> summary=(Map<String,Object>)detail.get("document");
-        summary.putAll(docs.getFirst());summary.remove("feature_id");summary.put("featureId",f);summary.put("featureName",feature(p,f,false).get("name"));summary.putAll(metrics(p,f,d));
+        summary.putAll(docs.getFirst());summary.remove("feature_id");summary.put("featureId",f);var parent=feature(p,f,false);summary.put("featureName",parent.get("name"));summary.put("selectedEnvironmentId",parent.get("selectedEnvironmentId"));summary.putAll(metrics(p,f,d));
         var assignments=assignmentRows(p,d);Map<Long,Map<String,Object>> byRow=new HashMap<>();for(var a:assignments)byRow.put(num(a,"rowId"),a);
         boolean manager=projects.isGlobalAdmin(actor)||isProjectPm(p,actor);Long self=membership(p,actor);
         boolean projectActive=Objects.requireNonNull(db.queryForObject("SELECT archived_at IS NULL FROM projects WHERE id=?",Boolean.class,p));
-        boolean writable=projectActive&&summary.get("archivedAt")==null&&feature(p,f,false).get("archivedAt")==null;
+        boolean writable=projectActive&&summary.get("archivedAt")==null&&parent.get("archivedAt")==null;
         @SuppressWarnings("unchecked") var rows=(List<Map<String,Object>>)detail.get("rows");
         boolean canTest=writable&&(manager||(self!=null&&eligible(p,self)));
         for(var row:rows){var a=byRow.get(((Number)row.get("rowId")).longValue());if(a!=null)row.putAll(a);row.put("canUpdateResult",canTest&&!Boolean.TRUE.equals(row.get("archived")));}
@@ -301,6 +316,9 @@ public class FeatureService {
     private List<Map<String,Object>> ownerRows(long p,long d) {
         return db.queryForList("SELECT o.membership_id AS membershipId,u.display_name AS name FROM test_document_owners o JOIN project_memberships m ON m.project_id=o.project_id AND m.id=o.membership_id JOIN identity_users u ON u.id=m.user_id WHERE o.project_id=? AND o.document_id=? ORDER BY u.display_name,o.membership_id",p,d);
     }
+    private List<Map<String,Object>> caseAssignees(long p,long d) {
+        return db.queryForList("SELECT DISTINCT u.id AS userId,m.id AS membershipId,u.display_name AS name FROM test_document_assignments a LEFT JOIN project_memberships assigned ON assigned.project_id=a.project_id AND assigned.id=a.assignee_membership_id JOIN identity_users u ON u.id=COALESCE(a.assignee_user_id,assigned.user_id) LEFT JOIN project_memberships m ON m.project_id=a.project_id AND m.user_id=u.id WHERE a.project_id=? AND a.document_id=? ORDER BY u.display_name,u.id",p,d);
+    }
     @Transactional(readOnly=true)
     public Map<String,Object> owners(long p,String actor,long d) {
         projects.requireReadAccess(p,actor);
@@ -370,7 +388,7 @@ public class FeatureService {
         writer(p,actor,false);var document=lockDocument(p,d);
         var rows=db.queryForList("SELECT assignee_membership_id FROM test_document_assignments WHERE project_id=? AND document_id=? AND row_id=? FOR UPDATE",p,d,row);
         if(rows.isEmpty())throw missing();
-        if(!Set.of("UNEXECUTED","OK","NG","P","NA").contains(input.status()))fail(422,"INVALID_STATUS","Status không hợp lệ.");
+        if(!Set.of("UNEXECUTED","OK","NG","P","FIXED","NA").contains(input.status()))fail(422,"INVALID_STATUS","Status không hợp lệ.");
         if(input.testVersionId()==null&&new CaseExecutionContextService(db,json).read(p,row).get("testVersionId")==null&&!testVersions(p,actor,num(document,"featureId")).isEmpty())
             fail(422,"TEST_VERSION_REQUIRED","Chọn version test và ngày thực hiện trước khi ghi kết quả.");
         var saved=documents.updateResult(p,actor,d,row,input);

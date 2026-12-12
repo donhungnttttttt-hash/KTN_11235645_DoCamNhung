@@ -245,7 +245,7 @@ it('a late generic identity read cannot render the departed QA in the current pr
 // FR11: the historical direct components above remain compatibility coverage.
 // Active QA creation now belongs to a copied Feature case, never to old run/group URLs.
 const copiedCase={featureName:'Đợt kiểm thử copied A',fileName:'A.xlsx',caseNo:'CASE-2',caseReference:'CASE-2',revisionId:12,resultVersion:3,title:'Imported condition',steps:'Open drawing',expectedResult:'Icon visible'};
-function currentApi(){return {options:vi.fn().mockResolvedValue({assignees:[{membershipId:11,displayName:'Contact'}]}),context:vi.fn().mockResolvedValue(copiedCase),create:vi.fn().mockResolvedValue({id:77,type:'QA',key:'REAL-77'}),list:vi.fn().mockResolvedValue({items:[],totalItems:0,totalPages:0})};}
+function currentApi(){return {options:vi.fn().mockResolvedValue({assignees:[{membershipId:11,displayName:'Contact'}]}),context:vi.fn().mockResolvedValue(copiedCase),create:vi.fn().mockResolvedValue({id:77,type:'QA',key:'REAL-77'}),list:vi.fn().mockResolvedValue({items:[],totalItems:0,totalPages:0}),caseLinks:vi.fn().mockResolvedValue({items:[],totalItems:0,totalPages:0,openItems:0})};}
 const sourceProps={projectId:1,featureId:42,documentId:7,row:{rowId:1001,caseId:501}};
 async function fillCurrentQa(){
  await waitFor(()=>expect(screen.getByLabelText('Tiêu đề')).toHaveValue(copiedCase.title));
@@ -290,19 +290,19 @@ it('pending QA submits are locked and a departed project cannot accept late save
  view.rerender(<FeatureIssueForm {...sourceProps} projectId={2} api={api} onSaved={saved}/>);await act(async()=>pending.resolve({id:77,type:'QA'}));expect(saved).not.toHaveBeenCalled();
 });
 it('the current case Ticket action creates QA then closes to the same case and refreshes only that context',async()=>{
- const api=currentApi(),refresh=vi.fn();api.list.mockResolvedValueOnce({items:[],totalItems:0,totalPages:0}).mockResolvedValue({items:[{id:77,key:'REAL-77',title:'Question',type:'QA',status:'closed'}],totalItems:1,totalPages:1});
+ const api=currentApi(),refresh=vi.fn();api.caseLinks.mockResolvedValueOnce({items:[],totalItems:0,totalPages:0,openItems:0}).mockResolvedValue({items:[{id:77,key:'REAL-77',title:'Question',type:'QA',status:'new'}],totalItems:1,totalPages:1,openItems:1});
  render(<CaseIssueAction {...sourceProps} api={api} refresh={refresh}/>);const badge=await screen.findByRole('button',{name:'Ticket (0)'});fireEvent.click(badge);fireEvent.click(screen.getByRole('button',{name:'Tạo Ticket từ case'}));await fillCurrentQa();fireEvent.click(screen.getByRole('button',{name:'Lưu Ticket'}));
  await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Tạo Ticket từ case'})).toBeNull());expect(refresh).toHaveBeenCalledOnce();expect(badge).toHaveFocus();await screen.findByRole('button',{name:'Ticket (1)'});
- expect(api.list).toHaveBeenLastCalledWith(1,{featureId:42,documentId:7,rowId:1001,page:0,size:20},expect.anything());expect(qaApi.create).not.toHaveBeenCalled();
+ expect(api.caseLinks).toHaveBeenLastCalledWith(1,{featureId:42,documentId:7,rowId:1001,page:0,size:20},expect.anything());expect(qaApi.create).not.toHaveBeenCalled();
 });
 it('DEV case Ticket preview remains readable with closed QA and no create form/action',async()=>{
- const api=currentApi();api.list.mockResolvedValue({items:[{id:77,key:'REAL-77',title:'Closed QA',type:'QA',status:'closed'}],totalItems:1,totalPages:1});render(<CaseIssueAction {...sourceProps} api={api} canCreate={false}/>);
- fireEvent.click(await screen.findByRole('button',{name:'Ticket (1)'}));expect(screen.getByRole('button',{name:'REAL-77 · Closed QA'})).toBeVisible();expect(screen.queryByRole('button',{name:'Tạo Ticket từ case'})).toBeNull();expect(api.create).not.toHaveBeenCalled();
- expect(api.list.mock.calls[0][1]).not.toHaveProperty('status');
+ const api=currentApi();api.caseLinks.mockResolvedValue({items:[{id:77,key:'REAL-77',title:'Closed QA',type:'QA',status:'closed',finalized:true}],totalItems:1,totalPages:1,openItems:0});render(<CaseIssueAction {...sourceProps} api={api} canCreate={false}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Ticket (0)'}));expect(screen.getByRole('button',{name:'REAL-77 · Closed QA'})).toBeVisible();expect(screen.queryByRole('button',{name:'Tạo Ticket từ case'})).toBeNull();expect(api.create).not.toHaveBeenCalled();
+ expect(api.caseLinks.mock.calls[0][1]).not.toHaveProperty('status');
 });
 it('a failed Ticket badge read retries in place without creating QA',async()=>{
- const api=currentApi();api.list.mockRejectedValueOnce(new Error('Badge temporarily unavailable')).mockResolvedValue({items:[],totalItems:0,totalPages:0});render(<CaseIssueAction {...sourceProps} api={api} canCreate={false}/>);
- const badge=await screen.findByRole('button',{name:'Ticket (?)'});fireEvent.click(badge);await screen.findByRole('button',{name:'Ticket (0)'});expect(api.list).toHaveBeenCalledTimes(2);expect(api.create).not.toHaveBeenCalled();expect(api.context).not.toHaveBeenCalled();
+ const api=currentApi();api.caseLinks.mockRejectedValueOnce(new Error('Badge temporarily unavailable')).mockResolvedValue({items:[],totalItems:0,totalPages:0,openItems:0});render(<CaseIssueAction {...sourceProps} api={api} canCreate={false}/>);
+ const badge=await screen.findByRole('button',{name:'Ticket (?)'});fireEvent.click(badge);await screen.findByRole('button',{name:'Ticket (0)'});expect(api.caseLinks).toHaveBeenCalledTimes(2);expect(api.create).not.toHaveBeenCalled();expect(api.context).not.toHaveBeenCalled();
 });
 it('Monkey creation stays Bug with its chosen Đợt kiểm thử and no case/run source, while its title is free',async()=>{
  const api=currentApi(),saved=vi.fn();render(<FeatureIssueForm projectId={1} featureId={42} featureName='Đợt kiểm thử copied A' monkey api={api} onSaved={saved}/>);

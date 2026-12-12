@@ -1,6 +1,6 @@
 import React from 'react';
 
-const statuses = ['Unexecuted', 'OK', 'NG', 'P', 'NA'];
+const statuses = ['Unexecuted', 'OK', 'NG', 'P', 'Fixed', 'NA'];
 const aliases = { NOT_RUN: 'Unexecuted', UNEXECUTED: 'Unexecuted', '-': 'Unexecuted', '—': 'Unexecuted', FIX: 'Fixed', FIXED: 'Fixed', PENDING: 'P' };
 
 // Controlled selection only. The caller owns validation, permissions and persistence.

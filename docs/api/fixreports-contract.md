@@ -1,5 +1,7 @@
 # Contract triển khai FixReports — 19/10/2026
 
+Cập nhật 12/12/2026: USER có membership USER hoạt động được xem `/analysis` và GET summary/list/detail/download của management-reports trong dự án, gồm báo cáo nội bộ đã lưu. Quy định này thay các dòng cấm USER đọc management report bên dưới. Quyền ghi/AI/công bố vẫn PM dự án/ADMIN; GUEST, dashboard khách, endpoint legacy và các capability AI khác giữ nguyên. [Quyền hiện hành](../business/permissions.md).
+
 Đặc tả cục bộ cho FR-01; nguồn nghiệp vụ là FixReports và clarification đã chốt. Dùng lỗi BusinessException/envelope và session/CSRF hiện hành. Không thay stack hoặc cơ chế đăng nhập.
 
 ## Đồng bộ source/contract FR-11 ngày 19/10/2026
@@ -32,6 +34,10 @@ Chọn mở rộng additive Feature + tái sử dụng import/document/workbook/
 Owner migration mới duy nhất: agent core, root duyệt contract và tích hợp. Các nhóm khác gửi yêu cầu DDL, không tự cấp số Flyway. V30 là mức nguồn và main DB đọc được lúc baseline. Không sửa migration đã áp dụng.
 
 ## Identity, dữ liệu và transaction
+
+Cập nhật 12/12/2026: danh sách file trả thêm `caseAssignees: [{userId,membershipId,name}]` từ người đang nhận case, bên cạnh `assignees` là người phụ trách file được chọn riêng. UI gộp hai nguồn theo định danh khi hiển thị cột Người phụ trách; không lấy người test đầu tiên/lịch sử làm người đang được giao. API owners tiếp tục chỉ sửa người phụ trách file, không ghi ngược vào phân công case.
+
+Popup nhận case hiện danh sách người và các khoảng thứ tự case trước ô nhập. Mặc định ô nhập trống; lưu là **nhận thêm**, UI hợp nhất rowIds đã nhận của người đăng nhập với phạm vi mới trước khi gọi self-assignment. Contract PUT self-assignment vẫn thay phạm vi của người gọi với expectedVersion/requestKey, không đổi quyền hoặc transaction backend. Thành công cập nhật version/danh sách, đổi requestKey cho lần tiếp theo, thông báo và xóa ô nhập; lỗi giữ bản nháp. Ô trống không gửi lệnh nhả case; nhả toàn bộ phần của mình dùng nút riêng có xác nhận. Xuất Excel và tải bản gốc nằm ở từng dòng danh sách file; lọc kết quả nằm trong tiêu đề cột Trạng thái.
 
 - `testing_features`: project, tên, môi trường/server text, mô tả, archive, version, identity actor; provenance cycle hoặc orphan để replay an toàn.
 - `import_batches.feature_id`: sở hữu Feature; archive/version theo file. Luồng hoạt động mới chỉ thấy bản Feature-owned.

@@ -1,0 +1,18 @@
+{
+  "tables": 26,
+  "columns": 304,
+  "changedLengths": 21,
+  "foreignKeysUnchanged": 82,
+  "indexesAndColumnConstraintsUnchanged": true,
+  "DBMLParse": "PASS @dbml/core 12.1.0",
+  "wordAndMarkdownTypesMatchDBML": true,
+  "observedLengthsFitProposal": true,
+  "pdfPages": 28,
+  "allTableNamesInPDF": true,
+  "status": "PROPOSED_NOT_APPLIED",
+  "databaseChanged": false,
+  "applicationValidationChanged": false,
+  "limitations": "Local aggregate lengths only; no production data validation or dbdiagram website layout verification.",
+  "usageRationale": "Input flow inspection and illustrative usage examples; not user research",
+  "scopeConfirmed": "REPORT_ONLY_KEEP_APPLICATION_UNCHANGED"
+}

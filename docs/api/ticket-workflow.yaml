@@ -9,6 +9,25 @@ info:
     Verification status is recorded in ../../docs/reviews/2026-11-03-ticket-workflow-implementation.md.
 security: [{sessionCookie: []}]
 paths:
+  /api/v1/projects/{projectId}/issues/{issueId}/assignee-avatar:
+    parameters:
+      - {$ref: '#/components/parameters/ProjectId'}
+      - {$ref: '#/components/parameters/IssueId'}
+    get:
+      operationId: readTicketAssigneeAvatar
+      description: Requires Ticket read access. Returns only the current assignee's PNG; no-store, private, nosniff.
+      parameters:
+        - {name: membershipId, in: query, required: true, schema: {type: integer, format: int64}}
+        - {name: v, in: query, description: Profile version for image refresh, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Current assignee avatar
+          content:
+            image/png:
+              schema: {type: string, format: binary}
+        '401': {description: Authentication required}
+        '403': {description: Actor cannot read Tickets}
+        '404': {description: Outside project scope, deleted Ticket, changed assignee or no avatar}
   /api/v1/projects/{projectId}/issues/{issueId}/actions:
     parameters:
       - {$ref: '#/components/parameters/ProjectId'}
@@ -229,6 +248,10 @@ components:
       type: object
       description: Additional fields alongside existing ticket identity, content and live Feature context.
       properties:
+        assigneeAvatarUrl:
+          type: string
+          nullable: true
+          description: Same-origin image URL for the saved assignee, including membership and profile version; null without a photo.
         ticketState:
           type: string
           nullable: true

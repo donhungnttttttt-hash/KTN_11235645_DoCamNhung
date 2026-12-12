@@ -18,6 +18,11 @@ vi.mock('../features/testing/TestingFeaturePage',()=>({TestingFeaturePage:({proj
 vi.mock('../features/testing/TestingDocumentPage',()=>({TestingDocumentPage:({projectId,featureId,documentId,caseId,onBack,renderIssueAction})=><><p>Document {projectId}/{featureId}/{documentId} Case {caseId}</p><button onClick={onBack}>Document Back</button>{renderIssueAction({projectId,featureId,documentId,row:{rowId:1001},document:{canCreateIssue:state.canCreateIssue}})}</>}));
 vi.mock('../features/work-items/CaseIssueAction',()=>({CaseIssueAction:({canCreate})=><p>Ticket create {String(canCreate)}</p>}));
 beforeEach(()=>{state.project={id:1,name:'A',projectRole:'PM'};state.roles=['PM'];state.canCreateIssue=true;});
+it('opens analysis for a USER in the selected project',()=>{
+ state.roles=['USER'];state.project={id:1,name:'A',projectRole:'USER'};
+ render(<AppRouter activeRoute='/analysis' navigate={vi.fn()}/>);
+ expect(screen.getByText('Management analysis')).toBeVisible();
+});
 it('keeps document detail focused while retaining its scoped back action',()=>{
  const navigate=vi.fn(),view=render(<AppRouter activeRoute='/board/testing' navigate={navigate}/>);
  expect(screen.getByRole('navigation',{name:'Các khu vực Bảng công việc'})).toBeVisible();

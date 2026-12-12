@@ -23,6 +23,7 @@ public class ManagementReportService {
     private static final String SELECT="SELECT id,project_id AS projectId,feature_id AS featureId,title,markdown,lock_version AS version,created_at AS createdAt,updated_at AS updatedAt,published_at AS publishedAt,published_version AS publishedVersion FROM project_management_reports";
     private void authorize(long p,String actor,boolean write) {
         if(write){projects.lockWritableProject(p,actor);return;}
+        if("USER".equals(identity.current(actor).getRole())){projects.requireMembership(p,actor);return;}
         projects.requireReportingAccess(p,actor);
     }
     @Transactional(readOnly=true)
@@ -36,7 +37,7 @@ public class ManagementReportService {
         result.put("project",db.row("SELECT id,code,name,description FROM projects WHERE id=?",p));
         result.put("feature",feature==null?null:db.row("SELECT id,name,environment,description FROM testing_features WHERE project_id=? AND id=? AND archived_at IS NULL",p,feature));
         var projection=new FeatureFacts(db);result.put("metrics",projection.metrics(p,feature));
-        var features=db.rows("SELECT f.id,f.name,f.environment,COUNT(r.id) AS caseCount,COALESCE(SUM(r.result_status<>'UNEXECUTED'),0) AS testedCaseCount FROM testing_features f LEFT JOIN import_batches b ON b.project_id=f.project_id AND b.feature_id=f.id AND b.status='COMMITTED' AND b.archived_at IS NULL LEFT JOIN import_rows r ON r.project_id=b.project_id AND r.batch_id=b.id AND r.target_case_id IS NOT NULL WHERE f.project_id=? AND f.archived_at IS NULL GROUP BY f.id,f.name,f.environment ORDER BY f.id DESC",p);
+        var features=db.rows("SELECT f.id,f.name,f.environment,COUNT(r.id) AS caseCount,COALESCE(SUM(r.result_status<>'UNEXECUTED'),0) AS testedCaseCount,COALESCE(SUM(r.result_status='OK'),0) AS ok,COALESCE(SUM(r.result_status='NG'),0) AS ng,COALESCE(SUM(r.result_status='P'),0) AS pending,COALESCE(SUM(r.result_status='FIXED'),0) AS fixed,COALESCE(SUM(r.result_status='NA'),0) AS na FROM testing_features f LEFT JOIN import_batches b ON b.project_id=f.project_id AND b.feature_id=f.id AND b.status='COMMITTED' AND b.archived_at IS NULL LEFT JOIN import_rows r ON r.project_id=b.project_id AND r.batch_id=b.id AND r.target_case_id IS NOT NULL WHERE f.project_id=? AND f.archived_at IS NULL GROUP BY f.id,f.name,f.environment ORDER BY f.id DESC",p);
         for(var row:features){long total=WorkItemStore.number(row,"caseCount");row.put("progressPercent",total==0?0d:100d*WorkItemStore.number(row,"testedCaseCount")/total);}
         result.put("features",features);
         result.put("issues",db.rows("SELECT w.item_type AS type,w.status_code AS status,x.ticket_state AS ticketState,x.closure_reason AS closureReason,COUNT(*) AS total FROM work_items w JOIN work_item_feature_context x ON x.project_id=w.project_id AND x.work_item_id=w.id JOIN testing_features f ON f.project_id=x.project_id AND f.id=x.feature_id LEFT JOIN import_batches document ON document.project_id=x.project_id AND document.id=x.document_id WHERE w.project_id=? AND x.deleted_at IS NULL AND f.archived_at IS NULL AND (document.id IS NULL OR document.archived_at IS NULL) AND w.item_type IN ('BUG','QA')"+(feature==null?"":" AND x.feature_id=?")+" GROUP BY w.item_type,w.status_code,x.ticket_state,x.closure_reason",feature==null?new Object[]{p}:new Object[]{p,feature}));
@@ -68,7 +69,7 @@ public class ManagementReportService {
         return Map.of("items",items,"totalItems",total,"page",page,"size",size,"totalPages",(total+size-1)/size);
     }
     @Transactional(readOnly=true)
-    public void requireReadManagement(long project,String actor) {authorize(project,actor,false);}
+    public void requireReadManagement(long project,String actor) {projects.requireReportingAccess(project,actor);}
 
     public Map<String,Object> create(long p,String actor,ManagementReportDtos.Create input) {
         authorize(p,actor,true);

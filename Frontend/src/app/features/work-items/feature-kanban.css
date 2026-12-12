@@ -1,18 +1,16 @@
-/* Restore the original board's white columns and breathing room in the Feature flow. */
-.cat-container.feature-issues-page { padding-block: 24px; }
-@media (max-width: 600px) {
-  .cat-container.feature-issues-page { padding-block: 16px; }
-}
+/* Keep board controls compact so Ticket columns start near the top of the page. */
 .feature-issues-page > .td-heading-row {
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 24px;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 0;
 }
-.feature-issues-page > .td-heading-row p { margin: 8px 0 0; }
+.feature-issue-heading { display: flex; flex: 1 1 420px; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.feature-issues-page > .td-heading-row :is(h1,p) { margin: 0; }
 .feature-issues-page .feature-issue-view-switch {
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control, 8px);
   background: var(--color-surface, #fff);
@@ -28,25 +26,25 @@
   font-weight: 600;
 }
 .feature-issues-page > .feature-issue-filters {
-  gap: 16px;
-  padding: 16px;
-  margin-block: 20px 24px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-panel, 12px);
-  background: var(--color-surface, #fff);
+  gap: 12px;
+  padding: 0;
+  margin-block: 12px;
+  border: 0;
+  background: transparent;
 }
-.feature-issues-page > .feature-issue-filters label { gap: 8px; }
+.feature-issues-page > .feature-issue-filters label { gap: 4px; }
+.feature-issues-page > .feature-issue-filters :is(input,select) { min-height: 36px; padding: 6px 10px; font-size: var(--text-control); line-height: 1.5; }
 .feature-issues-page > .feature-issue-filters.is-kanban {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 .feature-kanban { min-width: 0; max-width: 100%; }
 .feature-kanban-hint {
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   max-width: 80ch;
   color: var(--color-text-sub);
-  font-size: var(--text-table, 14px);
-  line-height: 1.6;
+  font-size: var(--text-caption, 13px);
+  line-height: 1.5;
 }
 .feature-kanban-scroll {
   max-width: 100%;
@@ -67,7 +65,8 @@
   width: max-content;
   min-width: 100%;
   align-items: stretch;
-  height: clamp(28rem, calc(100dvh - 24rem), 44rem);
+  /* Space for roughly nine compact cards before scrolling inside a column. */
+  height: max(80rem, calc(100dvh - 16rem));
 }
 .feature-kanban-column {
   flex: 0 0 320px;
@@ -191,11 +190,13 @@
   color: var(--color-text-sub);
 }
 .feature-issues-page > .td-pagination { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border-light); }
+@media (max-width: 768px), (pointer: coarse) {
+  .feature-issues-page > .feature-issue-filters :is(input,select) { min-height: 44px; }
+}
 @media (max-width: 600px) {
   .feature-issues-page > .feature-issue-filters.is-kanban { grid-template-columns: minmax(0, 1fr); }
-  .feature-issues-page > .feature-issue-filters { padding: 12px; gap: 12px; }
   .feature-issues-page > .feature-issue-filters label { flex-basis: 100%; }
-  .feature-kanban-columns { gap: 12px; height: 24rem; }
+  .feature-kanban-columns { gap: 12px; }
   .feature-kanban-column { flex-basis: min(280px, calc(100vw - 48px)); width: min(280px, calc(100vw - 48px)); }
   .feature-kanban-column-header, .feature-kanban-cards, .feature-kanban-card { padding: 12px; }
 }

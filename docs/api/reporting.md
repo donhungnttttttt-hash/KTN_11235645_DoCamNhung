@@ -1,5 +1,9 @@
 # API đợt và báo cáo nội bộ — S08
 
+## Cập nhật quyền 12/12/2026
+
+USER có membership USER hoạt động được GET `management-reports/summary`, danh sách, `/{id}` và `/{id}/download` trong dự án; trả dữ liệu nội bộ như PM, bao gồm báo cáo đã lưu chưa công bố. Không mở quyền POST/PUT/preview/publish. Sai dự án hoặc membership không hoạt động trả 404. GUEST, dashboard khách và endpoint legacy giữ quyền cũ. Quyết định này thay quy định cấm USER đọc management report phía dưới. Xem [quyền hiện hành](../business/permissions.md).
+
 ## FixReports — phân tích và báo cáo quản lý ngày 19/10/2026
 
 Contract hiện hành dùng `P=/api/v1/projects/{projectId}/management-reports`. Admin tổng đã đăng ký và PM **của chính dự án** có quyền quản lý; USER không được đọc báo cáo quản lý. GUEST có membership GUEST hoạt động chỉ được GET summary/list/get/download của dự án đó; không có quyền viết. PM/Guest ngoài scope404. [Contract chung](fixreports-contract.md), [metrics Feature](../business/metrics.md), [quyền](../business/permissions.md). Session, CSRF cho ghi, version và archive guard giữ hiện hành. Không suy trạng thái migration main/UAT từ source.

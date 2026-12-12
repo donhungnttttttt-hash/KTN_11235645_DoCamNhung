@@ -19,6 +19,8 @@ import vn.syp.tms.shared.web.RequestIdFilter;
 @WebMvcTest(FoundationController.class)
 @Import({SecurityConfig.class, RequestIdFilter.class})
 class DefaultProfileSecurityTest {
+    @MockitoBean org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @MockitoBean vn.syp.tms.identity.CurrentSessionIdentity sessionIdentity;
     @org.springframework.test.context.bean.override.mockito.MockitoBean vn.syp.tms.feature.LegacyTestingWrites legacyTestingWrites;
     @Autowired MockMvc mvc;
     @Autowired ApplicationContext context;

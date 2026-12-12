@@ -10,5 +10,5 @@ test('keeps an archived project read-only for ADMIN on both Đợt kiểm thử 
  const view=render(<TestingFeaturesPage projectId={1} onOpenFeature={vi.fn()}/>);await screen.findByText('Đợt kiểm thử active');
  expect(screen.queryByRole('button',{name:'Tạo Đợt kiểm thử'})).toBeNull();expect(screen.queryByRole('button',{name:'Lưu trữ'})).toBeNull();
  view.rerender(<TestingFeaturePage projectId={1} featureId={2} onOpenDocument={vi.fn()} onBack={vi.fn()}/>);await screen.findByRole('button',{name:'Case.xlsx'});
- expect(screen.queryByRole('button',{name:'Nhập Excel'})).toBeNull();expect(screen.queryByRole('button',{name:'Xóa khỏi danh sách'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'Thêm Testcase'})).toBeNull();expect(screen.queryByRole('button',{name:'Xóa khỏi danh sách'})).toBeNull();
 });

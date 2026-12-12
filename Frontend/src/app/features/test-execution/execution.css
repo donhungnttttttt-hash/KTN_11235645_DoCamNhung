@@ -51,7 +51,7 @@
 .ex-attempt-dialog .ex-result-form > .ex-help { margin:0 0 14px; }
 .ex-attempt-dialog .ex-field input,.ex-attempt-dialog .ex-field select { min-height:44px; font-size:var(--text-body); }
 .ex-attempt-dialog .ex-field textarea { min-height:88px; font-size:var(--text-body); }
-.ex-attempt-dialog .cat-btn { min-height:44px; padding-inline:12px; font-size:var(--text-body); }
+.ex-attempt-dialog .cat-btn { min-height:44px; padding-inline:12px; font-size:var(--text-control); }
 .ex-attempt-dialog .ex-link { min-height:44px; }
 .ex-attempt-actions { position:sticky; bottom:0; z-index:1; padding:12px 0 0; margin-top:14px; background:#fff; border-top:1px solid #dce5ed; }
 .ex-attempt-actions .cat-btn { width:100%; }

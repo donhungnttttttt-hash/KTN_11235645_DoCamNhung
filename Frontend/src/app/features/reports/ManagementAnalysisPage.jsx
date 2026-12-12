@@ -7,7 +7,7 @@ import {useAuth} from '../auth/AuthProvider';
 import {useAiProviders} from '../ai/AiConnections';
 import {aiError} from '../ai/aiErrors';
 import {managementReportsApi} from '../../services/api/managementReports';
-import {TableScroll} from '../../components/TableScroll';
+import {TestDashboards} from './TestDashboards';
 import {ProgressSummary} from './ProgressSummary';
 import {SafeMarkdown} from './SafeMarkdown';
 import {useReportDrafts} from './ReportDraftProvider';
@@ -16,9 +16,6 @@ import {ticketLabel} from '../work-items/ticketWorkflow';
 import './management-analysis.css';
 
 const time=value=>value?new Date(value).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'';
-const percent=value=>Number.isFinite(Number(value))?Math.max(0,Math.min(100,Number(value))):0;
-const displayPercent=value=>Math.round(percent(value)*100)/100;
-const issueStatusLabel=issue=>issue.ticketState?ticketLabel(issue):issueStatuses.find(status=>status.id===String(issue.status).toLowerCase())?.label||issue.status;
 const providerLabels={OPENAI_API:'API của hệ thống',CHATGPT:'ChatGPT cá nhân',OLLAMA:'Ollama local'};
 const reportAiError=(code,provider)=>code==='AI_INPUT_TOO_LARGE'
   ?'Phạm vi báo cáo quá lớn. Chọn một Đợt kiểm thử trong Phạm vi Đợt kiểm thử rồi tạo lại gợi ý. Bản đang soạn được giữ nguyên.'
@@ -31,7 +28,7 @@ export function ManagementAnalysisPage({project:providedProject,api=managementRe
   const hasRole=role=>auth?.hasRole?.(role)||auth?.user?.roles?.includes(role);
   if(providedProject===undefined&&context?.loading)return <p role="status">Đang tải dự án…</p>;
   if(!project)return <section className="page-container"><h1>Tổng hợp & Phân tích</h1><p>Chọn dự án để xem phân tích.</p></section>;
-  if(!hasRole('ADMIN')&&(!hasRole('PM')||project.projectRole!=='PM'))return <section className="page-container"><h1>Không có quyền truy cập</h1><p>Tổng hợp & Phân tích dành cho PM của dự án và ADMIN.</p></section>;
+  if(!hasRole('ADMIN')&&!['PM','USER'].some(role=>hasRole(role)&&project.projectRole===role))return <section className="page-container"><h1>Không có quyền truy cập</h1><p>Tổng hợp & Phân tích dành cho thành viên nội bộ của dự án và ADMIN.</p></section>;
   return <DraftWorkspaceGate key={project.id} project={project} api={api}/>;
 }
 
@@ -48,9 +45,11 @@ function DraftWorkspaceGate({project,api}){
 function ManagementWorkspace({project,api}){
  useRefreshOnReturn(()=>{if(authenticated&&!busy){setSummaryRevision(v=>v+1);setListRevision(v=>v+1);}});
 
-  const providers=useAiProviders();const writable=!project.archived;
+  const providers=useAiProviders();
   const drafts=useReportDrafts();
   const auth=useAuth(),authenticated=drafts?drafts.active:!auth?.status||auth.status==='authenticated';
+  const hasRole=role=>auth?.hasRole?.(role)||auth?.user?.roles?.includes(role);
+  const writable=!project.archived&&(hasRole('ADMIN')||(hasRole('PM')&&project.projectRole==='PM'));
   const {ask,confirmation}=useConfirmation(`${project.id}/${authenticated}`);
   const [restored]=useState(()=>drafts?.read(project.id));
   const [restoreNotice,setRestoreNotice]=useState(!!restored);
@@ -157,10 +156,10 @@ function ManagementWorkspace({project,api}){
   if(accessDenied==='auth')return <section className="page-container"><h1>Cần xác nhận lại quyền truy cập</h1><p>Bản đang soạn vẫn được giữ. Sau khi đăng nhập lại cùng tài khoản, hệ thống kiểm tra quyền xem báo cáo trước khi mở lại.</p>{reauthBusy&&<p role="status">Đang kiểm tra lại quyền xem báo cáo…</p>}{reauthError&&<><p role="alert">{reauthError}</p><button type="button" className="cat-btn" disabled={!authenticated||reauthBusy} onClick={()=>setReauthRetry(value=>value+1)}>Kiểm tra lại quyền báo cáo</button></>}</section>;
   return <section className="page-container management-analysis">
     {confirmation}
-    <header className="management-heading"><div><h1>Tổng hợp & Phân tích</h1><p>{project.name}</p></div></header>
-    {!writable&&<p className="management-mode-notice" role="status" aria-label="Chế độ báo cáo">Dự án đã lưu trữ. Bạn có thể xem và tải bản báo cáo đã lưu.</p>}
+    <header className="management-heading"><div><h1>Tổng hợp & Phân tích</h1></div></header>
+    {!writable&&<p className="management-mode-notice" role="status" aria-label="Chế độ báo cáo">{project.archived?'Dự án đã lưu trữ.':'Bạn có quyền xem phân tích.'} Bạn có thể xem và tải bản báo cáo đã lưu.</p>}
     <label className="management-scope">Phạm vi Đợt kiểm thử<UnifiedSelect className="cat-select" value={featureId} disabled={locked} onChange={event=>chooseFeature(event.target.value)}><option value="">Toàn bộ dự án</option>{featureId&&!catalog.some(feature=>String(feature.id)===featureId)&&<option value={featureId}>Đợt kiểm thử #{featureId}</option>}{catalog.map(feature=><option key={feature.id} value={feature.id}>{feature.name}</option>)}</UnifiedSelect></label>
-    {summaryError&&<p role="alert">{summaryError}</p>}{!summary&&!summaryError&&<p role="status">Đang tải phân tích…</p>}{summary&&<ManagementSummary data={summary}/>}
+    {summaryError&&<p role="alert">{summaryError}</p>}{!summary&&!summaryError&&<p role="status">Đang tải phân tích…</p>}<div hidden={!summary}><TestDashboards projectId={project.id} featureId={featureId} api={api} summary={summary||{}} revision={summaryRevision}/></div>
     <section className="management-report-workspace"><div className="management-heading"><h2>Báo cáo Markdown</h2>{writable&&<button type="button" className="cat-btn" disabled={locked} onClick={async()=>{if(!dirty||await permitDiscard())resetEditor();}}>Báo cáo mới</button>}</div>
       {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{busy&&<p role="status" aria-label="Thao tác báo cáo">{operation}</p>}
       <div className="management-report-columns"><section className="management-report-list" aria-label="Báo cáo đã lưu"><h3>Báo cáo đã lưu của dự án</h3>{listError&&<p role="alert">{listError} {(listError)&&<button type="button" className="cat-btn" onClick={()=>setListRevision(value=>value+1)}>Thử lại báo cáo</button>}</p>}{!reports&&!listError&&<p role="status">Đang tải báo cáo…</p>}
@@ -191,12 +190,5 @@ function ManagementWorkspace({project,api}){
         {saved&&dirty&&<p>Bạn có thay đổi chưa lưu. File tải xuống là bản đã lưu trên máy chủ.</p>}
       </section></div>
     </section>
-  </section>;
-}
-
-function ManagementSummary({data}){
-  return <section className="management-summary"><p className="management-summary-scope">Phạm vi số liệu: {data.feature?.name||'Toàn bộ dự án'}</p><ProgressSummary metrics={data.metrics} asOf={data.asOf}/>
-    <h3>Đối chiếu tiến độ toàn dự án</h3><p>Bảng so sánh các Đợt kiểm thử đang sử dụng của toàn dự án.</p><TableScroll label="Tiến độ theo Đợt kiểm thử"><table className="management-feature-table"><thead><tr><th>Đợt kiểm thử</th><th>Môi trường</th><th>Đã test / Tổng case</th><th>Tiến độ</th></tr></thead><tbody>{data.features.map(feature=><tr key={feature.id}><td>{feature.name}</td><td>{feature.environment||'—'}</td><td>{feature.testedCaseCount} / {feature.caseCount}</td><td><div className="management-feature-progress" role="progressbar" aria-label={`Tiến độ ${feature.name}`} aria-valuenow={percent(feature.progressPercent)} aria-valuemin={0} aria-valuemax={100}><span style={{width:`${percent(feature.progressPercent)}%`}}/></div>{feature.caseCount?`${displayPercent(feature.progressPercent)}%`:'Chưa có case'}</td></tr>)}{!data.features.length&&<tr><td colSpan={4}>Chưa có Đợt kiểm thử.</td></tr>}</tbody></table></TableScroll>
-    <h3>Bug/QA trong phạm vi</h3><TableScroll label="Số lượng Bug và QA"><table><thead><tr><th>Loại</th><th>Trạng thái</th><th>Số lượng</th></tr></thead><tbody>{data.issues.map((issue,index)=><tr key={`${issue.type}/${issue.status}/${index}`}><td>{issue.type==='BUG'?'Bug':issue.type}</td><td>{issueStatusLabel(issue)}</td><td>{issue.total}</td></tr>)}{!data.issues.length&&<tr><td colSpan={3}>Chưa có Bug/QA.</td></tr>}</tbody></table></TableScroll>
   </section>;
 }

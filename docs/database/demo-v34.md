@@ -2,6 +2,8 @@
 
 # Bộ dữ liệu demo V34
 
+**Cập nhật 12/12/2026:** mã hiện tại của hai dự án V34 là `SPP` và `SPP Admin`; xem [bảng mã hiện tại](project-product-codes.md). Các mã trong phần lịch sử bên dưới là mã khi tạo bộ dữ liệu. Tên đăng nhập và mật khẩu không đổi.
+
 Cập nhật source ngày 25/10/2026. V34 bổ sung dữ liệu giả lập cho luồng **Dự án → Feature → file XLSX → case/Status → Bug hoặc QA**, kèm phân công, thiết bị, ghi chú và báo cáo. Đây là bộ demo công khai để các máy có thể bắt đầu với cùng kịch bản nghiệp vụ; không phải bản sao dữ liệu thật của một máy.
 
 ## Migration nằm ở đâu?
@@ -18,7 +20,7 @@ Profile `release` chỉ tìm `classpath:db/migration`: không nạp V20, V22, V3
 
 ## Tài khoản demo
 
-Mật khẩu chung của **sáu tài khoản V34** là **`TmsDemo34!2026`**. Đây là mật khẩu công khai dành cho môi trường demo, không phải mật khẩu MySQL và không dùng cho dữ liệu vận hành thật.
+Mật khẩu mặc định của **sáu tài khoản V34** là **`@test1234`** sau khi chạy migration local V51. V34 lịch sử từng đặt mật khẩu khác; V51 chỉ sửa tài khoản còn dùng mặc định cũ, giữ nguyên mật khẩu đã tự đổi và thu hồi phiên đăng nhập của tài khoản được sửa. Đây là mật khẩu công khai dành cho môi trường demo, không phải mật khẩu MySQL.
 
 | Tên đăng nhập | Role | Vai trò trong bộ demo |
 | --- | --- | --- |

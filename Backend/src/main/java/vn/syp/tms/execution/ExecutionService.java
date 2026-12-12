@@ -252,6 +252,7 @@ public class ExecutionService {
             """,p,caseId);
         for(var importedRow:imported) {
             long rowId=num(importedRow,"id");
+            if("OK".equals(result))vn.syp.tms.testcase.CaseResultRules.requireNoOpenQa(db,p,rowId);
             db.update("""
                 UPDATE import_rows SET result_status=?,result_version=result_version+1,result_updated_at=UTC_TIMESTAMP(6),
                     result_updated_by=?,result_request_key=NULL WHERE project_id=? AND id=?

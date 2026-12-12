@@ -10,8 +10,8 @@ vi.mock('../ai/AiConnections',()=>({useAiProviders:()=>({ready:true,selection:{p
 const project={id:11,name:'Dự án kiểm thử',code:'TEST'};
 const summary={project,feature:null,metrics:{total:0,tested:0,ok:0,ng:0,pending:0,na:0,notRun:0,executionPercent:0},features:[{id:42,name:'Đăng nhập',caseCount:0,testedCaseCount:0,progressPercent:0}],issues:[]};
 let api;
-beforeEach(()=>{api={summary:vi.fn().mockResolvedValue(summary),list:vi.fn().mockResolvedValue({items:[],totalPages:0}),preview:vi.fn(),create:vi.fn(),update:vi.fn()};});
-async function mount(){render(<ManagementAnalysisPage project={project} api={api}/>);await screen.findByText('Chưa có case trong phạm vi này.');}
+beforeEach(()=>{api={analytics:vi.fn().mockResolvedValue({activity:[],allocation:[],returns:[]}),summary:vi.fn().mockResolvedValue(summary),list:vi.fn().mockResolvedValue({items:[],totalPages:0}),preview:vi.fn(),create:vi.fn(),update:vi.fn()};});
+async function mount(){render(<ManagementAnalysisPage project={project} api={api}/>);await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});}
 const input=()=>screen.getByLabelText('Nội dung Markdown');
 const generate=()=>fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));
 

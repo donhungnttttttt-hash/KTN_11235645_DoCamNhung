@@ -2,7 +2,7 @@ import React from 'react';
 import {it,expect,vi} from 'vitest';
 import {render,screen,within,fireEvent} from '@testing-library/react';
 import {AdminDashboard} from './AdminDashboard';
-vi.mock('./AdminHealthCharts',()=>({AdminHealthCharts:()=>null}));
+vi.mock('./AdminHealthCharts',()=>({AdminHealthCharts:({children})=>children}));
 const metrics={total:10,tested:5,ok:2,ng:1,pending:1,na:1,notRun:5,executionPercent:50,passPercent:20};
 const data={asOf:'2026-11-15T00:00:00Z',totalProjects:12,activeProjects:11,totalUsers:20,enabledUsers:19,openBugs:1,awaitingVerification:0,metrics,byRole:[],byProject:Array.from({length:12},(_,i)=>({id:i+1,name:'Project '+(i+1),code:'P'+i,activeMembers:2,archivedAt:i===11?'2026-11-01':null,metrics})),attention:{overdueMilestones:[],withoutPm:[],awaitingVerification:[]},inventory:{allocated:3,available:2,maintenance:1,retired:1,byTypeAndStatus:[{type:'ANDROID',status:'ALLOCATED',total:3},{type:'ANDROID',status:'AVAILABLE',total:2},{type:'ANDROID',status:'MAINTENANCE',total:1},{type:'ANDROID',status:'RETIRED',total:1},{type:'OTHER',status:'AVAILABLE',total:2}]}};
 it('shows all active projects, removes redundant KPI/refresh and labels memberships by project',async()=>{

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public interface FeatureDtos {
+    record CatalogueSelection(@NotNull @PositiveOrZero Long expectedVersion,
+            @Positive Long environmentId,@Positive Long testVersionId) {}
     record ExecutionContext(@NotNull @PositiveOrZero Long expectedContextVersion,@NotNull java.util.UUID requestKey,
             @Positive Long environmentId,@Positive Long testVersionId) {}
     record CreateTestVersion(@NotBlank @Size(max=255) String name,@NotNull java.util.UUID requestKey) {}

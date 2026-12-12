@@ -1,15 +1,16 @@
 // Ticket workflow is independent of case results and retired work-item enums.
+// User-selected soft hues; textColor is used when rendering a solid status badge.
 export const ticketColumns = [
- {id:'spec',label:'Xác nhận spec',color:'#8b5cf6'},
- {id:'new',label:'Chưa xử lý',color:'#94a3b8'},
- {id:'progress',label:'Đang xử lý',color:'#3b82f6'},
- {id:'verify',label:'Chờ xác nhận',color:'#f59e0b'},
- {id:'processed',label:'Đóng – Đã xử lý',color:'#0d9488'},
- {id:'fixed',label:'Đóng – Đã sửa',color:'#22c55e'},
- {id:'cannot_reproduce',label:'Đóng – Không thể tái hiện',color:'#64748b'},
- {id:'wont_fix',label:'Đóng – Không xử lý',color:'#ef4444'},
- {id:'unsupported',label:'QA – Đóng – Không được hỗ trợ',color:'#a855f7'},
- {id:'converted',label:'QA – Đóng – Đã chuyển thành Bug',color:'#6366f1'},
+ {id:'spec',label:'Xác nhận spec',color:'#f5bf88'},
+ {id:'new',label:'Chưa xử lý',color:'#d98282'},
+ {id:'progress',label:'Đang xử lý',color:'#b8ddb7'},
+ {id:'verify',label:'Chờ xác nhận',color:'#f2df8a'},
+ {id:'processed',label:'Đóng – Đã xử lý',color:'#43765b',textColor:'#ffffff'},
+ {id:'fixed',label:'Đóng – Đã sửa',color:'#018abe'},
+ {id:'cannot_reproduce',label:'Đóng – Không thể tái hiện',color:'#d1d3d4'},
+ {id:'wont_fix',label:'Đóng – Không xử lý',color:'#666a70',textColor:'#ffffff'},
+ {id:'unsupported',label:'QA – Đóng – Không được hỗ trợ',color:'#b9a0ce'},
+ {id:'converted',label:'QA – Đóng – Đã chuyển thành Bug',color:'#c6c39c'},
 ];
 const stateColumns={SPEC_CONFIRM:'spec',NEW:'new',IN_PROGRESS:'progress',WAITING_CONFIRM:'verify'};
 const reasonColumns={PROCESSED:'processed',FIXED:'fixed',CANNOT_REPRODUCE:'cannot_reproduce',WONT_FIX:'wont_fix',UNSUPPORTED:'unsupported',CONVERTED_TO_BUG:'converted'};

@@ -29,7 +29,7 @@ public class AdminOverviewService {
     private static final String PROJECTS="""
         SELECT p.id,p.code,p.name,p.description,p.timezone,p.created_at AS createdAt,p.archived_at AS archivedAt,p.lock_version AS version,
         COALESCE(m.members,0) AS activeMembers,COALESCE(m.pmCount,0) AS activePmCount,m.pmNames,
-        COALESCE(r.total,0) AS total,COALESCE(r.na,0) AS na,COALESCE(r.ok,0) AS ok,COALESCE(r.ng,0) AS ng,COALESCE(r.pending,0) AS pending,
+        COALESCE(r.total,0) AS total,COALESCE(r.na,0) AS na,COALESCE(r.ok,0) AS ok,COALESCE(r.ng,0) AS ng,COALESCE(r.pending,0) AS pending,COALESCE(r.fixed,0) AS fixed,
         (SELECT COUNT(*) FROM device_allocations l WHERE l.project_id=p.id AND l.returned_at IS NULL) AS heldDevices,
         COALESCE(b.openBugs,0) AS openBugs,COALESCE(b.awaitingVerification,0) AS awaitingVerification,
         COALESCE(b.fixedBugs,0) AS fixedBugs,COALESCE(b.cannotReproduceBugs,0) AS cannotReproduceBugs,
@@ -39,7 +39,7 @@ public class AdminOverviewService {
             GROUP_CONCAT(CASE WHEN m.project_role='PM' THEN u.display_name END ORDER BY u.display_name SEPARATOR ', ') AS pmNames
             FROM project_memberships m JOIN identity_users u ON u.id=m.user_id WHERE m.active=TRUE AND u.enabled=TRUE GROUP BY m.project_id) m ON m.project_id=p.id
         LEFT JOIN (SELECT r.project_id,COUNT(*) AS total,SUM(r.result_status='NA') AS na,
-            SUM(r.result_status='OK') AS ok,SUM(r.result_status='NG') AS ng,SUM(r.result_status='P') AS pending
+            SUM(r.result_status='OK') AS ok,SUM(r.result_status='NG') AS ng,SUM(r.result_status='P') AS pending,SUM(r.result_status='FIXED') AS fixed
             FROM import_rows r JOIN import_batches d ON d.project_id=r.project_id AND d.id=r.batch_id
             JOIN testing_features f ON f.project_id=d.project_id AND f.id=d.feature_id
             WHERE r.target_case_id IS NOT NULL AND d.status='COMMITTED' AND d.archived_at IS NULL AND f.archived_at IS NULL
@@ -56,9 +56,9 @@ public class AdminOverviewService {
         WHERE 1=1
         """;
     private Map<String,Object> enrich(Map<String,Object> row) {
-        row.put("metrics",ReportMetrics.counts(number(row,"total"),number(row,"na"),number(row,"ok"),number(row,"ng"),number(row,"pending")));
+        row.put("metrics",ReportMetrics.counts(number(row,"total"),number(row,"na"),number(row,"ok"),number(row,"ng"),number(row,"pending"),number(row,"fixed")));
 
-        for(String key:List.of("total","na","ok","ng","pending")) row.remove(key);
+        for(String key:List.of("total","na","ok","ng","pending","fixed")) row.remove(key);
         return row;
     }
     public AdminDtos.Page<Map<String,Object>> projects(String actor,Long projectId,String keyword,int page,int size) {

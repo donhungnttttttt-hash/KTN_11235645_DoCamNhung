@@ -7,6 +7,7 @@ async function write(path,method,body,options={},preview=false){
   return (preview?previewRequest:apiRequest)(path,{...options,method,headers:{[csrf.headerName]:csrf.token},body:JSON.stringify(body)});
 }
 export const managementReportsApi={
+  analytics:(projectId,{featureId,from,to},options)=>apiRequest(`${base(projectId)}/analytics?${new URLSearchParams({from,to,...(featureId?{featureId}:{})})}`,options),
   dashboard:(projectId,options)=>apiRequest(`${base(projectId)}/dashboard`,options),
   publish:(projectId,id,body,options)=>write(`${base(projectId)}/${encodeURIComponent(id)}/publish`,'POST',body,options),
   summary:(projectId,{featureId}={},options)=>apiRequest(`${base(projectId)}/summary${featureId!=null&&featureId!==''?`?featureId=${encodeURIComponent(featureId)}`:''}`,options),

@@ -16,6 +16,7 @@ public class FeatureController {
     private final FeatureService service;
     public FeatureController(FeatureService service){this.service=service;}
     private String actor(Authentication auth){return ((SessionPrincipal)auth.getPrincipal()).id();}
+    @PutMapping("/features/{id}/catalogue-selection") public Map<String,Object> selectCatalogues(Authentication auth,@PathVariable long projectId,@PathVariable long id,@Valid @RequestBody FeatureDtos.CatalogueSelection input){return service.selectCatalogues(projectId,actor(auth),id,input);}
     @GetMapping("/features/{id}/test-environments") public java.util.List<Map<String,Object>> environments(Authentication auth,@PathVariable long projectId,@PathVariable long id){return service.testEnvironments(projectId,actor(auth),id);}
     @PostMapping("/features/{id}/test-environments") public ResponseEntity<Map<String,Object>> environment(Authentication auth,@PathVariable long projectId,@PathVariable long id,@Valid @RequestBody FeatureDtos.CreateTestVersion input){return ResponseEntity.status(201).body(service.createTestEnvironment(projectId,actor(auth),id,input));}
     @DeleteMapping("/features/{id}/test-environments/{environmentId}") public ResponseEntity<Void> deleteEnvironment(Authentication auth,@PathVariable long projectId,@PathVariable long id,@PathVariable long environmentId){service.deleteTestEnvironment(projectId,actor(auth),id,environmentId);return ResponseEntity.noContent().build();}

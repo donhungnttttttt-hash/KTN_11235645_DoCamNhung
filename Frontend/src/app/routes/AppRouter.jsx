@@ -46,7 +46,7 @@ export function AppRouter({ activeRoute, navigate }) {
   if(path==='/issues') return <WorkBoardPage activeRoute={activeRoute} navigate={navigate}/>;
   if(path==='/board/new') return retired('Cách tạo công việc đã thay đổi','Tạo Bug hoặc QA từ case trong Quản lý kiểm thử; lỗi Monkey có thể tạo trong Quản lý lỗi.','/issues','Mở Quản lý lỗi');
   if(path==='/analysis'||path==='/progress') {
-    if(!hasRole('ADMIN')&&(!hasRole('PM')||project?.projectRole!=='PM')) return <section className="page-container"><h1>Không có quyền truy cập</h1><p>Tổng hợp & Phân tích dành cho PM của dự án và ADMIN.</p></section>;
+    if(!hasRole('ADMIN')&&!['PM','USER'].some(role=>hasRole(role)&&project?.projectRole===role)) return <section className="page-container"><h1>Không có quyền truy cập</h1><p>Tổng hợp & Phân tích dành cho thành viên nội bộ của dự án và ADMIN.</p></section>;
     return <AnalysisPage/>;
   }
   if(path==='/settings/catalogs') return retired('Thông tin chung đã thay đổi','Danh mục cũ đã được thay thế bằng Note của dự án.','/settings/notes','Mở Note');

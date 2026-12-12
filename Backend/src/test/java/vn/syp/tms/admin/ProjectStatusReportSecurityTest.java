@@ -18,6 +18,8 @@ import vn.syp.tms.identity.*;
 import vn.syp.tms.shared.web.RequestIdFilter;
 @WebMvcTest({ProjectStatusReportController.class,AdminAuditController.class}) @Import({SecurityConfig.class,RequestIdFilter.class})
 class ProjectStatusReportSecurityTest {
+ @MockitoBean org.springframework.transaction.PlatformTransactionManager transactionManager;
+ @MockitoBean CurrentSessionIdentity sessionIdentity;
  @MockitoBean vn.syp.tms.feature.LegacyTestingWrites legacyTestingWrites;
  @Autowired MockMvc mvc;@MockitoBean ProjectStatusReportService reports;@MockitoBean AdminAuditService audit;@MockitoBean IdentityService identity;
  @org.springframework.lang.NonNull RequestPostProcessor actor(String role){var user=new IdentityUser("person","Person","hash",role);when(identity.current(user.getId())).thenReturn(user);return Objects.requireNonNull(authentication(new UsernamePasswordAuthenticationToken(new SessionPrincipal(user.getId(),0),null,List.of(new SimpleGrantedAuthority("ROLE_"+role)))));}

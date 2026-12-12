@@ -1,0 +1,170 @@
+[
+  {
+    "project": 0,
+    "feature": "Danh sách bản vẽ",
+    "fileName": "(タブレット)(#標準)テスト仕様書(図面一覧機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 360,
+    "original": "01-original.xlsx",
+    "originalSha256": "51cb03b6c9bbad48f8147a9aa902716ad31b9fad40045515d4426a6208fbcd28",
+    "prepared": "01-prepared.xlsx",
+    "preparedSha256": "2c542d489576a588e0b3dec98f9b6a694624fd20dcf046fcf51f39c688a32590",
+    "identityAdjustments": []
+  },
+  {
+    "project": 0,
+    "feature": "Ghi chú bản vẽ",
+    "fileName": "(タブレット)(#標準)テスト仕様書(図面メモ)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 128,
+    "original": "02-original.xlsx",
+    "originalSha256": "b578b41dde62db9fa5e8784be913772740158e9a4e56ea53612847e8ac58bd78",
+    "prepared": "02-prepared.xlsx",
+    "preparedSha256": "819b362d473f7b1189fad33c9ceaaf3317d822412c90a39a33464a31cf5b61e3",
+    "identityAdjustments": []
+  },
+  {
+    "project": 0,
+    "feature": "Nét vẽ tay",
+    "fileName": "(タブレット)(#標準)テスト仕様書(手書き線機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 51,
+    "original": "03-original.xlsx",
+    "originalSha256": "1cd6594f535d3caaee9201b476133d368e2399d7bf6fe287ff3b3600b1920be3",
+    "prepared": "03-prepared.xlsx",
+    "preparedSha256": "cb14b0b9aa7b8b65a1d7de346db84a1e3c86ea69c8305e30549bb7fd963db05e",
+    "identityAdjustments": []
+  },
+  {
+    "project": 1,
+    "feature": "Chụp và quản lý ảnh công trình",
+    "fileName": "(タブレット)(#標準)テスト仕様書(工事写真（電子納品含む）：写真機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 208,
+    "original": "04-original.xlsx",
+    "originalSha256": "039bf7979bb2911a80a1e02a7b373c42bb079c3f8f7abff0b26a170d877eb9ba",
+    "prepared": "04-prepared.xlsx",
+    "preparedSha256": "a8f37fcd9c7a003a78f820a3ddf92f14c6a3edb6df4bd4914d17f9ad7a6e0773",
+    "identityAdjustments": []
+  },
+  {
+    "project": 1,
+    "feature": "Danh sách ảnh công trình",
+    "fileName": "(タブレット)(#標準)テスト仕様書(工事写真一覧)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 305,
+    "original": "05-original.xlsx",
+    "originalSha256": "fcf763658a1b530ebd89d77cfbd5601ee60a264134a93a90ecb2f4768988b424",
+    "prepared": "05-prepared.xlsx",
+    "preparedSha256": "cc086f75831218682ce0797ee735402548bd968e1f4b9ebdf28a68a28ddb1c3c",
+    "identityAdjustments": [
+      {
+        "cell": "A12",
+        "before": " ",
+        "after": "11"
+      }
+    ]
+  },
+  {
+    "project": 1,
+    "feature": "Chỉnh sửa ghi chú bảng đen",
+    "fileName": "(タブレット)(#標準)テスト仕様書(黒板メモ内編集機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 193,
+    "original": "06-original.xlsx",
+    "originalSha256": "321dae73568ede5b19a1814e55b2073932266756f1b9f626f9d5565ab091f3de",
+    "prepared": "06-prepared.xlsx",
+    "preparedSha256": "f45d05c29f874726231a9e792aa5d5ba44cc422644344a09e38383661c1a45de",
+    "identityAdjustments": []
+  },
+  {
+    "project": 2,
+    "feature": "Tải tài liệu lên",
+    "fileName": "(タブレット)(#標準)テスト仕様書(資料：アップロード)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 73,
+    "original": "07-original.xlsx",
+    "originalSha256": "7d2fbc4589933ae99c7cd1a1d89a256388f62ddfafe4894c4bcb2cf981f5e542",
+    "prepared": "07-prepared.xlsx",
+    "preparedSha256": "fa0d2626f0237f7a3c5ae3c111b72437d9bc29ec20665baf64779a5e65108d28",
+    "identityAdjustments": []
+  },
+  {
+    "project": 2,
+    "feature": "Danh sách và xem tài liệu",
+    "fileName": "(タブレット)(#標準)テスト仕様書(資料：一覧・閲覧)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 132,
+    "original": "08-original.xlsx",
+    "originalSha256": "4e9c2fe25ed0a1246b8c1fb9ad31cc3aa4a06879bf5c23a50d5605aba5322aad",
+    "prepared": "08-prepared.xlsx",
+    "preparedSha256": "bbe5a33243c60dc2fd40a7f6f142986c0815c40113a6ad94da95801007db95bb",
+    "identityAdjustments": []
+  },
+  {
+    "project": 2,
+    "feature": "Danh sách chưa đồng bộ",
+    "fileName": "(タブレット)(#標準)テスト仕様書(未同期一覧機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 122,
+    "original": "09-original.xlsx",
+    "originalSha256": "727c8b5e3517a54bd1af30a43a4ab277f084f37602fd41f8548da2cb627c7b71",
+    "prepared": "09-prepared.xlsx",
+    "preparedSha256": "82303717a4533cae99a2e3fa76df86228ef6a9c0d0e9b1837964828263a3e543",
+    "identityAdjustments": []
+  },
+  {
+    "project": 3,
+    "feature": "Checklist tiêu chuẩn",
+    "fileName": "(タブレット)(#標準)テスト仕様書(標準チェックリスト機能).xlsx",
+    "sheet": "タブレット",
+    "rows": 113,
+    "original": "10-original.xlsx",
+    "originalSha256": "1ea327a0f16229ce3d6463058160cac51b5e69bd3b2ca8a4ea3010d6e7bd449f",
+    "prepared": "10-prepared.xlsx",
+    "preparedSha256": "f8a207fd503fc61c8287944b519c043b1278a45e47c2a8b1a0beccc0b20b1c5d",
+    "identityAdjustments": []
+  },
+  {
+    "project": 3,
+    "feature": "Cài đặt hiển thị",
+    "fileName": "(タブレット)(#標準)テスト仕様書(表示設定機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 54,
+    "original": "11-original.xlsx",
+    "originalSha256": "4080f6ebb911b3260b32f05ac1cd03dd45d12504942d9d7c27f82d10ec606a27",
+    "prepared": "11-prepared.xlsx",
+    "preparedSha256": "2faedee2f981ac41b297fdd0381f8a07e3127f6250fc6e4067c520a27744ff3b",
+    "identityAdjustments": [
+      {
+        "cell": "A26",
+        "before": "6",
+        "after": "6-R26"
+      }
+    ]
+  },
+  {
+    "project": 4,
+    "feature": "Chức năng lựa chọn",
+    "fileName": "(タブレット)(#標準)テスト仕様書(選択機能)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 55,
+    "original": "12-original.xlsx",
+    "originalSha256": "40d4443b4ac1e28b502a786dda740e9e94bde521a4dbe61b43db70b878a197e0",
+    "prepared": "12-prepared.xlsx",
+    "preparedSha256": "9cb0656a1f252ab7818c62d6177b39f5edc29adf4dd1f628b04a9907289ab845",
+    "identityAdjustments": []
+  },
+  {
+    "project": 4,
+    "feature": "Đăng nhập đồng thời",
+    "fileName": "(タブレット)(#標準)テスト仕様書(重複ログイン)_VI.xlsx",
+    "sheet": "タブレット",
+    "rows": 13,
+    "original": "13-original.xlsx",
+    "originalSha256": "0e49e9664f45754e408ccf856d8904b71e432428bd6053eb9f3a724eb0120fc8",
+    "prepared": "13-prepared.xlsx",
+    "preparedSha256": "88463a536b8c2577cc71596a0d5bc54f88b4d382293057b601bef081e7d7af43",
+    "identityAdjustments": []
+  }
+]

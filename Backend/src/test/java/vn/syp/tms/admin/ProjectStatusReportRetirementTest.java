@@ -26,6 +26,8 @@ import vn.syp.tms.workitem.WorkItemStore;
 @WebMvcTest(ProjectStatusReportController.class)
 @Import({ProjectStatusReportService.class,SecurityConfig.class,RequestIdFilter.class})
 class ProjectStatusReportRetirementTest {
+    @MockitoBean org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @MockitoBean CurrentSessionIdentity sessionIdentity;
     @Autowired MockMvc mvc;
     @MockitoBean WorkItemStore db;
     @MockitoBean IdentityService identity;

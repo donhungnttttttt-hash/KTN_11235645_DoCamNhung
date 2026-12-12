@@ -48,6 +48,10 @@ final class TicketCommands {
             var target=TicketWorkflow.combination(type,next,nextReason);
             if(!Objects.equals(state,next)||!Objects.equals(reason,nextReason)){
                 if(!TicketWorkflow.allowed(type,state,reason,rights).contains(target))fail(403,"FORBIDDEN","Không có quyền chuyển Ticket sang bước này.");
+                if("QA".equals(type)&&!TicketWorkflow.finalized(next,nextReason)&&db.count("""
+                    SELECT COUNT(*) FROM test_case_ticket_links l JOIN import_rows r ON r.project_id=l.project_id AND r.id=l.row_id
+                    WHERE l.project_id=? AND l.work_item_id=? AND r.result_status='OK'
+                    """,p,id)>0)fail(409,"QA_ON_OK_CASE","Không thể mở lại QA đang gắn với testcase đã OK. Hãy cập nhật kết quả testcase trước.");
                 if(rights.manager()||Set.of("UNSUPPORTED","WONT_FIX").contains(Objects.toString(nextReason,"")))FeatureIssueService.bounded(input.body(),20000,true);
                 if("NEW".equals(next)&&TicketWorkflow.awaiting(state,reason)){
                     var recipient=responsibilities.assignee(p,coordinator,"BUG_COORDINATOR",true);assigned=coordinator;recipients.add(recipient.get("userId").toString());

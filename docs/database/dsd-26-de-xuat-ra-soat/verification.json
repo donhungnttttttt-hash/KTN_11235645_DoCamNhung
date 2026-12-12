@@ -1,0 +1,17 @@
+{
+  "tables": 26,
+  "columnsReviewed": 304,
+  "changedLengths": 26,
+  "unchangedFields": 278,
+  "foreignKeysUnchanged": 82,
+  "indexesAndColumnConstraintsUnchanged": true,
+  "DBMLParse": "PASS @dbml/core 12.1.0",
+  "wordAndMarkdownTypesMatchDBML": true,
+  "fieldReviewMatchesDBML": true,
+  "pdfPages": 28,
+  "allTableNamesInPDF": true,
+  "status": "REPORT_ONLY_KEEP_APPLICATION_UNCHANGED",
+  "databaseChanged": false,
+  "applicationValidationChanged": false,
+  "limits": "Input flow inspection and illustrative usage; not user research. Local aggregate data reused from 19/11/2026."
+}

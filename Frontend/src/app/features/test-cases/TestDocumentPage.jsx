@@ -69,7 +69,7 @@ function DocumentGrid({ project, documentId, navigate }) {
   const [resultFilter, setResultFilter] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(100);
-  const [fontSize, setFontSize] = useState(13);
+  const [fontSize, setFontSize] = useState(14);
   const [highlight, setHighlight] = useState(true);
   const [showSummary, setShowSummary] = useState(false);
   const grid = useRef(null);

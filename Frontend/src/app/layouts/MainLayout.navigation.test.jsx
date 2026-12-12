@@ -12,6 +12,15 @@ vi.mock('../components/Footer', () => ({Footer: () => <footer>Thông tin hệ th
 beforeEach(() => {window.location.hash='#/dashboard';});
 afterEach(() => {vi.restoreAllMocks();});
 
+it('hides the global header only inside testcase documents and restores it on the file list',()=>{
+ const navigate=vi.fn();
+ const view=render(<MainLayout activeRoute="/board/testing/features/15/documents/25?projectId=1" navigate={navigate}><h1>Test cases</h1></MainLayout>);
+ expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+ expect(screen.getByRole('main')).toHaveTextContent('Test cases');
+ view.rerender(<MainLayout activeRoute="/board/testing/features/15?projectId=1" navigate={navigate}><h1>Files</h1></MainLayout>);
+ expect(screen.getByRole('banner')).toBeVisible();
+});
+
 it('offers a keyboard shortcut to main content without changing the application route', async () => {
   const user=userEvent.setup();
   render(<MainLayout activeRoute="/dashboard" navigate={vi.fn()}><h1>Tổng quan</h1></MainLayout>);

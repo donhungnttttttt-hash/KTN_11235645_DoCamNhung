@@ -5,6 +5,62 @@ import {it,expect,vi} from 'vitest';
 import {FeatureIssueDetail} from './FeatureIssueDetail';
 const ticketDefaults=()=>({responsibilities:vi.fn().mockResolvedValue({canManage:false,members:[{membershipId:11,userId:'u11',displayName:'Eligible User',projectRole:'USER',systemRole:'USER',duties:[],version:0}]})});
 
+it.each(['Current Developer',null])('identifies the current assignee separately from the creator for read-only viewers (%s)',async(assignee)=>{
+ const item={id:7,key:'P-7',title:'Read only',type:'BUG',creator:'Reporting Tester',createdAt:'2026-10-17T08:20:21Z',assignee,canAssign:false};
+ const api={...ticketDefaults(),get:vi.fn().mockResolvedValue(item),comments:vi.fn().mockResolvedValue([])};
+ render(<FeatureIssueDetail projectId={1} id={7} api={api}/>);
+ const assignment=await screen.findByLabelText('Phân công hiện tại');
+ expect(within(screen.getByRole('region',{name:'Ghi chú bổ sung'})).getByLabelText('Phân công hiện tại')).toBe(assignment);
+ expect(assignment).toHaveTextContent('Người phụ trách');
+ expect(assignment).toHaveTextContent(assignee||'Chưa phân công');
+ expect(assignment).not.toHaveTextContent('Reporting Tester');
+ if(assignee)expect(within(assignment).getByRole('img',{name:`Ảnh đại diện ${assignee}`})).toHaveTextContent('CD');
+ else expect(within(assignment).queryByRole('img')).not.toBeInTheDocument();
+ const creator=within(screen.getByRole('region',{name:'Ghi chú bổ sung'})).getByRole('group',{name:'Thông tin người tạo'});
+ expect(creator).toHaveTextContent('Reporting Tester');
+ expect(creator).not.toHaveTextContent('Ngày tạo');
+ const heading=screen.getByRole('heading',{name:'P-7 · Read only'}).closest('header');
+ expect(within(heading).getByText(/Ngày tạo/)).toHaveTextContent('Ngày tạo 15:20:21 17/10/2026');
+ expect(screen.queryByLabelText('Người phụ trách')).not.toBeInTheDocument();
+ expect(api.responsibilities).not.toHaveBeenCalled();
+});
+
+it('shows the assigned person photo with a fallback and refreshes it after reassignment',async()=>{
+ const item={id:7,key:'P-7',title:'Assigned Ticket',type:'BUG',creator:'Reporting Tester',assignee:'Nguyễn An',assigneeMembershipId:10,assigneeAvatarUrl:'/api/v1/projects/1/issues/7/assignee-avatar?membershipId=10&v=1'};
+ const api={...ticketDefaults(),get:vi.fn().mockResolvedValueOnce(item).mockResolvedValue({...item,assignee:'Trần Bình',assigneeMembershipId:11,assigneeAvatarUrl:'/api/v1/projects/1/issues/7/assignee-avatar?membershipId=11&v=2'}),comments:vi.fn().mockResolvedValue([])};
+ render(<FeatureIssueDetail projectId={1} id={7} api={api}/>);
+ const avatar=await screen.findByRole('img',{name:'Ảnh đại diện Nguyễn An'});
+ expect(avatar.querySelector('img')).toHaveAttribute('src',item.assigneeAvatarUrl);
+ fireEvent.error(avatar.querySelector('img'));
+ expect(avatar).toHaveTextContent('NA');expect(avatar.querySelector('img')).toBeNull();
+ refreshEvent.focus(window);
+ const updated=await screen.findByRole('img',{name:'Ảnh đại diện Trần Bình'});
+ expect(updated.querySelector('img')).toHaveAttribute('src','/api/v1/projects/1/issues/7/assignee-avatar?membershipId=11&v=2');
+ expect(screen.queryByRole('img',{name:'Ảnh đại diện Nguyễn An'})).not.toBeInTheDocument();
+});
+
+it('shows the saved assignee without changing assignment on comments, then reflects a confirmed reassignment',async()=>{
+ const item={id:7,key:'P-7',title:'Assigned Ticket',type:'BUG',creator:'Reporting Tester',assignee:'Current Developer',assigneeMembershipId:10,version:2,canAssign:true,canComment:true};
+ const api={...ticketDefaults(),get:vi.fn().mockResolvedValue(item),comments:vi.fn().mockResolvedValue([]),action:vi.fn().mockResolvedValueOnce({...item,version:3}).mockResolvedValue({...item,assignee:'Eligible User',assigneeMembershipId:11,version:4})};
+ render(<FeatureIssueDetail projectId={1} id={7} api={api}/>);
+ fireEvent.focus(await screen.findByLabelText('Ghi chú Ticket'));
+ await screen.findByRole('option',{name:'Eligible User'});
+ const select=screen.getByLabelText('Người phụ trách');
+ expect(within(select).getByRole('option',{name:'Giữ nguyên: Current Developer'})).toHaveValue('');
+ expect(screen.getByRole('button',{name:'Đăng'})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText('Ghi chú Ticket'),{target:{value:'A note'}});
+ fireEvent.click(screen.getByRole('button',{name:'Đăng'}));
+ await screen.findByText('Đã lưu cập nhật Ticket.');
+ expect(api.action.mock.calls[0][2]).not.toHaveProperty('assigneeMembershipId');
+ fireEvent.change(select,{target:{value:'11'}});
+ expect(screen.getByLabelText('Phân công hiện tại')).toHaveTextContent('Current Developer');
+ fireEvent.click(screen.getByRole('button',{name:'Đăng'}));
+ fireEvent.click(screen.getByRole('button',{name:'Xác nhận cập nhật'}));
+ await waitFor(()=>expect(screen.getByLabelText('Phân công hiện tại')).toHaveTextContent('Eligible User'));
+ expect(api.action.mock.calls[1][2]).toMatchObject({assigneeMembershipId:11,expectedVersion:3});
+ expect(within(select).getByRole('option',{name:'Giữ nguyên: Eligible User'})).toHaveValue('');
+});
+
 it('edits content in its existing detail sections and cancels without saving',async()=>{
  const item={id:7,key:'P-7',title:'Original title',description:'Original description',type:'BUG',steps:'Steps',expectedResult:'Expected',actualResult:'Actual',environment:'Staging',version:2,canEdit:true};
  const api={...ticketDefaults(),get:vi.fn().mockResolvedValue(item),comments:vi.fn().mockResolvedValue([]),update:vi.fn()};

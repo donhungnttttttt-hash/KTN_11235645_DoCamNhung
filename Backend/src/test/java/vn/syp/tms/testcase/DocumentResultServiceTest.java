@@ -16,10 +16,10 @@ import vn.syp.tms.project.ProjectService;
 import vn.syp.tms.shared.web.BusinessException;
 
 class DocumentResultServiceTest {
-    @Test void fixedIsNotAStatusForNewTestingWorkflow() {
+    @Test void fixedIsAcceptedInTheCurrentResultCycle() {
         try(var factory=jakarta.validation.Validation.buildDefaultValidatorFactory()) {
             assertThat(factory.getValidator().validate(new TestDocumentDtos.UpdateResult("FIXED",0L,"12345678-1234-1234-1234-123456789abc")))
-                .as("R03: FIXED is an old annotation, never current case Status").isNotEmpty();
+                .as("The current result cycle includes FIXED between PENDING and NA").isEmpty();
         }
     }
     JdbcTemplate jdbc;ProjectService projects;TestDocumentService service;
@@ -32,6 +32,7 @@ class DocumentResultServiceTest {
     }
     @BeforeEach void setup() throws Exception {
         jdbc=mock(JdbcTemplate.class);projects=mock(ProjectService.class);service=new TestDocumentService(jdbc,projects,new ObjectMapper());
+        when(jdbc.queryForObject(contains("FROM test_case_ticket_links"),eq(Long.class),eq(1L),eq(9L))).thenReturn(0L);
         when(jdbc.query(Objects.requireNonNull(anyString()),anyRowMapper(),any(Object[].class))).thenAnswer(inv->{
             String sql=inv.getArgument(0);RowMapper<?> mapper=inv.getArgument(1);ResultSet rs=mock(ResultSet.class);
             if(sql.contains("FROM projects")){when(rs.getBoolean(1)).thenReturn(false);}
@@ -77,7 +78,7 @@ class DocumentResultServiceTest {
     @Test void projectLockPrecedesAuthorizationAndRevocationRejectsReplay() {
         status="OK";version=1;lastKey=key;actor="tester";
         doAnswer(inv->{
-            assertThat(mockingDetails(jdbc).getInvocations()).anySatisfy(call->assertThat(call.getArguments()[0].toString()).contains("FROM projects","FOR SHARE"));
+            assertThat(mockingDetails(jdbc).getInvocations()).anySatisfy(call->assertThat(call.getArguments()[0].toString()).contains("FROM projects","FOR UPDATE"));
             throw new BusinessException(403,"DEV_READ_ONLY_RESULTS","revoked");
         }).when(projects).requireWorkspaceAccess(1L,"tester");
         assertThatThrownBy(()->service.updateResult(1L,"tester",2L,9L,input(0))).isInstanceOf(BusinessException.class);

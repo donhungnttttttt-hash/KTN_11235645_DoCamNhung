@@ -28,7 +28,7 @@ paths:
                   type: object
                   required: [code, name, timezone]
                   properties:
-                    code: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$'}
+                    code: {type: string, minLength: 2, maxLength: 32, pattern: '^[A-Za-z0-9][A-Za-z0-9_+-]*(?: [A-Za-z0-9][A-Za-z0-9_+-]*)*$', example: 'S+ Classic'}
                     name: {type: string, minLength: 1, maxLength: 100}
                     description: {type: string, maxLength: 500}
                     timezone: {type: string, maxLength: 50, example: Asia/Ho_Chi_Minh}

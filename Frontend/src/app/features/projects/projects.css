@@ -14,7 +14,7 @@
   background: transparent;
   border: none;
   color: var(--text-color, #333);
-  font-size: var(--text-body);
+  font-size: var(--text-control);
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 4px;
@@ -63,7 +63,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-size: var(--text-body);
+  font-size: var(--text-control);
   border-bottom: 1px solid var(--border-color, #f0f0f0);
   overflow-wrap: anywhere;
 }
@@ -293,7 +293,7 @@
 .project-settings-page h2, .catalog-page h2 { font-size: var(--text-section); font-weight: 600; margin: 12px 0; }
 .project-settings-page h3, .catalog-page h3 { font-size: var(--text-section); font-weight: 600; margin: 10px 0; }
 .project-settings-page .tabs, .catalog-page .tabs { gap: 4px; overflow-x: auto; }
-.project-settings-page .tab-btn, .catalog-page .tab-btn { white-space: nowrap; font-size: var(--text-body); }
+.project-settings-page .tab-btn, .catalog-page .tab-btn { white-space: nowrap; font-size: var(--text-control); }
 .project-settings-page .tab-btn.active, .catalog-page .tab-btn.active { color: #078d84; border-color: #13b7a6; }
 .catalog-page .btn-primary { background: var(--color-mint, #0f766e); }
 .project-settings-page .cat-btn.primary, .catalog-page .cat-btn.primary { background: var(--color-mint, #0f766e); border-color: var(--color-mint, #0f766e); color: white; }

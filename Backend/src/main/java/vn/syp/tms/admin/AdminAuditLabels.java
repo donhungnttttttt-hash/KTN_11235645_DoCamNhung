@@ -28,7 +28,7 @@ final class AdminAuditLabels {
         labels.put("STATUS","Đổi trạng thái");
         labels.put("COMMENT","Thêm ghi chú");
         // Only the five known case Status values are translated; unknown audit codes remain raw.
-        var statuses=List.of("UNEXECUTED","OK","NG","P","NA");
+        var statuses=List.of("UNEXECUTED","OK","NG","P","FIXED","NA");
         for(String from:statuses)for(String to:statuses)
             labels.put("RESULT_"+from+"_"+to,"Status: "+statusLabel(from)+" → "+statusLabel(to));
         return Map.copyOf(labels);

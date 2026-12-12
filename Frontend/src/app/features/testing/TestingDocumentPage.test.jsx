@@ -6,8 +6,95 @@ import {beforeEach,expect,test,vi} from 'vitest';
 import {TestingDocumentPage} from './TestingDocumentPage';
 import {testCasesApi} from '../../services/api/testCases';
 beforeEach(()=>vi.resetAllMocks());
+
+test('filters directly in the status column and moves downloads out of the case detail',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx',hasSourceFile:true},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'1',cells:['1'],resultStatus:'OK'},{rowId:102,sourceId:'2',cells:['2'],resultStatus:'NG'}]});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ const heading=await screen.findByRole('columnheader',{name:'Trạng thái',exact:true});
+ const filter=within(heading).getByRole('combobox',{name:'Lọc trạng thái'});
+ fireEvent.change(filter,{target:{value:'NG'}});
+ expect(screen.queryByRole('button',{name:'Kết quả test case 1'})).not.toBeInTheDocument();expect(screen.getByRole('button',{name:'Kết quả test case 2'})).toBeVisible();
+ expect(screen.queryByRole('button',{name:'Xuất Excel'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Tải file gốc'})).not.toBeInTheDocument();
+});
 vi.mock('../../services/api/features',()=>({featuresApi:{updateExecutionContext:vi.fn()}}));
 function choose(select,name){fireEvent.click(select);fireEvent.click(screen.getByRole('option',{name,exact:true}));}
+
+test('defaults toolbar environment from the feature without rewriting existing case context',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx',selectedEnvironmentId:7},testEnvironments:[{id:7,name:'idec-test1'},{id:8,name:'idec-test4'}],headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'1',cells:['1'],resultStatus:'NG',environmentId:8,environmentName:'idec-test4',canUpdateResult:true}]});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ const toolbar=await screen.findByRole('combobox',{name:'Môi trường áp dụng'});
+ expect(toolbar).toHaveTextContent('idec-test1');
+ expect(screen.getByRole('combobox',{name:'Môi trường · case 1'})).toHaveTextContent('idec-test4');
+ expect(featuresApi.updateExecutionContext).not.toHaveBeenCalled();
+ expect(testCasesApi.updateDocumentResult).not.toHaveBeenCalled();
+ choose(toolbar,'idec-test4');
+ expect(toolbar).toHaveTextContent('idec-test4');
+ fireEvent.focus(window);
+ await waitFor(()=>expect(testCasesApi.getDocument).toHaveBeenCalledTimes(2));
+ await waitFor(()=>expect(screen.getByRole('combobox',{name:'Môi trường áp dụng'})).not.toBeDisabled());
+ expect(screen.getByRole('combobox',{name:'Môi trường áp dụng'})).toHaveTextContent('idec-test4');
+});
+
+test('keeps the existing environment option if the feature has no available selected environment',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx',selectedEnvironmentId:99},testEnvironments:[{id:7,name:'idec-test1'}],headers:['ID'],columns:{sourceId:0},rows:[]});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ expect(await screen.findByRole('combobox',{name:'Môi trường áp dụng'})).toHaveTextContent('Giữ môi trường của case');
+});
+
+test('keeps interactive columns wide enough when shrinking and restores their default widths',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'TC1',cells:['TC1'],resultStatus:'OK',canUpdateResult:true}]});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ await screen.findByRole('button',{name:'TC1',exact:true});
+ for(const [label,min,initial] of [['MT & Ver',160,190],['Trạng thái',104,104],['Người test',96,170]]){
+  const handle=screen.getByRole('separator',{name:`Độ rộng cột ${label}`});
+  fireEvent.keyDown(handle,{key:'Home'});
+  expect(handle).toHaveAttribute('aria-valuenow',String(min));
+  expect(handle).toHaveAttribute('aria-valuemin',String(min));
+  fireEvent.keyDown(handle,{key:'ArrowLeft'});
+  expect(handle).toHaveAttribute('aria-valuenow',String(min));
+  fireEvent.keyDown(handle,{key:'ArrowRight'});
+  expect(handle).toHaveAttribute('aria-valuenow',String(min+16));
+  fireEvent.doubleClick(handle);
+  expect(handle).toHaveAttribute('aria-valuenow',String(initial));
+ }
+ expect(testCasesApi.updateDocumentResult).not.toHaveBeenCalled();
+});
+
+test('saves Fixed after P and filters saved Fixed cases',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'TC1',cells:['TC1'],resultStatus:'P',resultVersion:0,canUpdateResult:true},{rowId:102,sourceId:'TC2',cells:['TC2'],resultStatus:'NG'}]});
+ testCasesApi.updateDocumentResult.mockResolvedValue({rowId:101,status:'FIXED',version:1,updatedBy:'PM'});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Kết quả test case TC1'}));
+ await waitFor(()=>expect(testCasesApi.updateDocumentResult).toHaveBeenCalledWith(1,9,101,expect.objectContaining({status:'FIXED'})));
+ fireEvent.change(screen.getByRole('combobox',{name:'Lọc trạng thái'}),{target:{value:'FIXED'}});
+ expect(screen.getByRole('button',{name:'Kết quả test case TC1'})).toHaveTextContent('Fixed');
+ expect(screen.queryByRole('button',{name:'Kết quả test case TC2'})).not.toBeInTheDocument();
+});
+
+test('keeps the saved result and explains an open-QA rejection',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'TC1',cells:['TC1'],resultStatus:'UNEXECUTED',resultVersion:0,canUpdateResult:true}]});
+ testCasesApi.updateDocumentResult.mockRejectedValue(new Error('Chưa thể chuyển sang OK: testcase còn QA chưa kết thúc.'));
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Kết quả test case TC1'}));
+ await screen.findByText(/Chưa thể chuyển sang OK: testcase còn QA chưa kết thúc/);
+ expect(screen.getByRole('button',{name:'Kết quả test case TC1'})).toHaveTextContent('Unexecuted');
+});
+
+test('opens the correct Status history from the ID cell and returns focus without changing the result',async()=>{
+ testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'TC1',cells:['TC1'],resultStatus:'OK',canUpdateResult:true}]});
+ testCasesApi.documentResultHistory.mockResolvedValue([]);
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ const id=await screen.findByRole('button',{name:'TC1',exact:true});
+ const history=within(id.closest('th')).getByRole('button',{name:'Lịch sử Status · TC1'});
+ expect(within(screen.getByRole('button',{name:'Kết quả test case TC1'}).closest('td')).queryByRole('button',{name:/Lịch sử/})).not.toBeInTheDocument();
+ history.focus();fireEvent.click(history);
+ expect(await screen.findByRole('dialog',{name:'Lịch sử kết quả tài liệu TC1'})).toBeInTheDocument();
+ await screen.findByText('Chưa có thay đổi kết quả trên tài liệu.');
+ expect(testCasesApi.documentResultHistory).toHaveBeenCalledWith(1,9,101,0);
+ expect(testCasesApi.updateDocumentResult).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Đóng lịch sử kết quả'}));
+ await waitFor(()=>expect(history).toHaveFocus());
+});
 
 test('shows the first tester returned by a saved Status immediately and preserves it on later confirmation',async()=>{
  testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'1',cells:['1'],resultStatus:'UNEXECUTED',resultVersion:0,canUpdateResult:true}]});
@@ -18,24 +105,26 @@ test('shows the first tester returned by a saved Status immediately and preserve
  expect(screen.getByText('An')).toBeInTheDocument();expect(screen.queryByText('Bình')).not.toBeInTheDocument();
 });
 
-test('shows only the nine approved Excel fields followed by version, status, issue and a single tester column',async()=>{
+test('places the status column before design notes with matching row cells',async()=>{
  testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID','No','Đối tượng test','Điều kiện tiên quyết','Các bước test','Quan điểm test','Hạng mục xác nhận','Kết quả mong đợi','Ghi chú thiết kế','ID redmine','Cột 14','Người test'],columns:{sourceId:0,titleVi:2,preconditionsVi:3,stepsVi:4,viewpoint:5,confirmation:6,expectedVi:7,designNote:8,sourceReference:9,tester:11},rows:[{rowId:101,sourceId:'TC1',cells:['TC1','12','Bản vẽ','Đăng nhập','Mở','Hiển thị','Pin','Có pin','Ghi chú','SECRET-REDMINE','EXTRA-CELL','Imported tester'],resultStatus:'NG',firstTesterName:'An',latestTesterName:'Bình'}]});
  render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
  await screen.findByRole('columnheader',{name:'Người test',exact:true});
- expect(screen.getAllByRole('columnheader').map(h=>h.getAttribute('aria-label'))).toEqual(['ID','No','Đối tượng test','Điều kiện tiên quyết','Các bước test','Quan điểm test','Hạng mục xác nhận','Kết quả mong đợi','Ghi chú thiết kế','MT & Ver','Status','Ticket','Người test']);
+ expect(screen.getAllByRole('columnheader').map(h=>h.getAttribute('aria-label'))).toEqual(['ID','No','Đối tượng test','Điều kiện tiên quyết','Các bước test','Quan điểm test','Hạng mục xác nhận','Kết quả mong đợi','Trạng thái','Ghi chú thiết kế','MT & Ver','Người test']);
  expect(screen.queryByText('SECRET-REDMINE')).not.toBeInTheDocument();expect(screen.queryByText('EXTRA-CELL')).not.toBeInTheDocument();expect(screen.queryByText('Imported tester')).not.toBeInTheDocument();
+ const cells=screen.getByRole('button',{name:'TC1'}).closest('tr').children;expect(cells[8]).toHaveClass('td-result-cell');expect(cells[9]).toHaveTextContent('Ghi chú');
  const row=screen.getByRole('button',{name:'TC1'}).closest('tr');expect(within(row).getByText('An')).toBeInTheDocument();expect(within(row).queryByText('Bình')).not.toBeInTheDocument();
  fireEvent.change(screen.getByLabelText('Tìm trong file'),{target:{value:'SECRET-REDMINE'}});expect(screen.queryByRole('button',{name:'TC1'})).not.toBeInTheDocument();
 });
 
-test('separates Ticket from Status into its own column while retaining the exact case context',async()=>{
+test('places Ticket below Status in the same cell while retaining the exact case context',async()=>{
  testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID','Steps'],columns:{sourceId:0,stepsVi:1},rows:[{rowId:101,sourceId:'TC1',cells:['TC1','Mở bản vẽ'],resultStatus:'NG',canUpdateResult:true}]});
  const issue=vi.fn(({row})=><button>Ticket của {row.sourceId}</button>);
  render(<TestingDocumentPage projectId={1} featureId={2} documentId={9} renderIssueAction={issue}/>);
- await screen.findByRole('columnheader',{name:'Ticket',exact:true});
- expect(screen.getByRole('columnheader',{name:'Status',exact:true})).toBeInTheDocument();
+ await screen.findByRole('columnheader',{name:'Trạng thái',exact:true});
+ expect(screen.queryByRole('columnheader',{name:'Ticket',exact:true})).not.toBeInTheDocument();
+ expect(screen.getByRole('columnheader',{name:'Trạng thái',exact:true})).toBeInTheDocument();
  const issueCell=screen.getByRole('button',{name:'Ticket của TC1'}).closest('td');
- expect(within(issueCell).queryByRole('button',{name:'Kết quả test case TC1'})).not.toBeInTheDocument();
+ expect(within(issueCell).getByRole('button',{name:'Kết quả test case TC1'})).toBeInTheDocument();
  expect(within(issueCell).queryByRole('button',{name:'Lịch sử Status'})).not.toBeInTheDocument();
  expect(issue).toHaveBeenCalledWith(expect.objectContaining({projectId:1,featureId:2,documentId:9,row:expect.objectContaining({rowId:101,steps:'Mở bản vẽ'})}));
 });
@@ -90,7 +179,7 @@ test('corrects one case version without changing its status, execution date or n
  await waitFor(()=>expect(screen.getByRole('combobox',{name:'Version test · case 1'})).toHaveTextContent('Version B'));
  expect(screen.getByRole('combobox',{name:'Version test · case 2'})).toHaveTextContent('Version A');
  expect(screen.getByRole('button',{name:'Kết quả test case 1'})).toHaveTextContent('NG');
- expect(testCasesApi.updateDocumentResult).not.toHaveBeenCalled();expect(screen.getAllByText('Ngày thực hiện: 2026-01-05')).toHaveLength(2);
+ expect(testCasesApi.updateDocumentResult).not.toHaveBeenCalled();expect(screen.queryByText(/Ngày thực hiện:/)).not.toBeInTheDocument();expect(screen.queryByText(/Version\/ngày áp dụng/)).not.toBeInTheDocument();
 });
 test('a rejected version correction keeps the saved version visible and requires reload',async()=>{
  testCasesApi.getDocument.mockResolvedValue({document:{id:9,featureId:2,fileName:'Cases.xlsx'},testVersions:[{id:11,name:'Version A',createdAt:'2026-01-01T00:00:00Z'},{id:12,name:'Version B',createdAt:'2026-01-02T00:00:00Z'}],headers:['ID'],columns:{sourceId:0},rows:[{rowId:101,sourceId:'1',cells:['1'],resultStatus:'NG',resultVersion:3,canUpdateResult:true,testVersionId:11,executedOn:'2026-01-05'}]});
@@ -102,7 +191,19 @@ test('a rejected version correction keeps the saved version visible and requires
  expect(screen.getByRole('combobox',{name:'Version test · case 1'})).toBeDisabled();
  expect(screen.getByRole('button',{name:"Thử lại thông tin case"})).toBeEnabled();
 });
-vi.mock('../../services/api/testCases',()=>({testCasesApi:{getDocument:vi.fn(),updateDocumentResult:vi.fn(),exportDocument:vi.fn(),documentCellHistory:vi.fn()}}));
+vi.mock('../../services/api/testCases',()=>({testCasesApi:{getDocument:vi.fn(),updateDocumentResult:vi.fn(),editDocumentCell:vi.fn(),exportDocument:vi.fn(),documentCellHistory:vi.fn(),documentResultHistory:vi.fn()}}));
+
+test('edits an empty supplementary cell displayed as a dash and reloads the saved text',async()=>{
+ const data={canManage:true,document:{id:9,featureId:2,fileName:'Cases.xlsx'},headers:['ID','Quan điểm test'],columns:{sourceId:0,viewpoint:1},rows:[{rowId:101,caseId:201,revisionId:301,sourceId:'TC1',cells:['TC1',''],resultStatus:'NG'}]};
+ testCasesApi.getDocument.mockResolvedValue(data);testCasesApi.documentCellHistory.mockResolvedValue([]);
+ testCasesApi.editDocumentCell.mockImplementation(async()=>{testCasesApi.getDocument.mockResolvedValue({...data,rows:[{...data.rows[0],cells:['TC1','Kiểm tra ô trống']}]});});
+ render(<TestingDocumentPage projectId={1} featureId={2} documentId={9}/>);
+ const empty=await screen.findByRole('button',{name:'Sửa Quan điểm test · case TC1'});expect(empty).toHaveTextContent('—');fireEvent.click(empty);
+ expect(screen.getByLabelText('Nội dung')).toHaveValue('');fireEvent.change(screen.getByLabelText('Nội dung'),{target:{value:'Kiểm tra ô trống'}});
+ fireEvent.click(screen.getByRole('button',{name:'Lưu nội dung'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());expect(screen.getByText('Kiểm tra ô trống')).toBeInTheDocument();
+ expect(testCasesApi.editDocumentCell).toHaveBeenCalledWith(1,9,101,1,{value:'Kiểm tra ô trống',expectedVersion:0,expectedRevisionId:301});
+});
 vi.mock('../auth/AuthProvider',()=>({useAuth:()=>({hasRole:role=>role==='TESTER'})}));
 vi.mock('../projects/ProjectProvider',()=>({useProject:()=>({currentProject:{id:1,name:'Dự án',projectRole:'TESTER'}})}));
 test('keeps each case identified by its source ID row header when source columns are reordered',async()=>{
@@ -124,7 +225,7 @@ test('counts P and NA as tested and saves Status without run or device inputs',a
   fireEvent.click(screen.getByRole('button',{name:'Kết quả test case 1'}));
   await waitFor(()=>expect(testCasesApi.updateDocumentResult).toHaveBeenCalledWith(1,9,101,expect.objectContaining({status:'OK',expectedVersion:0})));
   await waitFor(()=>expect(screen.getByRole('progressbar',{name:'Tiến độ file'})).toHaveAttribute('aria-valuenow','4'));
-  fireEvent.change(screen.getByRole('combobox',{name:'Status',exact:true}),{target:{value:'UNEXECUTED'}});
+  fireEvent.change(screen.getByRole('combobox',{name:'Lọc trạng thái',exact:true}),{target:{value:'UNEXECUTED'}});
   expect(screen.getByRole('progressbar',{name:'Tiến độ file'})).toHaveAttribute('aria-valuetext','4/5 case · 80%');
   expect(screen.queryByText('Đợt kiểm thử')).not.toBeInTheDocument();
 });

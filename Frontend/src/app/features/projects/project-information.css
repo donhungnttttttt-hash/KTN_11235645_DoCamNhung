@@ -1,4 +1,4 @@
-.project-information { min-width:0; color:var(--color-text-main); line-height:1.75; }
+.project-information { min-width:0; color:var(--color-text-main); font-size:var(--text-body); line-height:1.75; }
 .project-information section { margin:0 0 28px; }
 .project-information :is(h2,h3) { font-size:var(--text-section); font-weight:600; line-height:1.5; margin:0 0 12px; }
 .project-information p { max-width:75ch; margin:0 0 12px; overflow-wrap:anywhere; }

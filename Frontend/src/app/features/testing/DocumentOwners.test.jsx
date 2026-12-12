@@ -8,6 +8,16 @@ vi.mock('../../services/api/features',()=>({featuresApi:{owners:vi.fn(),setOwner
 vi.mock('../../services/api/projects',()=>({projectsApi:{listMembers:vi.fn()}}));
 beforeEach(()=>{vi.clearAllMocks();featuresApi.owners.mockResolvedValue({version:3,items:[]});featuresApi.setOwners.mockResolvedValue({version:4,items:[]});projectsApi.listMembers.mockResolvedValue([{membershipId:10,displayName:'An',username:'an',active:true,enabled:true},{membershipId:20,displayName:'Bình',username:'binh',active:true,enabled:true},{membershipId:30,displayName:'Inactive',active:false}]);});
 const doc={id:2,fileName:'Cases.xlsx',version:1,assignees:[]};
+
+test('shows actual case assignees when no file owner was selected',()=>{
+ render(<DocumentOwners projectId={1} document={{...doc,caseAssignees:[{userId:'u1',membershipId:10,name:'An'}]}} canManage={false}/>);
+ expect(screen.getByText('An')).toBeVisible();expect(screen.queryByText('Chưa phân công')).not.toBeInTheDocument();
+});
+
+test('deduplicates an owner who also has assigned cases without merging different people with equal names',()=>{
+ render(<DocumentOwners projectId={1} document={{...doc,assignees:[{membershipId:10,name:'An'}],caseAssignees:[{userId:'u1',membershipId:10,name:'An'},{userId:'u2',membershipId:20,name:'An'}]}} canManage={false}/>);
+ expect(screen.getByText('An, An')).toBeVisible();
+});
 test('selects multiple project members without assigning case ranges',async()=>{
  const saved=vi.fn();render(<DocumentOwners projectId={1} document={doc} canManage onSaved={saved}/>);
  fireEvent.click(screen.getByRole('button',{name:/Chọn người phụ trách/}));

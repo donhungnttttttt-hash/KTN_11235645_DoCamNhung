@@ -159,7 +159,7 @@ function ExcelImportDialog({ projectId, featureId, onClose, onSuccess }) {
             </ul>
             {entries.some(entry => !entry.preview) && <button disabled={loading} className="cat-btn" onClick={() => parse(true)}>Thử lại file chưa xem trước</button>}
           </>}
-          {!multiple && current?.committed && <><p role="status">Tệp này đã được nhập trước đó. Không tạo dữ liệu trùng.</p><button className="cat-btn cat-btn-mint" disabled={loading} onClick={finish}>Mở tài liệu đã nhập</button></>}
+          {!multiple && current?.committed && <><p role="status">Tệp này đã được nhập trước đó. Không tạo dữ liệu trùng.</p><button className="cat-btn cat-btn-mint" disabled={loading} onClick={finish}>{featureId?'Về danh sách file':'Mở tài liệu đã nhập'}</button></>}
           {current?.preview && <ExcelImportPreview key={selected} previewData={current.preview} />}
         </div>}
       </div>

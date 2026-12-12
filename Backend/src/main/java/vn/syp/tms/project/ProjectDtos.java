@@ -12,7 +12,7 @@ public interface ProjectDtos {
     record ProjectDetail(Long id, String code, String name, String description, String timezone, boolean archived, long version, long membersCount, Instant createdAt, String createdBy, Instant updatedAt, String updatedBy) {}
     
     record CreateProject(
-        @NotBlank @Size(max=32) @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9_-]{1,31}") String code,
+        @NotBlank @Size(min=2,max=32) @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9_+-]*(?: [A-Za-z0-9][A-Za-z0-9_+-]*)*") String code,
         @NotBlank @Size(max=100) String name,
         @Size(max=500) String description,
         @Size(max=50) String timezone

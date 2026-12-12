@@ -6,6 +6,7 @@ async function write(path,body,method='POST') {
   return apiRequest(path,{method,headers:{[csrf.headerName]:csrf.token},...(body?{body:JSON.stringify(body)}:{})});
 }
 export const featuresApi={
+  selectCatalogues:(p,f,input)=>write(`${base(p)}/features/${f}/catalogue-selection`,input,'PUT'),
   testEnvironments:(p,f)=>apiRequest(`${base(p)}/features/${f}/test-environments`),
   createTestEnvironment:(p,f,input)=>write(`${base(p)}/features/${f}/test-environments`,input),
   deleteTestEnvironment:(p,f,id)=>write(`${base(p)}/features/${f}/test-environments/${id}`,null,'DELETE'),
@@ -19,7 +20,7 @@ export const featuresApi={
   update:(p,f,input)=>write(`${base(p)}/features/${f}`,input,'PUT'),
   archive:(p,f,input)=>write(`${base(p)}/features/${f}/archive`,input),
   restore:(p,f,input)=>write(`${base(p)}/features/${f}/restore`,input),
-  documents:(p,f,{page=0,keyword='',archived=false}={})=>apiRequest(`${base(p)}/features/${f}/documents?${new URLSearchParams({page:String(page),size:'20',keyword,...(archived?{archived:'true'}:{})})}`),
+  documents:(p,f,{page=0,size=20,keyword='',archived=false}={})=>apiRequest(`${base(p)}/features/${f}/documents?${new URLSearchParams({page:String(page),size:String(size),keyword,...(archived?{archived:'true'}:{})})}`),
   hideDocument:(p,f,d,input)=>write(`${base(p)}/features/${f}/documents/${d}/archive`,input),
   restoreDocument:(p,f,d,input)=>write(`${base(p)}/features/${f}/documents/${d}/restore`,input),
   preview:async(p,f,file)=>{const csrf=await apiRequest('/auth/csrf');const body=new FormData();body.append('file',file);return apiRequest(`${base(p)}/features/${f}/import-previews`,{method:'POST',body,headers:{[csrf.headerName]:csrf.token}});},

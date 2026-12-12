@@ -1,0 +1,2434 @@
+[
+  {
+    "table": "identity_users",
+    "field": "id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "identity_users",
+    "field": "username",
+    "current": "varchar(64)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tên tài khoản theo họ tên hoặc mã nhân viên, ví dụ nhung.do hoặc tester.nguyen_thi_hong_nhung; 50 ký tự chừa chỗ cho hậu tố bộ phận. Không dùng độ dài họ tên để giới hạn tài khoản."
+  },
+  {
+    "table": "identity_users",
+    "field": "display_name",
+    "current": "varchar(100)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Họ tên dùng để nhận diện người dùng, ví dụ Nguyễn Thị Hoàng Phương Anh; không ghép chức vụ hoặc phòng ban vào tên. 50 ký tự là lựa chọn cho phạm vi báo cáo, không khẳng định mọi họ tên đều dưới 50."
+  },
+  {
+    "table": "identity_users",
+    "field": "password_hash",
+    "current": "varchar(255)",
+    "reportType": "varchar(255)",
+    "decision": "KEEP",
+    "reason": "Lưu chuỗi băm, không phải mật khẩu nhập; dữ liệu tổng hợp có chuỗi dài 109 ký tự. Giữ 255 để không phụ thuộc một định dạng băm."
+  },
+  {
+    "table": "identity_users",
+    "field": "role_code",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "identity_users",
+    "field": "enabled",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "identity_users",
+    "field": "can_create_users",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "identity_users",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "identity_users",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "identity_roles",
+    "field": "code",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "identity_roles",
+    "field": "display_name",
+    "current": "varchar(80)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Nhãn vai trò để hiển thị; giữ riêng mã vai trò và toàn bộ FK."
+  },
+  {
+    "table": "projects",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "projects",
+    "field": "code",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "projects",
+    "field": "name",
+    "current": "varchar(100)",
+    "reportType": "varchar(100)",
+    "decision": "KEEP",
+    "reason": "Tên dự án, mốc hoặc hãng/model có thể gồm nhiều thành phần; mức 100 hiện tại phù hợp, không giảm chỉ theo dữ liệu mẫu."
+  },
+  {
+    "table": "projects",
+    "field": "description",
+    "current": "varchar(500)",
+    "reportType": "varchar(500)",
+    "decision": "KEEP",
+    "reason": "Mô tả dự án gồm vài câu về mục tiêu/phạm vi; mức 500 hợp lý."
+  },
+  {
+    "table": "projects",
+    "field": "timezone",
+    "current": "varchar(50)",
+    "reportType": "varchar(50)",
+    "decision": "KEEP",
+    "reason": "Định danh múi giờ kỹ thuật; không thu theo riêng Asia/Ho_Chi_Minh."
+  },
+  {
+    "table": "projects",
+    "field": "archived_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "projects",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "projects",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "projects",
+    "field": "created_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "projects",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "projects",
+    "field": "updated_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "project_memberships",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_memberships",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_memberships",
+    "field": "user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "project_memberships",
+    "field": "project_role",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "project_memberships",
+    "field": "active",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_memberships",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_memberships",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_memberships",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "code",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "milestones",
+    "field": "name",
+    "current": "varchar(100)",
+    "reportType": "varchar(100)",
+    "decision": "KEEP",
+    "reason": "Tên dự án, mốc hoặc hãng/model có thể gồm nhiều thành phần; mức 100 hiện tại phù hợp, không giảm chỉ theo dữ liệu mẫu."
+  },
+  {
+    "table": "milestones",
+    "field": "starts_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "due_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "archived_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "milestones",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "title",
+    "current": "varchar(255)",
+    "reportType": "varchar(200)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tiêu đề gồm tên dự án, kỳ báo cáo và đợt kiểm thử; nội dung phân tích đã có trường Markdown riêng. Tiêu đề đã xuất bản giữ cùng độ dài."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "markdown",
+    "current": "mediumtext",
+    "reportType": "mediumtext",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "created_by_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "updated_by_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "published_title",
+    "current": "varchar(255)",
+    "reportType": "varchar(200)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tiêu đề gồm tên dự án, kỳ báo cáo và đợt kiểm thử; nội dung phân tích đã có trường Markdown riêng. Tiêu đề đã xuất bản giữ cùng độ dài."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "published_markdown",
+    "current": "mediumtext",
+    "reportType": "mediumtext",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "published_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "project_management_reports",
+    "field": "published_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "name",
+    "current": "varchar(255)",
+    "reportType": "varchar(150)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tên đợt thường gồm chức năng, nền tảng và vòng kiểm thử, ví dụ Kiểm thử hồi quy chức năng ảnh công trình trên iPad — vòng 2; chừa chỗ cho tên tiếng Việt/Nhật."
+  },
+  {
+    "table": "testing_features",
+    "field": "environment",
+    "current": "varchar(1000)",
+    "reportType": "varchar(255)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Người dùng mô tả server, nền tảng và cấu hình trong vài câu ngắn; ví dụ Staging — iPadOS 18 — tài khoản kiểm thử quyền quản lý. Chi tiết phạm vi nằm trong mô tả đợt."
+  },
+  {
+    "table": "testing_features",
+    "field": "description",
+    "current": "varchar(4000)",
+    "reportType": "varchar(2000)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Dành cho vài đoạn nêu mục tiêu, phạm vi, điều kiện và lưu ý của đợt; các bước của từng case có trường nội dung riêng, không dồn vào đây."
+  },
+  {
+    "table": "testing_features",
+    "field": "archived_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "migration_key",
+    "current": "varchar(80)",
+    "reportType": "varchar(80)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "testing_features",
+    "field": "source_cycle_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "created_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "testing_features",
+    "field": "updated_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "testing_features",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "testing_features",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "name",
+    "current": "varchar(255)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "created_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "deleted_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "deleted_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "active_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "name",
+    "current": "varchar(255)",
+    "reportType": "varchar(100)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Nhãn môi trường để chọn trong danh sách, ví dụ Staging Nhật Bản — iPadOS 18; tách khỏi mô tả cấu hình chi tiết. Cột sinh giữ cùng độ dài."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "created_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "deleted_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "deleted_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "active_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(100)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Nhãn môi trường để chọn trong danh sách, ví dụ Staging Nhật Bản — iPadOS 18; tách khỏi mô tả cấu hình chi tiết. Cột sinh giữ cùng độ dài."
+  },
+  {
+    "table": "import_batches",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "file_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(255)",
+    "decision": "KEEP",
+    "reason": "Tên tệp có thể gồm tên chức năng tiếng Nhật/Việt và hậu tố phiên bản; giữ 255 để bảo toàn tên tệp."
+  },
+  {
+    "table": "import_batches",
+    "field": "file_checksum",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã băm có định dạng kỹ thuật; không thu theo độ dài nội dung gốc."
+  },
+  {
+    "table": "import_batches",
+    "field": "status",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "import_batches",
+    "field": "mapping_version",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "import_batches",
+    "field": "total_rows",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "valid_rows",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "error_rows",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "staged_expires_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "committed_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "imported_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "import_batches",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "sheet_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(31)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tên tab worksheet lấy từ workbook Excel bằng getSheetName; Excel giới hạn tên sheet 31 ký tự. Khác với file_name, là tên toàn bộ tệp và vẫn giữ 255."
+  },
+  {
+    "table": "import_batches",
+    "field": "source_workbook",
+    "current": "mediumblob",
+    "reportType": "mediumblob",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "import_batches",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "archived_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_batches",
+    "field": "source_batch_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "batch_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "source_row_number",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "source_case_key",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "import_rows",
+    "field": "suite_code",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "import_rows",
+    "field": "raw_data_json",
+    "current": "json",
+    "reportType": "json",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "import_rows",
+    "field": "error_message",
+    "current": "varchar(500)",
+    "reportType": "varchar(500)",
+    "decision": "KEEP",
+    "reason": "Thông báo lỗi nhập tệp cần nêu nguyên nhân và vị trí; giữ 500 để người dùng xử lý lỗi."
+  },
+  {
+    "table": "import_rows",
+    "field": "is_valid",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "target_case_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "result_status",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "import_rows",
+    "field": "result_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "result_updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "result_updated_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "import_rows",
+    "field": "result_request_key",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "import_rows",
+    "field": "owning_document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "import_rows",
+    "field": "source_import_row_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "case_no",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "test_cases",
+    "field": "suite_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "current_revision_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "archived_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_cases",
+    "field": "owning_document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "test_case_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "revision_no",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "title_vi",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "preconditions_vi",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "steps_vi",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "expected_vi",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "title_jp",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "preconditions_jp",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "steps_jp",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "expected_jp",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "source_reference",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "translator_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "reviewer_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "approved_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "approved_by",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "checksum",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã băm có định dạng kỹ thuật; không thu theo độ dài nội dung gốc."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "created_by",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_case_revisions",
+    "field": "created_by_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "row_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "assignee_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "first_tester_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "latest_tester_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "assignee_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "test_document_assignments",
+    "field": "first_tester_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "row_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "test_version_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "environment_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_case_contexts",
+    "field": "context_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "row_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "result_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "test_version_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "executed_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "audit_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "test_document_result_executions",
+    "field": "environment_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "item_no",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "item_key",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_items",
+    "field": "item_type",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_items",
+    "field": "title",
+    "current": "varchar(300)",
+    "reportType": "varchar(300)",
+    "decision": "KEEP",
+    "reason": "Tiêu đề kết hợp đối tượng test, tên tài liệu, số Bug và mô tả; giữ 300."
+  },
+  {
+    "table": "work_items",
+    "field": "description",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "work_items",
+    "field": "status_code",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_items",
+    "field": "priority_code",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_items",
+    "field": "category_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "milestone_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "assignee_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "created_by",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "updated_by",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_items",
+    "field": "request_key",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_items",
+    "field": "request_checksum",
+    "current": "char(64)",
+    "reportType": "char(64)",
+    "decision": "KEEP",
+    "reason": "Mã băm có định dạng kỹ thuật; không thu theo độ dài nội dung gốc."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "feature_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "row_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "monkey",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "deleted_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "created_by_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "ticket_state",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "closure_reason",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "coordinator_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "verifier_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "preconditions",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "frequency",
+    "current": "varchar(1000)",
+    "reportType": "varchar(100)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tester nhập tỷ lệ và điều kiện ngắn, ví dụ 3/5 lần sau khi chuyển từ offline sang online. Các bước tái hiện được ghi riêng, không cần dành 1000 ký tự cho tỷ lệ."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "environment",
+    "current": "varchar(1000)",
+    "reportType": "varchar(255)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tester nhập tên môi trường/thiết bị kèm cấu hình, ví dụ iPad Pro 11 inch (M2), iPadOS 18.1, Wi-Fi, ngang màn hình; đủ chỗ cho nhiều thành phần, không rút xuống 50."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "device",
+    "current": "varchar(1000)",
+    "reportType": "varchar(255)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tester nhập tên môi trường/thiết bị kèm cấu hình, ví dụ iPad Pro 11 inch (M2), iPadOS 18.1, Wi-Fi, ngang màn hình; đủ chỗ cho nhiều thành phần, không rút xuống 50."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "test_version_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "test_version_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "executed_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "test_object",
+    "current": "longtext",
+    "reportType": "longtext",
+    "decision": "KEEP",
+    "reason": "Nội dung ô test case/nguồn nhập được giữ nguyên theo V43; không đặt thêm giới hạn theo dữ liệu demo."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "case_reference",
+    "current": "varchar(255)",
+    "reportType": "varchar(255)",
+    "decision": "KEEP",
+    "reason": "Giữ khoảng cho tham chiếu case; hiện lấy số case nhưng yêu cầu người dùng còn gồm đường dẫn, chưa có căn cứ thu xuống giới hạn số case."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "start_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "due_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "estimated_hours",
+    "current": "decimal(10,2)",
+    "reportType": "decimal(10,2)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "actual_hours",
+    "current": "decimal(10,2)",
+    "reportType": "decimal(10,2)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "event_type",
+    "current": "varchar(64)",
+    "reportType": "varchar(64)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "before_json",
+    "current": "json",
+    "reportType": "json",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "after_json",
+    "current": "json",
+    "reportType": "json",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "actor_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "work_item_feature_history",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "id",
+    "current": "char(36)",
+    "reportType": "char(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "history_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "original_name",
+    "current": "varchar(255)",
+    "reportType": "varchar(255)",
+    "decision": "KEEP",
+    "reason": "Tên tệp có thể gồm tên chức năng tiếng Nhật/Việt và hậu tố phiên bản; giữ 255 để bảo toàn tên tệp."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "media_type",
+    "current": "varchar(100)",
+    "reportType": "varchar(100)",
+    "decision": "KEEP",
+    "reason": "Loại MIME có thể là tên chuẩn dài; không thu theo riêng image/png."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "byte_size",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "sha256",
+    "current": "char(64)",
+    "reportType": "char(64)",
+    "decision": "KEEP",
+    "reason": "Mã băm có định dạng kỹ thuật; không thu theo độ dài nội dung gốc."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "uploaded_by_user_id",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "ticket_comment_attachments",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_milestones",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_milestones",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "ticket_milestones",
+    "field": "milestone_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "code",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "label_vi",
+    "current": "varchar(80)",
+    "reportType": "varchar(50)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Nhãn trạng thái hiển thị như Chờ xác nhận, Đang xử lý hoặc Chờ kiểm thử lại; đây không phải mô tả quy trình và không đổi mã trạng thái liên kết."
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "color",
+    "current": "char(7)",
+    "reportType": "char(7)",
+    "decision": "KEEP",
+    "reason": "Màu dạng #RRGGBB cần đúng 7 ký tự."
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "sort_order",
+    "current": "int",
+    "reportType": "int",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "terminal",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "item_type",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "bug_details",
+    "field": "policy_version",
+    "current": "varchar(32)",
+    "reportType": "varchar(32)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "bug_details",
+    "field": "steps",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "bug_details",
+    "field": "expected_result",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "bug_details",
+    "field": "actual_result",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "bug_details",
+    "field": "build_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "environment_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "device_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "test_case_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "revision_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "standalone_reason",
+    "current": "varchar(1000)",
+    "reportType": "varchar(500)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận."
+  },
+  {
+    "table": "bug_details",
+    "field": "fixed_build_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "context_snapshot",
+    "current": "json",
+    "reportType": "json",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "bug_details",
+    "field": "rule_version_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "bug_details",
+    "field": "converted_from_qa",
+    "current": "tinyint(1)",
+    "reportType": "tinyint(1)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "work_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "item_type",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "qa_details",
+    "field": "question",
+    "current": "text",
+    "reportType": "text",
+    "decision": "KEEP",
+    "reason": "Nội dung nhiều dòng, bước thực hiện, kết quả hoặc báo cáo; không ép thành chuỗi nhãn ngắn."
+  },
+  {
+    "table": "qa_details",
+    "field": "document_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "group_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "run_item_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "test_case_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "revision_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "context_snapshot",
+    "current": "json",
+    "reportType": "json",
+    "decision": "KEEP",
+    "reason": "Lưu nội dung có cấu trúc hoặc workbook gốc; không phải chuỗi nhập một dòng."
+  },
+  {
+    "table": "qa_details",
+    "field": "generation",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "current_answer_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "qa_details",
+    "field": "current_confirmation_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_assets",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_assets",
+    "field": "asset_code",
+    "current": "varchar(64)",
+    "reportType": "varchar(32)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Mã tài sản gồm đơn vị, loại máy và số thứ tự, ví dụ TMS-IPAD-2026-000123; thông tin hãng/model đã có trường riêng. Dữ liệu đối chiếu có mã dài nhất 22 ký tự."
+  },
+  {
+    "table": "device_assets",
+    "field": "type",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "device_assets",
+    "field": "model",
+    "current": "varchar(100)",
+    "reportType": "varchar(100)",
+    "decision": "KEEP",
+    "reason": "Tên dự án, mốc hoặc hãng/model có thể gồm nhiều thành phần; mức 100 hiện tại phù hợp, không giảm chỉ theo dữ liệu mẫu."
+  },
+  {
+    "table": "device_assets",
+    "field": "serial",
+    "current": "varchar(100)",
+    "reportType": "varchar(64)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Serial là mã của nhà sản xuất, không phải tên thiết bị; chừa khoảng cho mã chữ số và dấu phân cách, không thu xuống đúng 17 ký tự đang có."
+  },
+  {
+    "table": "device_assets",
+    "field": "os_name",
+    "current": "varchar(50)",
+    "reportType": "varchar(30)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Tên hệ điều hành như Windows 11 Enterprise, Android hoặc iPadOS; phiên bản/build nằm ở os_version nên không cần gộp vào tên."
+  },
+  {
+    "table": "device_assets",
+    "field": "os_version",
+    "current": "varchar(50)",
+    "reportType": "varchar(30)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Phiên bản hệ điều hành như 18.1 (22B83) hoặc 14 / UP1A.231005.007; tên hệ điều hành và model đã có trường riêng."
+  },
+  {
+    "table": "device_assets",
+    "field": "condition_code",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "device_assets",
+    "field": "notes",
+    "current": "varchar(1000)",
+    "reportType": "varchar(500)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận."
+  },
+  {
+    "table": "device_assets",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_assets",
+    "field": "created_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_assets",
+    "field": "created_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "device_assets",
+    "field": "updated_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_assets",
+    "field": "updated_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "device_allocations",
+    "field": "id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "asset_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "project_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "recipient_membership_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "assigned_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "assigned_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "device_allocations",
+    "field": "expected_return_on",
+    "current": "date",
+    "reportType": "date",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "handover_note",
+    "current": "varchar(1000)",
+    "reportType": "varchar(500)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận."
+  },
+  {
+    "table": "device_allocations",
+    "field": "returned_at",
+    "current": "datetime(6)",
+    "reportType": "datetime(6)",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "returned_by",
+    "current": "varchar(36)",
+    "reportType": "varchar(36)",
+    "decision": "KEEP",
+    "reason": "Định danh UUID dạng chuỗi hoặc tham chiếu tới định danh; giữ đủ 36 ký tự và đồng nhất quan hệ."
+  },
+  {
+    "table": "device_allocations",
+    "field": "returned_condition",
+    "current": "varchar(16)",
+    "reportType": "varchar(16)",
+    "decision": "KEEP",
+    "reason": "Mã kỹ thuật/nghiệp vụ, phiên bản mapping hoặc trạng thái; giữ hợp đồng hiện tại và các liên kết, chưa có căn cứ nghiệp vụ để thu thêm."
+  },
+  {
+    "table": "device_allocations",
+    "field": "return_note",
+    "current": "varchar(1000)",
+    "reportType": "varchar(500)",
+    "decision": "SHORTEN_REPORT_ONLY",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận."
+  },
+  {
+    "table": "device_allocations",
+    "field": "lock_version",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  },
+  {
+    "table": "device_allocations",
+    "field": "active_asset_id",
+    "current": "bigint",
+    "reportType": "bigint",
+    "decision": "KEEP",
+    "reason": "Kiểu định danh, đếm, cờ, thời gian hoặc giờ công; không giảm miền giá trị/độ chính xác khi chưa có yêu cầu giới hạn."
+  }
+]

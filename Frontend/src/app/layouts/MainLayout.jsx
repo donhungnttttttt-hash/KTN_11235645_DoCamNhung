@@ -50,11 +50,11 @@ export function MainLayout({ activeRoute, navigate, children }) {
         mainRef.current?.focus({preventScroll:true});
         mainRef.current?.scrollIntoView?.({block:'start',behavior:'auto'});
       }}>Đến nội dung chính</a>
-      <Header
+      {!documentRoute && <Header
         navigate={navigate}
         menuOpen={mobileOpen}
         onOpenMenu={() => setMobileOpen(value => !value)}
-      />
+      />}
       <Sidebar
         activeRoute={activeRoute}
         navigate={navigate}

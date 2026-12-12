@@ -4,6 +4,14 @@ import {render,screen,fireEvent,waitFor,within} from '@testing-library/react';
 import {expect,it,vi} from 'vitest';
 import {FeatureIssueForm} from './FeatureIssueForm';
 
+it('disables QA creation when the saved case result is OK',async()=>{
+ const api={options:vi.fn().mockResolvedValue({assignees:[]}),context:vi.fn().mockResolvedValue({resultStatus:'OK',caseNo:'1'}),create:vi.fn()};
+ render(<FeatureIssueForm projectId={1} featureId={2} documentId={3} row={{rowId:4}} api={api}/>);
+ await screen.findByText('Testcase đã OK, không thể tạo QA từ case này.');
+ expect(screen.getByRole('option',{name:'QA'})).toBeDisabled();
+ expect(screen.getByRole('option',{name:'Bug'})).toBeEnabled();
+});
+
 it('prefills the case environment and keeps manual evidence on source reload',async()=>{
  const api={options:vi.fn().mockResolvedValue({assignees:[{membershipId:11,displayName:'Contact'}]}),context:vi.fn().mockResolvedValue({environmentName:'iPad staging',featureName:'Đợt kiểm thử',caseNo:'1'}),create:vi.fn()};
  render(<FeatureIssueForm projectId={1} featureId={2} documentId={3} row={{rowId:4}} api={api}/>);

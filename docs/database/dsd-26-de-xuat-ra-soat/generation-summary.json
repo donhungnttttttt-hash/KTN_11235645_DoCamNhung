@@ -1,0 +1,83 @@
+{
+  "tables": 26,
+  "columns": 304,
+  "foreignKeys": 82,
+  "checks": 31,
+  "indexes": 159,
+  "tableOrder": [
+    "identity_users",
+    "identity_roles",
+    "projects",
+    "project_memberships",
+    "milestones",
+    "project_management_reports",
+    "testing_features",
+    "feature_test_versions",
+    "feature_test_environments",
+    "import_batches",
+    "import_rows",
+    "test_cases",
+    "test_case_revisions",
+    "test_document_assignments",
+    "test_document_case_contexts",
+    "test_document_result_executions",
+    "work_items",
+    "work_item_feature_context",
+    "work_item_feature_history",
+    "ticket_comment_attachments",
+    "ticket_milestones",
+    "work_item_statuses",
+    "bug_details",
+    "qa_details",
+    "device_assets",
+    "device_allocations"
+  ],
+  "groups": {
+    "Tai_khoan": [
+      "identity_users",
+      "identity_roles"
+    ],
+    "Du_an": [
+      "projects",
+      "project_memberships",
+      "milestones"
+    ],
+    "Bao_cao": [
+      "project_management_reports"
+    ],
+    "Test_case": [
+      "testing_features",
+      "feature_test_versions",
+      "feature_test_environments",
+      "import_batches",
+      "import_rows",
+      "test_cases",
+      "test_case_revisions",
+      "test_document_assignments",
+      "test_document_case_contexts",
+      "test_document_result_executions"
+    ],
+    "Ticket": [
+      "work_items",
+      "work_item_feature_context",
+      "work_item_feature_history",
+      "ticket_comment_attachments",
+      "ticket_milestones",
+      "work_item_statuses",
+      "bug_details",
+      "qa_details"
+    ],
+    "Thiet_bi": [
+      "device_assets",
+      "device_allocations"
+    ],
+    "Thuc_thi_cu": [],
+    "Quy_tac": [],
+    "Tich_hop": [],
+    "Ky_thuat": []
+  },
+  "status": "PROPOSED_NOT_APPLIED",
+  "changedLengths": 26,
+  "reviewedFields": 304,
+  "databaseChanged": false
+}

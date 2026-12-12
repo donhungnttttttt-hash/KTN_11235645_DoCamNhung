@@ -7,12 +7,14 @@ output/playwright/
 
 # Python scripts
 *.py
+!scripts/Prepare-Demo47-Workbooks.py
 
 # OS
 .DS_Store
 Thumbs.db
 
 # Local configuration, build outputs and secrets
+/node_modules/
 .env
 .env.*.local
 Backend/target/
@@ -20,6 +22,7 @@ Backend/var/
 var/evidence/
 var/redmine/
 var/demo/
+var/demo47/
 var/mysql-native/
 artifacts/
 Frontend/coverage/
@@ -96,3 +99,6 @@ Backend/.idea/
 /var/guest-dashboard-*
 /var/ProvisionGuestDashboard.java
 /var/nov15-demo/
+
+# Private snapshots and local checks for legacy Ticket reconciliation.
+/var/legacy-ticket-20261121/

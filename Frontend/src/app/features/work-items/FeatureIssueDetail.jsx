@@ -9,12 +9,11 @@ import {statuses} from './data';
 import {TicketSupplementaryNotes} from './TicketSupplementaryNotes';
 import {useModalActivity} from './components';
 import {TicketActionComposer} from './TicketActionComposer';
-import {ticketInitials} from './ticketPresentation';
 import {chronological,ticketColumns,ticketContentFields as contentFields,ticketLabel,ticketTransitionLabel} from './ticketWorkflow';
 import './feature-issues.css';
 import './workspace-presentation.css';
 
-const eventLabels={CREATE:'Tạo Ticket',CREATE_FROM_QA:'Tạo Bug từ QA',UPDATE:'Sửa nội dung',STATUS:'Chuyển trạng thái',COMMENT:'Thêm ghi chú',DELETE:'Xóa mềm',RESTORE:'Khôi phục',CONVERT_TO_BUG:'Chuyển QA thành Bug',TICKET_ACTION:'Cập nhật Ticket'};
+const eventLabels={CREATE:'Tạo Ticket',LINK_CASE:'Liên kết testcase',CREATE_FROM_QA:'Tạo Bug từ QA',UPDATE:'Sửa nội dung',STATUS:'Chuyển trạng thái',COMMENT:'Thêm ghi chú',DELETE:'Xóa mềm',RESTORE:'Khôi phục',CONVERT_TO_BUG:'Chuyển QA thành Bug',TICKET_ACTION:'Cập nhật Ticket'};
 function eventTime(value){
  if(!value)return 'Không rõ thời điểm';
  const text=String(value).replace(' ','T'),date=new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(text)?text:text+'Z');
@@ -99,9 +98,12 @@ export function FeatureIssueDetail({projectId,id,api=featureIssuesApi,initialSta
  }
  return <article className="feature-issue-detail" aria-busy={blocked}>
   {editing&&<form id={editFormId} className="ticket-inline-form" onSubmit={saveEdit} aria-label="Sửa nội dung Ticket"/>}
-  <header className="ticket-detail-heading"><div className="ticket-detail-badges"><span className={`feature-kanban-type is-${item.type?.toLowerCase()}`}>{item.type==='BUG'?'Lỗi':'QA'}</span><strong>{item.key}</strong><span className="ticket-detail-status" style={{'--ticket-status-color':ticketColumns.find(column=>column.id===item.boardColumn)?.color||'#64748b'}}>{ticketLabel(item)}</span></div>{editing?<div className="ticket-inline-title">{editField('title','Tiêu đề Ticket')}</div>:<h3>{item.key} · {item.title}</h3>}<div className="wi-actions">{item.canEdit&&!editing&&<button ref={editButton} className="cat-btn" aria-label="Sửa nội dung Ticket" disabled={blocked} onClick={startEdit}><Pencil size={16}/> Chỉnh sửa</button>}{editing&&<><button className="cat-btn cat-btn-primary" type="submit" form={editFormId} disabled={blocked||!item.canEdit}>{busy?'Đang lưu…':'Lưu nội dung Ticket'}</button><button type="button" className="cat-btn" disabled={blocked} onClick={()=>setEditing(false)}>Hủy sửa</button></>}{(error)&&<button type="button" className="cat-btn" disabled={blocked} onClick={reloadItem}>Thử lại Ticket</button>}</div></header>
+  <header className="ticket-detail-heading"><div className="ticket-detail-badges"><span className={`feature-kanban-type is-${item.type?.toLowerCase()}`}>{item.type==='BUG'?'Lỗi':'QA'}</span><strong>{item.key}</strong><span className="ticket-detail-status" style={{'--ticket-status-color':ticketColumns.find(column=>column.id===item.boardColumn)?.color||'#64748b'}}>{ticketLabel(item)}</span>
+  </div>{editing?<div className="ticket-inline-title">{editField('title','Tiêu đề Ticket')}</div>:<h3>{item.key} · {item.title}</h3>}
+   <p className="ticket-detail-created-at">Ngày tạo <time dateTime={item.createdAt}>{eventTime(item.createdAt)}</time></p>
+   <div className="wi-actions">{item.canEdit&&!editing&&<button ref={editButton} className="cat-btn" aria-label="Sửa nội dung Ticket" disabled={blocked} onClick={startEdit}><Pencil size={16}/> Chỉnh sửa</button>}{editing&&<><button className="cat-btn cat-btn-primary" type="submit" form={editFormId} disabled={blocked||!item.canEdit}>{busy?'Đang lưu…':'Lưu nội dung Ticket'}</button><button type="button" className="cat-btn" disabled={blocked} onClick={()=>setEditing(false)}>Hủy sửa</button></>}{(error)&&<button type="button" className="cat-btn" disabled={blocked} onClick={reloadItem}>Thử lại Ticket</button>}</div></header>
   {(item.convertedBugId||item.sourceQaId)&&<p className="ticket-conversion-link">{item.convertedBugId?<>QA đã đóng · <a href={`#/board/issue/${item.convertedBugId}?projectId=${projectId}&workspace=1`}>Bug {item.convertedBugKey}</a></>:<>Tạo từ <a href={`#/board/issue/${item.sourceQaId}?projectId=${projectId}&workspace=1`}>QA {item.sourceQaKey}</a> · Xem trao đổi, tệp đính kèm và lịch sử gốc tại QA.</>}</p>}
-  <div className="ticket-detail-content"><div className="ticket-detail-author"><span className="ticket-person-avatar" aria-hidden="true">{ticketInitials(item.creator)}</span><div><strong>{item.creator||'Chưa ghi người tạo'}</strong><p>Ngày tạo <time>{eventTime(item.createdAt)}</time></p></div></div>
+  <div className="ticket-detail-content">
   {contentFields.filter(([key])=>!['title',...metadata,'device'].includes(key)).map(([key,label])=><section className="ticket-content-section" key={key}><h4>{key==='description'?'Hiện tượng / nội dung':label}</h4>{editing?editField(key,label):<p className="wi-pre">{item[key]||'Chưa ghi'}</p>}</section>)}
   {(editing||item.preconditions)&&<section className="ticket-content-section"><h4>Điều kiện tiên quyết</h4>{editing?editField('preconditions','Điều kiện tiên quyết'):<p className="wi-pre">{item.preconditions}</p>}</section>}
   <TicketSupplementaryNotes item={item} projectId={projectId} editing={editing} editField={editField}/>

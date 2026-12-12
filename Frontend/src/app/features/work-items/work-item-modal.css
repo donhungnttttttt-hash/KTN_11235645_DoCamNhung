@@ -15,6 +15,10 @@
 .wi-modal-host .wb-drawer-backdrop{inset:var(--wi-drawer-top,0px) 0 0 var(--wi-drawer-left,0px);justify-content:flex-end;padding:0}
 .wi-modal-host .d-modal.wb-drawer{width:min(1040px,100%);height:100%;max-height:100%;border-radius:var(--radius-panel,12px) 0 0 var(--radius-panel,12px)}
 .wi-modal-host .d-modal.wb-drawer.is-expanded{width:100%;max-width:100%;height:100%;border-radius:0}
+/* Ticket details use a compact frame; the body owns its content spacing. */
+.wi-modal-host .d-modal:has(.feature-issue-detail)>header{padding:8px 12px}
+.wi-modal-host .d-modal-body:has(>.feature-issue-detail){padding:12px}
 @keyframes wi-dialog-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){.wi-modal-host .d-modal-backdrop{padding:8px}.wi-modal-host .d-modal{max-height:calc(100dvh - 16px)}.wi-modal-host .d-modal>header{padding:12px;gap:8px}.wi-modal-host .d-modal-body{padding:16px}.wi-modal-host .d-icon-button{width:44px;height:44px}.wi-modal-host .wb-drawer-backdrop{padding:0}.wi-modal-host .d-modal.wb-drawer{width:100vw;border-radius:0}}
 @media(prefers-reduced-motion:reduce){.wi-modal-host .d-modal{animation:none}.wi-modal-host .d-icon-button{transition:none}}
+@media(max-width:640px){.wi-modal-host .d-modal-body:has(>.feature-issue-detail){padding:8px}}

@@ -1,0 +1,236 @@
+[
+  {
+    "table": "identity_users",
+    "field": "display_name",
+    "current": "varchar(100)",
+    "proposed": "varchar(50)",
+    "reason": "Họ tên dùng để nhận diện người dùng, ví dụ Nguyễn Thị Hoàng Phương Anh; không ghép chức vụ hoặc phòng ban vào tên. 50 ký tự là lựa chọn cho phạm vi báo cáo, không khẳng định mọi họ tên đều dưới 50.",
+    "observedMax": 26,
+    "rowCount": 126
+  },
+  {
+    "table": "device_assets",
+    "field": "asset_code",
+    "current": "varchar(64)",
+    "proposed": "varchar(32)",
+    "reason": "Mã tài sản gồm đơn vị, loại máy và số thứ tự, ví dụ TMS-IPAD-2026-000123; thông tin hãng/model đã có trường riêng. Dữ liệu đối chiếu có mã dài nhất 22 ký tự.",
+    "observedMax": 22,
+    "rowCount": 137
+  },
+  {
+    "table": "device_assets",
+    "field": "os_name",
+    "current": "varchar(50)",
+    "proposed": "varchar(30)",
+    "reason": "Tên hệ điều hành như Windows 11 Enterprise, Android hoặc iPadOS; phiên bản/build nằm ở os_version nên không cần gộp vào tên.",
+    "observedMax": 7,
+    "rowCount": 137
+  },
+  {
+    "table": "work_item_statuses",
+    "field": "label_vi",
+    "current": "varchar(80)",
+    "proposed": "varchar(50)",
+    "reason": "Nhãn trạng thái hiển thị như Chờ xác nhận, Đang xử lý hoặc Chờ kiểm thử lại; đây không phải mô tả quy trình và không đổi mã trạng thái liên kết.",
+    "observedMax": 24,
+    "rowCount": 10
+  },
+  {
+    "table": "import_batches",
+    "field": "sheet_name",
+    "current": "varchar(255)",
+    "proposed": "varchar(31)",
+    "reason": "Tên tab worksheet lấy từ workbook Excel bằng getSheetName; Excel giới hạn tên sheet 31 ký tự. Khác với file_name, là tên toàn bộ tệp và vẫn giữ 255.",
+    "observedMax": 9,
+    "rowCount": 32
+  },
+  {
+    "table": "identity_users",
+    "field": "username",
+    "current": "varchar(64)",
+    "proposed": "varchar(50)",
+    "reason": "Tên tài khoản theo họ tên hoặc mã nhân viên, ví dụ nhung.do hoặc tester.nguyen_thi_hong_nhung; 50 ký tự chừa chỗ cho hậu tố bộ phận. Không dùng độ dài họ tên để giới hạn tài khoản.",
+    "observedMax": 19,
+    "rowCount": 126
+  },
+  {
+    "table": "identity_roles",
+    "field": "display_name",
+    "current": "varchar(80)",
+    "proposed": "varchar(50)",
+    "reason": "Nhãn vai trò để hiển thị; giữ riêng mã vai trò và toàn bộ FK.",
+    "observedMax": 14,
+    "rowCount": 6
+  },
+  {
+    "table": "testing_features",
+    "field": "name",
+    "current": "varchar(255)",
+    "proposed": "varchar(150)",
+    "reason": "Tên đợt thường gồm chức năng, nền tảng và vòng kiểm thử, ví dụ Kiểm thử hồi quy chức năng ảnh công trình trên iPad — vòng 2; chừa chỗ cho tên tiếng Việt/Nhật.",
+    "observedMax": 30,
+    "rowCount": 22
+  },
+  {
+    "table": "testing_features",
+    "field": "environment",
+    "current": "varchar(1000)",
+    "proposed": "varchar(255)",
+    "reason": "Người dùng mô tả server, nền tảng và cấu hình trong vài câu ngắn; ví dụ Staging — iPadOS 18 — tài khoản kiểm thử quyền quản lý. Chi tiết phạm vi nằm trong mô tả đợt.",
+    "observedMax": 40,
+    "rowCount": 22
+  },
+  {
+    "table": "testing_features",
+    "field": "description",
+    "current": "varchar(4000)",
+    "proposed": "varchar(2000)",
+    "reason": "Dành cho vài đoạn nêu mục tiêu, phạm vi, điều kiện và lưu ý của đợt; các bước của từng case có trường nội dung riêng, không dồn vào đây.",
+    "observedMax": 168,
+    "rowCount": 22
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "name",
+    "current": "varchar(255)",
+    "proposed": "varchar(50)",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn.",
+    "observedMax": 12,
+    "rowCount": 26
+  },
+  {
+    "table": "feature_test_versions",
+    "field": "active_name",
+    "current": "varchar(255)",
+    "proposed": "varchar(50)",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn.",
+    "observedMax": 12,
+    "rowCount": 26
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "test_version_name",
+    "current": "varchar(255)",
+    "proposed": "varchar(50)",
+    "reason": "Phiên bản như v2.8.1-rc.2-build.20261119 hoặc iOS 2.8.1 (456); tên gốc, cột sinh và bản chụp tên trong Ticket dùng cùng giới hạn.",
+    "observedMax": 12,
+    "rowCount": 262
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "name",
+    "current": "varchar(255)",
+    "proposed": "varchar(100)",
+    "reason": "Nhãn môi trường để chọn trong danh sách, ví dụ Staging Nhật Bản — iPadOS 18; tách khỏi mô tả cấu hình chi tiết. Cột sinh giữ cùng độ dài.",
+    "observedMax": 10,
+    "rowCount": 26
+  },
+  {
+    "table": "feature_test_environments",
+    "field": "active_name",
+    "current": "varchar(255)",
+    "proposed": "varchar(100)",
+    "reason": "Nhãn môi trường để chọn trong danh sách, ví dụ Staging Nhật Bản — iPadOS 18; tách khỏi mô tả cấu hình chi tiết. Cột sinh giữ cùng độ dài.",
+    "observedMax": 10,
+    "rowCount": 26
+  },
+  {
+    "table": "project_management_reports",
+    "field": "title",
+    "current": "varchar(255)",
+    "proposed": "varchar(200)",
+    "reason": "Tiêu đề gồm tên dự án, kỳ báo cáo và đợt kiểm thử; nội dung phân tích đã có trường Markdown riêng. Tiêu đề đã xuất bản giữ cùng độ dài.",
+    "observedMax": 37,
+    "rowCount": 12
+  },
+  {
+    "table": "project_management_reports",
+    "field": "published_title",
+    "current": "varchar(255)",
+    "proposed": "varchar(200)",
+    "reason": "Tiêu đề gồm tên dự án, kỳ báo cáo và đợt kiểm thử; nội dung phân tích đã có trường Markdown riêng. Tiêu đề đã xuất bản giữ cùng độ dài.",
+    "observedMax": 37,
+    "rowCount": 12
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "frequency",
+    "current": "varchar(1000)",
+    "proposed": "varchar(100)",
+    "reason": "Tester nhập tỷ lệ và điều kiện ngắn, ví dụ 3/5 lần sau khi chuyển từ offline sang online. Các bước tái hiện được ghi riêng, không cần dành 1000 ký tự cho tỷ lệ.",
+    "observedMax": 13,
+    "rowCount": 262
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "environment",
+    "current": "varchar(1000)",
+    "proposed": "varchar(255)",
+    "reason": "Tester nhập tên môi trường/thiết bị kèm cấu hình, ví dụ iPad Pro 11 inch (M2), iPadOS 18.1, Wi-Fi, ngang màn hình; đủ chỗ cho nhiều thành phần, không rút xuống 50.",
+    "observedMax": 9,
+    "rowCount": 262
+  },
+  {
+    "table": "work_item_feature_context",
+    "field": "device",
+    "current": "varchar(1000)",
+    "proposed": "varchar(255)",
+    "reason": "Tester nhập tên môi trường/thiết bị kèm cấu hình, ví dụ iPad Pro 11 inch (M2), iPadOS 18.1, Wi-Fi, ngang màn hình; đủ chỗ cho nhiều thành phần, không rút xuống 50.",
+    "observedMax": 19,
+    "rowCount": 262
+  },
+  {
+    "table": "bug_details",
+    "field": "standalone_reason",
+    "current": "varchar(1000)",
+    "proposed": "varchar(500)",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận.",
+    "observedMax": 39,
+    "rowCount": 239
+  },
+  {
+    "table": "device_allocations",
+    "field": "handover_note",
+    "current": "varchar(1000)",
+    "proposed": "varchar(500)",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận.",
+    "observedMax": 69,
+    "rowCount": 36
+  },
+  {
+    "table": "device_allocations",
+    "field": "return_note",
+    "current": "varchar(1000)",
+    "proposed": "varchar(500)",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận.",
+    "observedMax": 33,
+    "rowCount": 36
+  },
+  {
+    "table": "device_assets",
+    "field": "notes",
+    "current": "varchar(1000)",
+    "proposed": "varchar(500)",
+    "reason": "Một vài câu ghi hiện trạng thiết bị, phụ kiện, lưu ý bàn giao hoặc lý do tạo Bug ngoài case; ví dụ màn hình trầy nhẹ, kèm sạc, cần kiểm tra Wi-Fi trước khi nhận.",
+    "observedMax": 359,
+    "rowCount": 137
+  },
+  {
+    "table": "device_assets",
+    "field": "serial",
+    "current": "varchar(100)",
+    "proposed": "varchar(64)",
+    "reason": "Serial là mã của nhà sản xuất, không phải tên thiết bị; chừa khoảng cho mã chữ số và dấu phân cách, không thu xuống đúng 17 ký tự đang có.",
+    "observedMax": 17,
+    "rowCount": 137
+  },
+  {
+    "table": "device_assets",
+    "field": "os_version",
+    "current": "varchar(50)",
+    "proposed": "varchar(30)",
+    "reason": "Phiên bản hệ điều hành như 18.1 (22B83) hoặc 14 / UP1A.231005.007; tên hệ điều hành và model đã có trường riêng.",
+    "observedMax": 6,
+    "rowCount": 137
+  }
+]

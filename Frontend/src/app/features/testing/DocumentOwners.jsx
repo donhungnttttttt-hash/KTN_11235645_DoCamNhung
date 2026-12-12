@@ -8,7 +8,12 @@ import './document-owners.css';
 
 export function DocumentOwners({projectId,document:doc,canManage,onSaved,disabled=false}){
  const [open,setOpen]=useState(false),[saving,setSaving]=useState(false),anchor=useRef(null);
- const names=doc.assignees?.map(member=>member.name).join(', ');
+ const people=new Map();
+ for(const member of [...(doc.assignees||[]),...(doc.caseAssignees||[])]){
+  const id=member.membershipId!=null?`member:${member.membershipId}`:member.userId?`user:${member.userId}`:`name:${member.name}`;
+  people.set(id,member.name);
+ }
+ const names=[...people.values()].join(', ');
  function close(){setOpen(false);anchor.current?.focus();}
  if(!canManage)return <span>{names||'Chưa phân công'}</span>;
  return <><span className="testing-owner-names">{names||'Chưa phân công'}</span><button title="Chọn người phụ trách" ref={anchor} className="cat-btn testing-icon-action" disabled={disabled||saving} aria-label={`Chọn người phụ trách · ${doc.fileName}`} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Users size={17} aria-hidden="true"/></button>

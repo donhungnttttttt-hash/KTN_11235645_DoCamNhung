@@ -66,6 +66,6 @@
 .ticket-notification-bell>span { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:1px 3px; background:#b91c1c; color:#fff; border-radius:9px; font-size:10px; }
 .ticket-notification-bell:focus-visible { outline:2px solid var(--color-mint,#0d9488); outline-offset:3px; }
 .ticket-notification-item { border-bottom:1px solid var(--color-border,#dde5e1); padding:12px 0; overflow-wrap:anywhere; }
-.ticket-notification-item time { display:block; font-size:12px; margin-block:8px; }
+.ticket-notification-item time { display:block; font-size:var(--text-table); margin-block:8px; }
 .ticket-title-prefix { overflow-wrap:anywhere; }
 @media(max-width:650px) { .ticket-field-grid,.ticket-composer-grid,.ticket-source-evidence dl { grid-template-columns:minmax(0,1fr); } .ticket-source-evidence,.ticket-duty-member { padding:12px; } }

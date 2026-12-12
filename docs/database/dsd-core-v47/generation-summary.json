@@ -1,0 +1,97 @@
+{
+  "tables": 35,
+  "columns": 369,
+  "foreignKeys": 101,
+  "checks": 35,
+  "indexes": 184,
+  "tableOrder": [
+    "identity_users",
+    "identity_roles",
+    "identity_profiles",
+    "projects",
+    "project_memberships",
+    "project_audit",
+    "project_lifecycle_decisions",
+    "milestones",
+    "project_notes",
+    "project_management_reports",
+    "testing_features",
+    "feature_test_versions",
+    "feature_test_environments",
+    "import_batches",
+    "import_rows",
+    "test_suites",
+    "test_cases",
+    "test_case_revisions",
+    "test_document_owners",
+    "test_document_assignments",
+    "test_document_case_contexts",
+    "test_document_result_executions",
+    "work_items",
+    "work_item_feature_context",
+    "work_item_feature_history",
+    "ticket_comment_attachments",
+    "ticket_milestones",
+    "ticket_notifications",
+    "ticket_responsibilities",
+    "work_item_statuses",
+    "work_item_policy_versions",
+    "bug_details",
+    "qa_details",
+    "device_assets",
+    "device_allocations"
+  ],
+  "groups": {
+    "Tai_khoan": [
+      "identity_users",
+      "identity_roles",
+      "identity_profiles"
+    ],
+    "Du_an": [
+      "projects",
+      "project_memberships",
+      "project_audit",
+      "project_lifecycle_decisions",
+      "milestones",
+      "project_notes"
+    ],
+    "Bao_cao": [
+      "project_management_reports"
+    ],
+    "Test_case": [
+      "testing_features",
+      "feature_test_versions",
+      "feature_test_environments",
+      "import_batches",
+      "import_rows",
+      "test_suites",
+      "test_cases",
+      "test_case_revisions",
+      "test_document_owners",
+      "test_document_assignments",
+      "test_document_case_contexts",
+      "test_document_result_executions"
+    ],
+    "Ticket": [
+      "work_items",
+      "work_item_feature_context",
+      "work_item_feature_history",
+      "ticket_comment_attachments",
+      "ticket_milestones",
+      "ticket_notifications",
+      "ticket_responsibilities",
+      "work_item_statuses",
+      "work_item_policy_versions",
+      "bug_details",
+      "qa_details"
+    ],
+    "Thiet_bi": [
+      "device_assets",
+      "device_allocations"
+    ],
+    "Thuc_thi_cu": [],
+    "Quy_tac": [],
+    "Tich_hop": [],
+    "Ky_thuat": []
+  }
+}

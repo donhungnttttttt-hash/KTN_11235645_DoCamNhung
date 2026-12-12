@@ -21,7 +21,7 @@ describe('Admin health charts', () => {
     render(<AdminDashboard api={{ overview: vi.fn().mockResolvedValue(data) }} />);
     const overall = await screen.findByRole('region', { name: 'Sức khỏe toàn bộ dự án' });
     const chart = within(overall).getByRole('img', { name: 'Biểu đồ tròn kết quả kiểm thử' });
-    expect(chart).toHaveAccessibleDescription('OK: 20 case (20%); NG: 2 case (2%); P: 2 case (2%); NA: 1 case (1%); Chưa chạy: 75 case (75%).');
+    expect(chart).toHaveAccessibleDescription('OK: 20 case (20%); NG: 2 case (2%); P: 2 case (2%); Fixed: 0 case (0%); NA: 1 case (1%); Chưa chạy: 75 case (75%).');
     const okSlice = within(chart).getByText('OK: 20 case (20%)', { selector: 'title' }).parentElement;
     expect(okSlice).toHaveAttribute('pathLength', '100');
     expect(okSlice).toHaveAttribute('stroke-dasharray', '20 80');
@@ -33,7 +33,7 @@ describe('Admin health charts', () => {
     render(<AdminDashboard api={{ overview: vi.fn().mockResolvedValue(overview([small, project(2)])) }} />);
     const first = await card(1);
     const chart = within(first).getByRole('img', { name: 'Biểu đồ cột kết quả kiểm thử' });
-    expect(chart).toHaveAccessibleDescription('OK: 1 case (0.5%); NG: 0 case (0%); P: 0 case (0%); NA: 0 case (0%); Chưa chạy: 199 case (99.5%).');
+    expect(chart).toHaveAccessibleDescription('OK: 1 case (0.5%); NG: 0 case (0%); P: 0 case (0%); Fixed: 0 case (0%); NA: 0 case (0%); Chưa chạy: 199 case (99.5%).');
     const ok = within(chart).getByTitle('OK: 1 case (0.5%)').firstElementChild;
     const notRun = within(chart).getByTitle('Chưa chạy: 199 case (99.5%)').firstElementChild;
     expect(ok).toHaveStyle({ height: '0.5%' });

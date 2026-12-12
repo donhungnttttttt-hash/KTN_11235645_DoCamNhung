@@ -1,3 +1,61 @@
+Thao tác file và phân công 12/12/2026: đưa xuất/tải gốc ra danh sách file; lọc ở cột Trạng thái; sửa tên người nhận case ngoài danh sách; popup hiện phạm vi hiện tại, báo thành công và xóa ô để nhận thêm. 97 frontend, 9 backend tests, build và Chrome PASS; dữ liệu cũ không đổi. [Bằng chứng và giới hạn](../reviews/2026-12-12-file-actions-assignment.md). Chưa commit/push.
+
+Co giãn bảng test case 12/12/2026: sửa MT & Ver tràn sang Status bằng giới hạn chiều rộng từng cột và context co theo ô. 85 test, build và Chrome 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-12-12-testing-grid-resize.md). Không đổi dữ liệu; chưa commit/push.
+
+USER xem Tổng hợp & Phân tích 12/12/2026: đã mở menu, route và API đọc cho thành viên USER của dự án; quyền ghi/AI/công bố vẫn PM/ADMIN. 185 test frontend, 12 test backend, build và Chrome thực tế với tester DEMO47-02 PASS. [Bằng chứng và giới hạn](../reviews/2026-12-12-user-analysis-access.md). Chưa commit/push.
+
+Nhungchuan TOC update 11/12/2026: main contents limited to levels 1-3; all 22 level-4 body headings retained. Word/PDF updated; 136/136 page targets verified. [Evidence](../reviews/2026-12-11-nhungchuan-toc-level3.md).
+
+Khóa luận Nhungchuan - mục 3.1.2 (11/12/2026): hoàn chỉnh theo bản người dùng tự chỉnh, chuyển Bảng 3.4 cũ thành bảy đoạn HC1–HC7 tại trang 27; giữ nguyên các hình còn lại. Cập nhật đánh số và 158/158 mục lục; Tài liệu tham khảo trang 96, Phụ lục trang 97. Word/PDF tại `E:/KLTN/Diagram/Nhungchuan`; đã sao lưu bản trước. [Kiểm chứng](../reviews/2026-12-11-nhungchuan-section-312.md).
+
+Khóa luận chuẩn hóa tài liệu tham khảo: `E:/KLTN/Diagram/TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx` và PDF. 12 nguồn theo mẫu [1]–[12], TLTK trang 98–99, Phụ lục trang 100; 162/162 mục lục đúng. [Kiểm chứng](../reviews/2026-12-11-thesis-bibliography.md).
+
+Khóa luận thêm Phụ lục: `E:/KLTN/Diagram/TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx` và PDF. Tài liệu tham khảo trang 98, Phụ lục trang 99 (trống để điền); 162/162 mục lục đúng. [Kiểm chứng](../reviews/2026-12-11-thesis-appendix.md).
+
+Khóa luận thống nhất tên TMS: `E:/KLTN/Diagram/TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx` và PDF. Rút cách gọi ở9 đoạn, chuẩn hóa dòng TMS trong danh mục; giữ đủ26 bảng và trang cuối98. [Kiểm chứng](../reviews/2026-12-11-thesis-tms-abbreviation.md).
+
+Khóa luận cập nhật tên bảng/hình và giới thiệu TMS: `E:/KLTN/Diagram/TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx` và PDF. Đủ26 bảng, trang cuối98,161/161 mục lục đúng. [Kiểm chứng](../reviews/2026-12-11-thesis-captions-tms.md).
+
+Khóa luận mở rộng26 bảng: `E:/KLTN/Diagram/TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx` và PDF. Đủ304 trường, Tài liệu tham khảo/trang cuối số98,161/161 mục lục đúng; giữ Lời nói đầu/Kết luận và hình của bản chốt. [Kiểm chứng](../reviews/2026-12-11-thesis-26-tables-98-pages.md).
+
+Bản khóa luận người dùng chốt mới nhất: `E:/KLTN/Diagram/TMS_FINAL_1112.docx`. Đã bổ sung nguồn tác giả cho 27 sơ đồ, giữ nội dung/hình và cập nhật 150/150 mục lục đúng. [Kiểm chứng nguồn hình](../reviews/2026-12-11-thesis-figure-sources.md).
+
+Khóa luận 11/12/2026: **DONE — bản final theo cách A, giữ hình tác giả**. Bản mới nhất tại `E:/KLTN/Diagram/Ban_final_cach_A_20261211`: Word/PDF đầy đủ và rút gọn. Lưu dữ liệu và tính tiến độ trong cùng giao dịch; không lưu bảng tổng hợp. Chỉ thay ba Sequence,35/35 hình khác khớp nguồn. Hai bản150/150 mục lục đúng; bản ngắn Tài liệu tham khảo số in92/mục lục92 (trang vật lý102); Lời nói đầu/Kết luận trùng bản đầy đủ sau sửa; id/username/display_name16/36/36. [Phạm vi và kiểm chứng](../reviews/2026-12-11-thesis-final-option-a.md). Các bản final/v2/khôi phục trước là lịch sử. Không sửa app/database; chưa commit/push. Đã sửa21 đoạn rút gọn bị lan đậm/nghiêng từ nhãn đầu câu; phần diễn giải trở về chữ thường, nội dung không đổi, mốc92 giữ nguyên. [Kiểm chứng định dạng](../reviews/2026-12-11-thesis-emphasis-fix.md).
+
+Lịch sử — Sequence Diagram báo cáo 10–11/12/2026: DONE trong phạm vi tài liệu. Theo yêu cầu cuối, **chỉ sửa mục 3.2.4**, giữ nguyên các phần khác và lập 38 nhận xét riêng để duyệt. Chốt toàn bộ Bug Đóng–Đã sửa mới tự Fixed; phân biệt P do QA/căn cứ khác; chuyển QA thành Bug mới thì case P→NG, không tự OK. Bản bàn giao ở vòng này `E:/KLTN/Diagram/11235645_Do_Cam_Nhung_TMS_chi_sua_muc_3_2_4.docx`; bản thử sửa rộng chuyển vào thư mục nháp. Kiểm chứng Word/PDF, mục lục và bảo toàn nội dung PASS. [Bàn giao, bằng chứng và giới hạn](../reviews/2026-12-10-sequence-diagrams-final.md). Chưa sửa ứng dụng/database hoặc kiểm thử các quy tắc mới trên runtime; chưa commit/push.
+
+Người tạo Ticket 22/11/2026: tên chữ thường và avatar ở **ô bên phải, cùng hàng Thiết bị phát hiện** trong Ghi chú bổ sung. Theo yêu cầu mới nhất, ngày tạo chuyển xuống ngay dưới tiêu đề phiếu, chữ 13px, nét thường và màu nhẹ. 29 test, build và Chrome 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-11-22-ticket-creator-device-row.md). Chưa commit/push.
+
+Người phụ trách và avatar 22/11/2026: theo ảnh chỉ vị trí cuối cùng, đặt vào **ô bên phải, cùng hàng File test case** trong Ghi chú bổ sung; bỏ dòng riêng phía trên. Avatar tròn cạnh tên, chữ viết tắt khi chưa có ảnh. 51 frontend + 14 backend test trước đó; lần chỉnh vị trí chạy lại 29 test, build và Chrome 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-11-22-ticket-assignee-avatar.md). Chưa commit/push.
+
+Người phụ trách Ticket 22/11/2026: ghi nhãn riêng người tạo và hiện người hiện tại trong lựa chọn giữ nguyên phân công. Vị trí tên được giao đã chuyển vào Ghi chú bổ sung theo cập nhật bên trên. [Bằng chứng ban đầu](../reviews/2026-11-22-ticket-current-assignee.md). Chưa commit/push.
+
+Chi tiết Ticket 22/11/2026: thu gọn khoảng trống dọc ở khung, tiêu đề, người tạo, nội dung và Ghi chú bổ sung. Mẫu desktop giảm 530px nội dung cuộn; giữ cỡ chữ nội dung. 27 test, build và Chrome ở sáu kích thước 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-11-22-compact-ticket-detail.md). Chưa commit/push.
+
+Ticket popup / Fixed / QA 21/11/2026: DONE. [Plan](2026-11-21-ticket-popup-fixed-qa.md), [review and evidence](../reviews/2026-11-21-ticket-popup-fixed-qa.md). 72 frontend + 18 backend tests, builds and live Chrome 1440/930/390px pass; no new migration or commit/push.
+
+Mật khẩu demo 21/11/2026: đã đưa 19 tài khoản V34/V47 còn dùng mặc định cũ về `@test1234` bằng migration local V51; giữ nguyên 107 tài khoản và dữ liệu nghiệp vụ, thu hồi phiên liên quan. Đăng nhập PM thật đã kiểm chứng. [Bằng chứng và giới hạn](../reviews/2026-11-21-demo-default-password.md). Mật khẩu mặc định của dữ liệu demo bổ sung sau này cũng phải dùng `@test1234`. Chưa commit/push.
+
+Bộ lọc Đợt kiểm thử 21/11/2026: thu gọn tiêu đề/thanh lọc, tự áp dụng ngày/sắp xếp/lưu trữ, tìm kiếm sau 300ms ngừng gõ; thay Áp dụng/Xóa bộ lọc bằng icon đặt lại cùng hàng. 21 test, build và fixture Chrome 320–1440px PASS. [Bằng chứng và giới hạn](../reviews/2026-11-21-auto-test-cycle-filters.md). Chưa commit/push.
+
+Kanban 21/11/2026: tăng khung cột để chứa khoảng 9 thẻ trước khi cuộn nội bộ; thu gọn thẻ, avatar 18px và tên người phụ trách 12px, tiêu đề tối đa hai dòng. Fixture Chrome đo thẻ mẫu từ 180px còn 129px, cột mẫu chứa đủ 9 thẻ ở 320–1440px. 60 test và build PASS. [Bằng chứng và giới hạn viewport](../reviews/2026-11-21-taller-compact-kanban.md). Chưa commit/push.
+
+Thu gọn Bảng trạng thái 21/11/2026: gộp tiêu đề/tổng Ticket và Kanban/Danh sách vào header, giảm khoảng cách bộ lọc/hướng dẫn. Fixture Chrome đo tiết kiệm khoảng 60px chiều cao ở desktop, không tràn ngang ở 320–1440px; giữ đủ lọc Danh sách. 40 test và build PASS. [Bằng chứng và giới hạn](../reviews/2026-11-21-compact-board-controls.md). Chưa commit/push.
+
+Đối chiếu Ticket 21/11/2026: đã sửa dữ liệu của 16 Ticket DEMO34 Mobile/Web qua Flyway V49–V50: 6 Bug Chưa xử lý, 2 Bug Chờ xác nhận, 8 QA Xác nhận spec theo luồng QA hiện có. Local không còn Ticket cần đối chiếu lịch sử; giữ lịch sử/nội dung/phân công. Kiểm thử migration trên database riêng, kiểm tra dữ liệu và Chrome đạt. [Bằng chứng](../reviews/2026-11-21-legacy-ticket-reconciliation.md). Chưa commit/push.
+
+Cỡ chữ chốt lại 21/11/2026: theo phản hồi người dùng, nội dung **14,5px**, bảng/nút **13,5–14px**, chú thích **13px**; cân lại tiêu đề và giữ menu/control vừa chữ. Chạy lại 1.464 kiểm thử, build và kiểm tra Chrome mẫu desktop/mobile đạt. [Bằng chứng và giới hạn](../reviews/2026-11-21-readable-typography.md). Không đổi backend/database; chưa commit/push.
+
+Độ dài trường 19/11/2026: người dùng xác nhận **chỉ chỉnh báo cáo, giữ nguyên hệ thống thực tế**. [Bản rà soát mới — DSD 26 bảng](../database/dsd-26-de-xuat-ra-soat/README.md) điều chỉnh tổng cộng 26 trường chuỗi, kèm DBML/Word/PDF và đối chiếu hiện tại–đề xuất. Thêm tên hiển thị 50, mã tài sản 32, hệ điều hành 30, nhãn trạng thái 50, tên sheet Excel 31; có lý do giữ/thu gọn cho cả 304 trường. Giữ LONGTEXT nhập test case theo V43 và 82 FK. File Word cũ đang mở nên xuất thư mục mới. Không sửa code, validation hoặc database; thống kê local chỉ tham khảo.
+
+DSD cốt lõi 19/11/2026: theo yêu cầu mới nhất, đã rút thành [26 bảng chính](../database/dsd-26-v47/README.md), 304 trường và 82 FK, kèm Word/PDF 26 trang. Ghi rõ 16 FK ngoài phạm vi; kiểm cú pháp và đối chiếu metadata đạt. Giữ các bản 35/104 bảng, không thay đổi database.
+
+DSD rút gọn 19/11/2026: theo yêu cầu mới, đã tạo [bản 35 bảng chính](../database/dsd-core-v47/README.md), 369 trường và 101 FK, kèm Word/PDF tương ứng. Ghi rõ 13 FK ngoài phạm vi; kiểm cú pháp và đối chiếu metadata đạt. Giữ bản đầy đủ bên dưới; không thay đổi database.
+
+DSD 19/11/2026: đã xuất DBML đầy đủ 104 bảng / 998 trường / 265 FK theo schema V47 và Word/PDF “Xác định các bảng” theo mẫu bốn cột. Đã kiểm cú pháp DBML và đối chiếu metadata; view có phụ lục riêng. [File và bằng chứng](../database/dsd-v47/README.md). Không thay đổi database, chưa commit/push.
+
+Dữ liệu mẫu 18/11/2026: đã nạp local **V47**, tạo 5 dự án từ 13 file Pack tiêu chuẩn (1.807 case, 230 Ticket); dự án 05 hoàn thành 68/68 OK và lưu trữ. Migration và workbook đóng gói trong repository/JAR, profile local tự nạp trên máy khác. 4 test trên workbook/MySQL cô lập, đọc HTTP và package đạt; dữ liệu nghiệp vụ cũ được đối chiếu giữ nguyên sau backup. [Bằng chứng](../reviews/2026-11-18-standard-pack-demo.md), [tài khoản/hướng dẫn](../database/demo-v47.md). Chưa commit/push.
+
 Chi tiết Ticket 15/11/2026: chỉnh sửa trực tiếp tại nội dung; gộp thông tin kiểm thử/nguồn phát hiện vào cùng khung, đổi thành **Ghi chú bổ sung**, hiển thị luôn với hai cột nhãn–giá trị và đường phân cách. Giữ bình luận gọn, avatar, xem trước MP4 và menu không bị che. Lượt cuối 171 test work-items, build và Chrome desktop/mobile PASS. [Bằng chứng và giới hạn Figma](../reviews/2026-11-15-ticket-comment-layout-video.md). Chưa commit/push.
 
 Thuật ngữ 15/11/2026: thống nhất Feature thành Đợt kiểm thử trên giao diện và thông báo; bản Nhật dùng テストサイクル. 1.444 frontend + 17 backend test, build và Chrome PASS; local V46 không đổi. [Bằng chứng](../reviews/2026-11-15-test-cycle-labels.md). Chưa commit/push.
@@ -278,3 +336,7 @@ Tên Feature/file đậm hơn, hiện ngày tạo theo giờ Việt Nam; thêm l
 Thêm Quay lại cho Admin trong sidebar dự án, biểu đồ toàn cảnh và từng dự án; khôi phục cột Kanban trắng, chỉnh khoảng cách danh sách/toolbar, căn giữa Status/Issue, bỏ tab thừa ở chi tiết file và dùng tiến độ cam/xanh. Sửa gợi ý AI tự điền khi editor rỗng chưa sửa, bảo vệ nháp và nêu rõ contract đầu ra/lỗi hạn mức. Frontend cuối **1.189/1.189 test ở 128 file**, build PASS; backend AI offline **183/183**, verify/package PASS. Chrome xác nhận điều hướng, đủ 11 dự án, bố cục và ảnh cuối. Backend8080 đã restart với cùng cấu hình, health UP; không đổi migration/dependency. **AI live chưa đạt**: Caheo trả HTTP402 `insufficient_balance` cho key/request đang cấu hình, trong khi người dùng xác nhận còn số dư/hạn mức. Giữ các thay đổi có sẵn, không commit/push/merge/deploy; S11/FR-12 vẫn IN_REVIEW. Xem [báo cáo và giới hạn kiểm chứng](../reviews/2026-10-19-admin-health-testing-ui.md).
 
 - 15/11/2026: [Bình luận Ticket: tệp/ảnh, xem trước và thuộc tính kế hoạch](../reviews/2026-11-15-ticket-comment-files-planning.md) — local V45; 25 native + 1.431 frontend test PASS.
+
+- 11/12/2026: [Nhungchuan](../reviews/2026-12-11-nhungchuan.md) ? separate approved-format Word/PDF; original glossary retained; 162 TOC targets verified; references printed100 on one page, appendix101.
+
+- 11/12/2026: [Nhungchuan: deployment and separate content review](../reviews/2026-12-11-nhungchuan-polish-content-review.md) ? deployment fits printed95; references99, appendix100; 12 proposed prose improvements kept separate.

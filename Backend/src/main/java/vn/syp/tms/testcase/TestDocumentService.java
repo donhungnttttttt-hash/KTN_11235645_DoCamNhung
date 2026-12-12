@@ -58,7 +58,7 @@ public class TestDocumentService {
 
     @Transactional
     public TestDocumentDtos.Result updateResult(Long projectId,String actor,Long id,Long rowId,TestDocumentDtos.UpdateResult input) {
-        var archived=jdbc.query("SELECT archived_at IS NOT NULL FROM projects WHERE id=? FOR SHARE",(rs,n)->rs.getBoolean(1),projectId);
+        var archived=jdbc.query("SELECT archived_at IS NOT NULL FROM projects WHERE id=? FOR UPDATE",(rs,n)->rs.getBoolean(1),projectId);
         if(archived.isEmpty()) throw notFound();
         projects.requireWorkspaceAccess(projectId,actor);
         projects.requireMembership(projectId,actor);
@@ -88,6 +88,7 @@ public class TestDocumentService {
             return saved;
         }
         if(previous.version()!=input.expectedVersion()) throw new BusinessException(409,"DOCUMENT_RESULT_CONFLICT","Kết quả đã được người khác cập nhật. Hãy tải lại bảng trước khi sửa tiếp.");
+        if("OK".equals(input.status()))CaseResultRules.requireNoOpenQa(jdbc,projectId,rowId);
         var contexts=new CaseExecutionContextService(jdbc,json);
         Long effectiveVersion=input.testVersionId(),effectiveEnvironment=input.environmentId();
         var date=input.executedOn();
@@ -170,15 +171,18 @@ public class TestDocumentService {
         var names=new HashMap<Long,String>();
         for(var assignment:jdbc.queryForList("SELECT a.row_id,f.display_name AS first_name FROM test_document_assignments a LEFT JOIN identity_users f ON f.id=a.first_tester_user_id WHERE a.project_id=? AND a.document_id=?",summary.projectId(),summary.id()))
             names.put(((Number)assignment.get("row_id")).longValue(),Objects.toString(assignment.get("first_name"),""));
-        var issues=new HashMap<Long,List<String>>();
-        for(var issue:jdbc.queryForList("SELECT x.row_id,w.item_key,w.title FROM work_item_feature_context x JOIN work_items w ON w.project_id=x.project_id AND w.id=x.work_item_id JOIN testing_features f ON f.project_id=x.project_id AND f.id=x.feature_id JOIN import_batches d ON d.project_id=x.project_id AND d.id=x.document_id WHERE x.project_id=? AND x.document_id=? AND x.row_id IS NOT NULL AND x.deleted_at IS NULL AND f.archived_at IS NULL AND d.archived_at IS NULL AND w.item_type IN ('BUG','QA') ORDER BY w.id",summary.projectId(),summary.id()))
-            issues.computeIfAbsent(((Number)issue.get("row_id")).longValue(),key->new ArrayList<>()).add(issue.get("item_key")+" · "+issue.get("title"));
+        var issues=new HashMap<Long,List<String>>();var openCounts=new HashMap<Long,Integer>();
+        for(var issue:jdbc.queryForList("SELECT l.row_id,w.item_key,w.title,tw.finalized FROM test_case_ticket_links l JOIN work_item_feature_context x ON x.project_id=l.project_id AND x.work_item_id=l.work_item_id JOIN work_items w ON w.project_id=x.project_id AND w.id=x.work_item_id JOIN testing_features f ON f.project_id=x.project_id AND f.id=x.feature_id LEFT JOIN import_batches d ON d.project_id=x.project_id AND d.id=x.document_id JOIN ticket_workflow_metrics tw ON tw.project_id=w.project_id AND tw.work_item_id=w.id WHERE l.project_id=? AND l.document_id=? AND x.deleted_at IS NULL AND f.archived_at IS NULL AND (d.id IS NULL OR d.archived_at IS NULL) AND w.item_type IN ('BUG','QA') ORDER BY w.id",summary.projectId(),summary.id())){
+            long rowId=((Number)issue.get("row_id")).longValue();
+            issues.computeIfAbsent(rowId,key->new ArrayList<>()).add(issue.get("item_key")+" · "+issue.get("title"));
+            if(!Boolean.TRUE.equals(issue.get("finalized"))&&!(issue.get("finalized") instanceof Number n&&n.intValue()!=0))openCounts.merge(rowId,1,Integer::sum);
+        }
         var rows=detail.rows().stream().map(row->{
             var cells=FeatureWorkbookExport.content(detail,row);
             var execution=executions.getOrDefault(row.rowId(),Map.of());String version=Objects.toString(execution.get("name"),""),date=Objects.toString(execution.get("executed_on"),"");
             var metadata=new ArrayList<String>();String environment=Objects.toString(execution.get("environment_name"),"");if(!environment.isEmpty())metadata.add("Môi trường: "+environment);if(!version.isEmpty())metadata.add("Version: "+version);if(!date.isEmpty())metadata.add("Ngày thực hiện: "+date);cells.add(String.join("\n",metadata));
             cells.add(resultLabel(row.resultStatus()));
-            var linked=issues.getOrDefault(row.rowId(),List.of());cells.add("Ticket ("+linked.size()+")"+(linked.isEmpty()?"":"\n"+String.join("\n",linked)));
+            var linked=issues.getOrDefault(row.rowId(),List.of());cells.add("Ticket chưa kết thúc ("+openCounts.getOrDefault(row.rowId(),0)+")"+(linked.isEmpty()?"":"\n"+String.join("\n",linked)));
             cells.add(names.getOrDefault(row.rowId(),""));
             return cells;
         }).toList();
@@ -246,8 +250,20 @@ public class TestDocumentService {
     private TestDocumentDtos.Detail detail(TestDocumentDtos.Summary summary,byte[] source) {
         boolean customer=TestCaseWorkbook.CUSTOMER.equals(summary.format());
         boolean feature=Boolean.TRUE.equals(jdbc.queryForObject("SELECT feature_id IS NOT NULL FROM import_batches WHERE project_id=? AND id=?",Boolean.class,summary.projectId(),summary.id()));
-        List<String> headers=headers(source,summary.sheetName(),customer,feature);
-        var columns=customer?CustomerWorkbook.columns(headers,feature):Map.of("sourceId",0);
+        List<String> headers=new ArrayList<>(headers(source,summary.sheetName(),customer,feature));
+        int sourceWidth=headers.size();
+        var sourceColumns=customer?CustomerWorkbook.columns(headers,feature):Map.of("sourceId",0);
+        var columns=new LinkedHashMap<>(sourceColumns);
+        if(feature){
+            if(!customer){
+                String[] internal={"sourceId","suiteCode","titleVi","preconditionsVi","stepsVi","expectedVi","titleJp","preconditionsJp","stepsJp","expectedJp","sourceReference"};
+                for(int i=0;i<internal.length;i++)columns.put(internal[i],i);
+            }
+            String[] fields={"sourceNo","titleVi","preconditionsVi","stepsVi","viewpoint","confirmation","expectedVi","designNote"};
+            String[] labels={"No","Đối tượng test","Điều kiện tiên quyết","Các bước test","Quan điểm test","Hạng mục xác nhận","Kết quả mong đợi","Ghi chú thiết kế"};
+            // Append deterministically: existing source/edit coordinates never move.
+            for(int i=0;i<fields.length;i++)if(!columns.containsKey(fields[i])){columns.put(fields[i],headers.size());headers.add(labels[i]);}
+        }
         Map<Long,Map<Integer,String>> edits=new HashMap<>();
         Map<Long,Map<Integer,Long>> versions=new HashMap<>();
         jdbc.query("SELECT e.row_id,e.column_index,e.cell_value,e.lock_version FROM test_document_cell_edits e JOIN import_rows ir ON ir.project_id=e.project_id AND ir.id=e.row_id WHERE ir.project_id=? AND ir.batch_id=?",(org.springframework.jdbc.core.RowCallbackHandler)rs->{
@@ -266,10 +282,10 @@ public class TestDocumentService {
             """,(rs,n)->{
             var input=readRow(rs.getString("raw_data_json"));
             List<String> original=customer ? input.sourceCells() : internalCells(input);
-            if(original==null || original.size()!=headers.size()) throw corrupt();
+            if(original==null || original.size()!=sourceWidth) throw corrupt();
             List<String> cells=new ArrayList<>(original);
             if(customer) {
-                cells=CustomerWorkbook.currentCells(input,columns,Map.of("titleVi",text(rs,"title_vi"),"preconditionsVi",text(rs,"preconditions_vi"),
+                cells=CustomerWorkbook.currentCells(input,sourceColumns,Map.of("titleVi",text(rs,"title_vi"),"preconditionsVi",text(rs,"preconditions_vi"),
                         "stepsVi",text(rs,"steps_vi"),"expectedVi",text(rs,"expected_vi"),"sourceReference",text(rs,"source_reference")));
             } else {
                 String sourceKey=text(rs,"source_case_key");
@@ -277,6 +293,8 @@ public class TestDocumentService {
                 String[] fields={"title_vi","preconditions_vi","steps_vi","expected_vi","title_jp","preconditions_jp","steps_jp","expected_jp","source_reference"};
                 for(int i=0;i<fields.length;i++) cells.set(i+2,text(rs,fields[i]));
             }
+            while(cells.size()<headers.size())cells.add("");
+            if(feature && columns.get("preconditionsVi")>=sourceWidth)cells.set(columns.get("preconditionsVi"),text(rs,"preconditions_vi"));
             if(columns.containsKey("result")) cells.set(columns.get("result"),resultLabel(rs.getString("result_status")));
             for(var edit:edits.getOrDefault(rs.getLong("row_id"),Map.of()).entrySet()) {
                 if(edit.getKey()<cells.size())cells.set(edit.getKey(),edit.getValue());

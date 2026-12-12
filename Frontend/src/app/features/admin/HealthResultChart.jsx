@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 const RESULTS = [
-  ['ok', 'OK'], ['ng', 'NG'], ['pending', 'P'], ['na', 'NA'], ['notRun', 'Chưa chạy'],
+  ['ok', 'OK'], ['ng', 'NG'], ['pending', 'P'], ['fixed', 'Fixed'], ['na', 'NA'], ['notRun', 'Chưa chạy'],
 ];
 const percent = value => `${Number(value.toFixed(2))}%`;
 
@@ -10,12 +10,12 @@ function Donut({ rows, total, descriptionId }) {
   return <svg className="admin-health-donut" viewBox="0 0 240 240" role="img"
     aria-label="Biểu đồ tròn kết quả kiểm thử" aria-describedby={descriptionId}>
     <desc id={descriptionId}>{rows.map(row => row.description).join('; ')}.</desc>
-    <circle className="admin-health-donut-track" cx="120" cy="120" r="94" fill="none" strokeWidth="32" />
+    <circle className="admin-health-donut-track" cx="120" cy="120" r="90" fill="none" strokeWidth="40" />
     {rows.filter(row => row.value > 0).map(row => {
       const start = offset;
       offset += row.share;
       return <circle key={row.key} className={`admin-health-slice admin-health-${row.key}`}
-        cx="120" cy="120" r="94" fill="none" strokeWidth="32" pathLength="100"
+        cx="120" cy="120" r="90" fill="none" strokeWidth="40" pathLength="100"
         strokeDasharray={`${row.share} ${100 - row.share}`} strokeDashoffset={-start}
         transform="rotate(-90 120 120)">
         <title>{row.description}</title>
@@ -49,9 +49,9 @@ function Columns({ rows, descriptionId }) {
 export function HealthResultChart({ metrics, circular = false }) {
   const descriptionId = useId();
   const total = metrics.total;
-  const tested = metrics.tested ?? metrics.ok + metrics.ng + metrics.pending + metrics.na;
+  const tested = metrics.tested ?? metrics.ok + metrics.ng + metrics.pending + (metrics.fixed ?? 0) + metrics.na;
   const rows = RESULTS.map(([key, label]) => {
-    const value = metrics[key];
+    const value = metrics[key] ?? 0;
     const share = total > 0 ? value / total * 100 : 0;
     return { key, label, value, share, description: `${label}: ${value} case (${percent(share)})` };
   });

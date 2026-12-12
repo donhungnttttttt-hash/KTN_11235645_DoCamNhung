@@ -8,6 +8,18 @@ import {AdminProjectForm} from './AdminProjectForm';
 const project={id:5,code:'AA',name:'Alpha',description:'Mô tả',timezone:'Asia/Ho_Chi_Minh',version:2};
 const reloadName='Tải version hiện hành, giữ bản nháp';
 
+it('accepts S+ product codes in the create form without allowing malformed codes',async()=>{
+ const api={users:vi.fn().mockResolvedValue({items:[],totalElements:0})};
+ render(<AdminProjectForm api={api} onSaved={vi.fn()}/>);
+ const input=screen.getByLabelText('Mã dự án');
+ for(const code of ['S+','SPP','S+ Classic','SPP Web']){
+  fireEvent.change(input,{target:{value:code}});expect(input.checkValidity()).toBe(true);
+ }
+ for(const code of ['S+  Classic',' S+','S+ ','S+/Web']){
+  fireEvent.change(input,{target:{value:code}});expect(input.checkValidity()).toBe(false);
+ }
+});
+
 it('keeps local required-field validation separate from version-conflict recovery',async()=>{
  const api={updateProject:vi.fn()},user=userEvent.setup();
  render(<AdminProjectForm project={project} api={api} onSaved={vi.fn()}/>);

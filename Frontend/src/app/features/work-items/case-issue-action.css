@@ -1,32 +1,49 @@
 /* The case preview is portalled outside the table, so its spacing is scoped here. */
-.td-grid-scroll:has(.case-issue-button[aria-expanded="true"]) > .td-case-grid { margin-right: 336px; }
 .case-issue-preview {
   z-index: 1200;
   box-sizing: border-box;
-  width: min(320px, calc(100vw - 16px));
-  max-height: min(280px, calc(100dvh - 16px));
-  padding: 16px;
+  width: min(280px, calc(100vw - 16px));
+  max-height: min(400px, calc(100dvh - 16px));
+  padding: 12px;
   border: 1px solid var(--color-border, #d9dede);
   border-radius: var(--radius-panel, 12px);
   background: var(--color-surface, #fff);
   color: var(--color-text-main, #333);
   box-shadow: 0 8px 24px #163c301f;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .case-issue-preview > strong {
   display: block;
-  padding-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--color-border-light, #e5e8e8);
   font-size: var(--text-table, 14px);
   font-weight: 600;
 }
-.case-issue-preview > p { margin: 12px 0; color: var(--color-text-sub, #526460); }
-.case-issue-preview > div:not(.wi-actions) { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--color-border-light, #e5e8e8); }
+.case-issue-preview > p { margin: 8px 0; color: var(--color-text-sub, #526460); }
+.case-issue-preview > div:not(.wi-actions) { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--color-border-light, #e5e8e8); }
 .case-issue-preview .d-issue-key { display: block; width: 100%; padding: 0; color: var(--color-mint, #0f766e); text-align: left; line-height: 1.6; }
 .case-issue-preview small { margin-top: 4px; color: var(--color-text-sub, #526460); }
-.case-issue-preview > .cat-btn { margin-top: 12px; min-height: 44px; }
+.case-issue-preview-actions { display: grid; gap: 6px; padding-top: 8px; }
+.case-issue-preview-actions > .cat-btn { width: 100%; min-height: 34px; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; white-space: normal; justify-content: center; }
 .case-issue-preview .wi-actions { margin-block: 12px; gap: 8px; }
 .case-issue-preview .wi-actions button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-border, #d9dede); border-radius: var(--radius-control, 8px); }
+.case-issue-button { position: relative; min-height: 36px; }
+.case-ticket-count { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; min-width: 21px; height: 21px; padding-inline: 4px; border-radius: 12px; background: var(--color-mint, #0f766e); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px var(--color-surface, #fff); }
+.testing-result-actions .testing-issue-cell { margin-top: 5px; width: 100%; }
+.testing-result-actions .case-issue-button { width: 100%; padding: 6px 8px; font-size: 14px; border-radius: 8px; }
+.case-ticket-picker { display: grid; gap: 16px; }
+.case-ticket-picker > label { display: grid; gap: 6px; }
+.case-ticket-picker > label input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; }
+.case-ticket-choices { max-height: 45dvh; overflow-y: auto; }
+.case-ticket-choice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--color-border-light); cursor: pointer; overflow-wrap: anywhere; }
+.case-ticket-choice input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--color-mint, #0f766e); }
+.case-ticket-choice small { display: block; color: var(--color-text-sub); }
+.case-ticket-picker .wi-actions { flex-wrap: wrap; }
+
+@media (pointer: coarse) {
+  .case-issue-preview-actions > .cat-btn { min-height: 44px; }
+}

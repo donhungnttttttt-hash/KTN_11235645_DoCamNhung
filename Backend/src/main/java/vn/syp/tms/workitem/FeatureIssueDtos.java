@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 
 public final class FeatureIssueDtos {
     private FeatureIssueDtos() {}
+    public record LinkCases(@NotNull @Positive Long featureId,@NotNull @Positive Long documentId,@NotNull @Positive Long rowId,
+        @NotNull @Size(min=1,max=100) List<@NotNull @Positive Long> ticketIds) {}
     public record Create(@NotBlank @Pattern(regexp="BUG|QA") String type,@NotNull @Positive Long featureId,
         @Positive Long documentId,@Positive Long rowId,boolean monkey,@NotBlank @Size(max=300) String title,
         @Size(max=20000) String description,@Size(max=20000) String steps,@Size(max=20000) String expectedResult,

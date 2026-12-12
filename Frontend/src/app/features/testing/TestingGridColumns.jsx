@@ -19,17 +19,17 @@ export function testingColumnWidth({index,label,key},columns,sourceIndex){
   return 160;
 }
 
-export function ColumnResizeHandle({label,width,onResize,defaultWidth}){
+export function ColumnResizeHandle({label,width,onResize,defaultWidth,minWidth=56}){
   const drag=useRef(null),resize=useRef(onResize);resize.current=onResize;
-  const clamp=value=>Math.min(720,Math.max(56,value));
+  const clamp=value=>Math.min(720,Math.max(minWidth,value));
   useEffect(()=>{
     const move=event=>{if(drag.current)resize.current(clamp(drag.current.width+event.clientX-drag.current.x));};
     const stop=()=>{drag.current=null;};
     window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);window.addEventListener('blur',stop);
     return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);window.removeEventListener('blur',stop);};
-  },[]);
-  return <span className="testing-column-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={`Độ rộng cột ${label}`} aria-valuemin={56} aria-valuemax={720} aria-valuenow={Math.round(width)} title="Kéo để chỉnh độ rộng; phím ← → để điều chỉnh; bấm đúp để đặt lại"
+  },[minWidth]);
+  return <span className="testing-column-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={`Độ rộng cột ${label}`} aria-valuemin={minWidth} aria-valuemax={720} aria-valuenow={Math.round(width)} title="Kéo để chỉnh độ rộng; phím ← → để điều chỉnh; bấm đúp để đặt lại"
     onPointerDown={event=>{if(event.button!==0)return;event.preventDefault();event.currentTarget.focus();event.currentTarget.setPointerCapture?.(event.pointerId);drag.current={x:event.clientX,width};}}
-    onDoubleClick={()=>onResize(defaultWidth)}
-    onKeyDown={event=>{const next={ArrowLeft:width-16,ArrowRight:width+16,Home:56,End:720}[event.key];if(next!=null){event.preventDefault();onResize(clamp(next));}}}/>;
+    onDoubleClick={()=>onResize(clamp(defaultWidth))}
+    onKeyDown={event=>{const next={ArrowLeft:width-16,ArrowRight:width+16,Home:minWidth,End:720}[event.key];if(next!=null){event.preventDefault();onResize(clamp(next));}}}/>;
 }

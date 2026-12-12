@@ -198,7 +198,7 @@ describe('Workbook case grid',()=>{
     await user.click(highlight);expect(highlight).toHaveAttribute('aria-pressed','false');
     await user.click(screen.getByRole('button',{name:'Tổng quan tài liệu'}));
     expect(screen.getByRole('region',{name:'Tổng quan tài liệu'})).toBeVisible();
-    expect(screen.getByRole('slider',{name:'Cỡ chữ bảng'})).toHaveValue('13');
+    expect(screen.getByRole('slider',{name:'Cỡ chữ bảng'})).toHaveValue('14');
   });
   it('labels legacy columns in Vietnamese and keeps archived/approved rows visible',async()=>{
     testCasesApi.getDocument.mockResolvedValue({...detail,document:{...doc,format:'INTERNAL_V1',hasSourceFile:false},headers:['caseNo','suiteCode','titleVi'],rows:[{...detail.rows[0],archived:true,cells:['TC-1','AUTH','Tiêu đề']},{...detail.rows[0],rowNumber:3,sourceId:'TC-2',approved:true,cells:['TC-2','AUTH','Bản duyệt']}]});

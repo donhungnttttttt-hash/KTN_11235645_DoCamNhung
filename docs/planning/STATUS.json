@@ -1,6 +1,398 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-21",
+  "updatedAt": "2026-12-12",
+  "fileActionsAssignment20261212": {
+    "status": "DONE",
+    "scope": "Move workbook actions to file rows and result filter into status header; show current case assignees in file list; display assigned ranges and support successive additive claims with success feedback and cleared input",
+    "verification": "RED reproduced missing assignees and old UI;97 frontend and9 backend tests PASS; build PASS; native document33 shows existing38 assigned cases; real Chrome downloads/filter/summary and intercepted successive saves PASS at1440/768/390; business data checksums unchanged; coverage not measured",
+    "report": "docs/reviews/2026-12-12-file-actions-assignment.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "documentDefaultEnvironment20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-document-default-environment.md",
+    "scope": "Initialize testcase toolbar environment from the persisted feature selection",
+    "verification": "23 frontend tests, 9 backend unit tests and frontend build PASS; Chrome detail/reload shows idec-test1; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "statusColumnOrder20261212": {
+    "status": "DONE",
+    "scope": "Rename testcase Status column to Trạng thái and move it before design notes; align headers, colgroup, row cells and case dialog",
+    "verification": "RED reproduced old header/order; 131 frontend tests and build PASS; Chrome checks header/row order and vertical centering at 1440/768/390px; coverage NOT_MEASURED",
+    "evidence": "var/analysis-user-20261212/check-status-order.cjs; var/analysis-user-20261212/status-reordered.png",
+    "committed": false,
+    "pushed": false
+  },
+  "statusVerticalCenter20261212": {
+    "status": "DONE",
+    "scope": "Change spreadsheet Status cell vertical alignment from top to middle for the result and Ticket controls",
+    "verification": "Live Chrome geometry confirms vertical center within 2px at 1440/768/390px; script var/analysis-user-20261212/check-status-center.cjs; CSS-only, coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "compactTicketPreview20261212": {
+    "status": "DONE",
+    "scope": "Reduce case ticket preview width 320 to 280px, padding 16 to 12px and action spacing; retain 44px touch buttons",
+    "verification": "12 CaseIssueAction tests PASS; live Chrome preview 280x171px inside viewport; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "testcaseHeaderHidden20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-testcase-header-hidden.md",
+    "scope": "Hide global header on testcase document routes and reclaim its vertical space",
+    "verification": "66 frontend tests and build PASS; Chrome 1440/768/390px confirms no header/top gap and restores header on file list; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "featureBackButtonRemoved20261212": {
+    "status": "DONE",
+    "scope": "Remove top back-to-feature-list button and its unused margin rule from TestingFeaturePage",
+    "verification": "10 TestingFeaturePage tests PASS; display-only removal; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "featureCatalogueSelection20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-feature-catalogue-selection.md",
+    "scope": "Persist selected environment/version per feature and show both in feature-list environment column",
+    "verification": "157 frontend tests, 9 backend unit tests, frontend build PASS; Flyway V53 applied and live Chrome reload/list verified with requested feature15 selection; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "fileToolbarInline20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-file-toolbar-inline.md",
+    "scope": "Place search label, input, visibility filter and Add Testcase on the same responsive toolbar",
+    "verification": "9 tests and frontend build PASS; Chrome desktop alignment and 320-1440px overflow checks PASS; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "featureHeadingNotesRemoved20261212": {
+    "status": "DONE",
+    "scope": "Remove environment subtitle and description below testing feature title from file list display; preserve stored data",
+    "verification": "9 TestingFeaturePage tests PASS; display-only removal, no new tests or browser/build rerun; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "fileImportOrder20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-file-import-order.md",
+    "scope": "Sort feature documents by import completion ascending then ID before pagination, newest imports last",
+    "verification": "14 backend unit tests PASS; live Chrome/API order 25,33,34,35 matches; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "fileListPagination20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-file-list-pagination.md",
+    "scope": "Add STT and five files per page with continuous numbering; restart numbering on filtered results",
+    "verification": "185 tests across 30 files and frontend build PASS; Chrome live API size=5 and six-file pagination fixture PASS at 1440/768/390px; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "importStaysOnFileList20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-import-stays-on-file-list.md",
+    "scope": "Stay on refreshed active file list after Excel import; reset filters/page, open document only on user click",
+    "verification": "49 tests, frontend build and Chrome import dialog with intercepted API fixture PASS; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "testingGridNotesRemoved20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-testing-grid-resize.md",
+    "scope": "Remove explanatory note above case table, executed-date text inside MT & Ver cells, feature ID badge and back button from title; preserve stored dates, toolbar date input and filename",
+    "verification": "21 TestingDocumentPage tests PASS; no build/browser rerun for this display-only follow-up",
+    "committed": false,
+    "pushed": false
+  },
+  "testingGridResize20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-testing-grid-resize.md",
+    "scope": "Prevent environment/version, Status and tester columns overlapping when resized; retain horizontal scrolling on narrow screens",
+    "verification": "85 tests and frontend build PASS; live Chrome drag/keyboard and geometry at 1440/1024/768/390/320px PASS; coverage NOT_MEASURED",
+    "committed": false,
+    "pushed": false
+  },
+  "demo47EnvironmentNames20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-demo47-environment-names.md",
+    "scope": "Rename QA/UAT environments across all three local DEMO47-02 testing features to idec-test4/idec-test1, preserving IDs",
+    "verification": "Six names verified; case contexts and execution history unchanged; tester API reads PASS for all three features",
+    "committed": false,
+    "pushed": false
+  },
+  "demo47CycleNames20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-demo47-cycle-names.md",
+    "scope": "Rename three testing features in local TMS-DEMO47-02 through authorized project PM API",
+    "verification": "Read-back names match; other feature data, summary metrics and Issue counts preserved; 706 test cases retained",
+    "committed": false,
+    "pushed": false
+  },
+  "userAnalysisAccess20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-user-analysis-access.md",
+    "scope": "Project USER members can read analysis and saved reports; writes, AI preview and publication remain PM/ADMIN only",
+    "verification": "185 frontend tests, 12 backend tests, frontend build and live Chrome tester read of DEMO47-02 (706 cases) PASS; outside-project 404; coverage NOT_MEASURED",
+    "runtime": "Local backend restarted; Flyway disabled for this launch to avoid unrelated pending migrations",
+    "committed": false,
+    "pushed": false
+  },
+  "thesisApprovedEditsCondensed20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-approved-edits-condensed.md",
+    "scope": "Finalize approved full and faithful condensed thesis, harmonize diagrams/specifications and option B; references printed page 92 with original numbering",
+    "artifacts": "E:\\KLTN\\Diagram\\Ban_final_20261211: full/short final Word/PDF, handover Word/PDF, editable diagrams and verification manifest",
+    "verification": "Each document 150/150 TOC/caption targets match; 11 UC, 38 figures, 36 tables; 207 detailed fields/types/constraint meanings/reference identifiers and BR codes preserved; intro/conclusion identical. Short 103 physical PDF pages, references physical102 / printed92 / TOC92. Full136 pages, references printed125. Source SHA unchanged; no missing caption references/field errors/out-of-paper text",
+    "confirmedDecisions": "Option B: commit results first, separate read-time progress; no aggregate storage or rollback on read failure. Protected sections use approved full text. identity_users lengths16/36/36 in dictionary and DSD",
+    "diagrams": "16 harmonized images; SQ1/SQ2/SQ3 alt/opt/break and guard/message review; no sd SQ corner title. DSD26 tables/304 fields/82 internal FK links",
+    "limitations": "Document-design completion only; runtime application behavior not certified, no app/database changes or tests; coverage not measured. Author-retained CodeRabbit passage and selected26-table scope remain. DSD full detail also supplied in vector/DBML",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisFinalOptionA20261211"
+  },
+  "sequenceDiagramsReport20261210": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-10-sequence-diagrams-final.md",
+    "scope": "User restricted edits to section 3.2.4 ONLY. Preserve all other thesis text, tables and images; deliver 38 detailed findings for approval. All Bugs CLOSED/FIXED required for automatic Fixed; distinguish QA-based and other Pending; QA conversion closes original, creates/links new Bug and changes Pending case to NG, never intermediate OK",
+    "artifacts": "E:/KLTN/Diagram: TMS_chi_sua_muc_3_2_4 Word/PDF, Nhan_xet_chi_tiet_de_duyet Word/PDF, three draw.io diagrams and vector/raster exports. Previous broad-edit trials isolated under nhap_chua_duyet_ngoai_3_2_4; originals/backups retained",
+    "verification": "124-page Word/PDF; section printed pages 75-83; figures 75/78/81; 76 main TOC and 76 caption page checks; 612 non-TOC elements outside section and image references preserved; original SHA256 unchanged; XML/ZIP/embedded images/diagram geometry PASS",
+    "openDecision": "No pending answer for confirmed Fixed/Pending/QA-conversion rules. Findings outside 3.2.4 await the user's choice of corrections; no edits applied there",
+    "implementationGaps": "Static code review did not find the complete Pending guard, Ticket-close-to-case synchronization, or setting case NG in the inspected QA-conversion path. Document design is not proof of runtime implementation",
+    "limitations": "Static code review only; runtime tests not run; coverage not measured; no application or database changes",
+    "committed": false,
+    "pushed": false
+  },
+  "ticketCreatorDeviceRow20261122": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-22-ticket-creator-device-row.md",
+    "scope": "Show regular-weight creator name and avatar in the right-hand cell on the detection-device row; place creation time immediately below the Ticket title in small, regular-weight muted text",
+    "verification": "29 detail tests, Vite build and diff check PASS; live Chrome 1440/930/390/320px confirms creator and date weight 400, date size 13px below title, avatar 28px and no overflow; creator name/time match API",
+    "limitations": "Coverage not measured; full suite/backend not run; existing bundle warning",
+    "committed": false,
+    "pushed": false
+  },
+  "ticketAssigneeAvatar20261122": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-22-ticket-assignee-avatar.md",
+    "scope": "Place saved assignee in the right-hand cell on the File test case row in supplementary notes, with a round profile photo beside the name; initials fallback; scoped avatar read endpoint",
+    "verification": "51 frontend and 14 backend tests PASS after RED; builds PASS. Latest placement: 29 detail tests and Vite build PASS; Chrome 1440/930px measures the same row with file on the left and assignee on the right, 390/320px stacks in order without overflow. Photo fixture verified without application data writes",
+    "runtime": "Local backend restarted with verified artifact, PID 39368; no migration; Ticket 5 assignment/version unchanged",
+    "limitations": "Coverage not measured; full suite not run; existing bundle warning; demo dev01 currently has no uploaded photo",
+    "committed": false,
+    "pushed": false
+  },
+  "ticketCurrentAssignee20261122": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-22-ticket-current-assignee.md",
+    "scope": "Show the saved assignee at the top of Ticket detail, label the creator separately, and include the current assignee in the unchanged assignment option",
+    "verification": "Three behavioral RED tests, then 50 frontend tests and Vite build PASS; live Chrome at 1440/930/390/320px confirms correct names and no overflow; no business data writes",
+    "limitations": "Coverage not measured; full suite and backend tests not run; existing bundle warning",
+    "committed": false,
+    "pushed": false
+  },
+  "compactTicketDetail20261122": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-22-compact-ticket-detail.md",
+    "scope": "Reduce vertical whitespace in Ticket detail frame, heading, author, content sections and supplementary notes; retain readable content and controls",
+    "verification": "27 existing frontend tests and Vite build PASS; live PM Chrome measured before/after at 320/390/768/930/1024/1440px with no horizontal overflow; edit/cancel, resize and keyboard focus checked",
+    "result": "At 1440px, scroll content reduced by 530px and expected result appears 222px earlier; content text and body font size preserved",
+    "limitations": "Coverage not measured; full suite not run; existing bundle warning",
+    "committed": false,
+    "pushed": false
+  },
+  "ticketPopupFixedQa20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-ticket-popup-fixed-qa.md",
+    "scope": "Keep Ticket popup within viewport without scrolling or widening the table; separate action buttons; add Fixed after P; reject OK with unfinished QA and reject opening/linking QA on OK cases",
+    "verification": "Behavioral RED to GREEN; 72 distinct frontend and 18 backend tests pass; isolated native MySQL writes roll back; builds pass; live Chrome at 1440/930/390px confirms unchanged scroll and table geometry",
+    "runtime": "Local backend restarted using tested artifact; no new migration",
+    "limitations": "Coverage not measured; full suites not run; old OK plus open-QA data preserved for business reconciliation",
+    "committed": false,
+    "pushed": false
+  },
+  "caseTicketLinks20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-case-ticket-links.md",
+    "scope": "Editable empty content cells; Ticket button under Status; additive multi-ticket associations and corner badge counting unfinished Tickets, including pending verification",
+    "verification": "Behavioral RED to GREEN; 58 frontend and 16 backend tests PASS, including rollback-only isolated native MySQL tests; builds PASS; live Chrome 1440/390px verified",
+    "runtime": "V52 applied after backup; checksums of 102 existing tables unchanged; local backend restarted and browser verified",
+    "limitations": "Coverage not measured; full suites not run; existing bundle warning; picker adds links without unlinking",
+    "committed": false,
+    "pushed": false
+  },
+  "statusHistoryIdCell20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-status-history-id-cell.md",
+    "scope": "Move Status history to a hamburger icon at the bottom of each testcase ID cell; latest feedback uses 48% status backgrounds, darker 4px borders, rounded corners and larger opaque text matching each status border color",
+    "verification": "19 tests PASS after behavioral RED; Vite build PASS; live PM Chrome at 1440/390px confirms placement, all five status colors/alpha, no page overflow, correct history dialog and focus restoration",
+    "limitations": "No new coverage measurement or full frontend suite; existing bundle warning",
+    "committed": false
+  },
+  "demoDefaultPassword20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-demo-default-password.md",
+    "scope": "Restore the agreed @test1234 default for V34/V47 demo accounts through local-only V51; preserve user-selected passwords",
+    "verification": "Native migration regression RED to GREEN, package PASS, isolated V50 to V51 and second no-op migration PASS; main backup, 19 accounts corrected and 107 preserved, business checksums and prior Flyway history unchanged; live PM login 200 with new default and old default rejected 401",
+    "limitations": "Focused tests only; no new coverage measurement; existing Flyway/MySQL version warning",
+    "committed": false
+  },
+  "autoTestCycleFilters20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-auto-test-cycle-filters.md",
+    "scope": "Compact test-cycle heading and filter row; apply filters automatically, replace Apply/Clear buttons with an accessible reset icon",
+    "verification": "Five expected failures before implementation; 21 focused tests and Vite build PASS. Anonymous Chrome component fixture at 1440/1024/768/390/320px has no page overflow; desktop filter height about 85px. Native search, sort popup, archive toggle and reset interactions PASS; git diff --check PASS",
+    "limitations": "Synthetic browser data; no authenticated live-data check, full suite or new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "tallerCompactKanban20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-taller-compact-kanban.md",
+    "scope": "Increase Kanban column capacity to roughly nine cards; compact metadata, title, avatar and assignee within each card",
+    "verification": "60 tests and Vite build PASS; Chrome fixture at 1440/1024/390/320px shows nine complete cards inside a 1280px column, card height 180.09 to 128.78px, avatar 18px and owner text 12px; full titles, open actions, transition popup and no page overflow verified; git diff --check PASS",
+    "limitations": "Synthetic browser fixture; nine cards refers to column capacity, not every physical viewport; no new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "compactBoardControls20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-board-controls.md",
+    "scope": "Compact board heading, Kanban/List switch, filters and hint to give Ticket columns more screen space",
+    "verification": "40 tests PASS, Vite build PASS; anonymous Chrome component fixture at 1440/1024/768/390/320px has no page overflow; desktop space before columns reduced by 60.59px; list retains four filters and search/switch/popup interactions PASS; git diff --check PASS",
+    "limitations": "Synthetic browser fixture; no authenticated live-data check or new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "legacyTicketReconciliation20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-legacy-ticket-reconciliation.md",
+    "scope": "Replace unmapped Ticket states in the two DEMO34 projects with valid workflow states",
+    "completed": "V49: six Bugs to NEW, two to WAITING_CONFIRM. User clarified QA must keep its existing workflow; V50 moves eight QA to SPEC_CONFIRM. Both migrations applied locally; zero unmapped Ticket contexts remain; original history preserved",
+    "verification": "V49 and V50 each passed 9 focused tests after red, isolated upgrades and release no-op checks. V50 main snapshot: eight QA changed, 254 other Tickets and 11 table checksums unchanged. Live Chrome: both lists and QA detail pages PASS, no legacy banner, previous Bug mappings preserved",
+    "remaining": "None for this correction; QA workflow, permissions and default state unchanged",
+    "limitations": "No full backend suite or new coverage measurement; prepared fresh/release test schemas now V50; upgrade tests require their stated prior-version fixture; existing Flyway/MySQL version warning",
+    "committed": false
+  },
+  "unifiedTestProgress20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-unified-test-progress.md",
+    "scope": "Use sidebar teal for shared test progress at every completion level; add a 1px rounded track border",
+    "verification": "11 TestProgress tests and Vite build PASS; Chrome component fixture at 1440/390px confirms matching teal at 90/100%, visible 0/empty tracks, 1px borders, unchanged 8px outer height and correct fill widths; git diff --check PASS",
+    "limitations": "Browser fixture with synthetic counts; no new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "compactTestCycleFilter20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-test-cycle-filter.md",
+    "scope": "Remove two filter hints, align archive checkbox and Apply/Clear actions, reduce test-cycle filter panel height",
+    "verification": "9 TestingFeaturesPage tests and Vite build PASS; Chrome at 1440/1024/390/320px confirms compact layout and no horizontal overflow; desktop height 216.5 to 133.5px; date-error accessibility and clear/reset PASS; git diff --check PASS",
+    "limitations": "Representative browser checks; no new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "softTicketStatusPalette20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-soft-ticket-status-palette.md",
+    "scope": "Shared Ticket palette follows user-selected hues; fixed is #018ABE, converted QA is #C6C39C; white text on dark-green/dark-gray filled badges",
+    "verification": "Palette refinement: 182 tests / 23 files and Chrome checks PASS. Latest fixed-blue selection: 20 tests / 2 files, Vite build and shared color mapping check PASS; dark-text contrast 4.57:1; browser not rerun for the single-value update",
+    "limitations": "Representative browser checks; no new coverage or full accessibility audit; existing bundle warning",
+    "committed": false
+  },
+  "tableHintInsets20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-table-hint-insets.md",
+    "scope": "Align project-list scroll hint and first column with the 16px heading inset; audit similar hints and notes",
+    "verification": "3 TableScroll tests PASS; Vite build PASS; Chrome project alignment PASS at 1440/1024/390/320px; other 16 audited page/width combinations unchanged",
+    "limitations": "Representative nine-page and spreadsheet audit; no new coverage; existing bundle warning",
+    "committed": false
+  },
+  "adminOverviewChartOrder20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-admin-chart-order.md",
+    "scope": "Place Biểu đồ toàn cảnh before Dự án trong biểu đồ, followed by Biểu đồ từng dự án",
+    "verification": "14 existing tests PASS; Vite build PASS; Chrome at 1440/390px confirms DOM and visual order with 11 table rows and 12 project charts retained",
+    "limitations": "No new coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "sharedResultColors20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-shared-result-colors.md",
+    "scope": "Shared result palette: OK #018ABE, NG #E25B45, Pending #FFC64F, NA #666A70, unexecuted #D1D3D4; thicker admin and guest donuts with approximately 64% inner diameter and unchanged outer size",
+    "verification": "Latest Saffron Pending update: fresh Vite build, shared-token/eight-consumer source checks and git diff --check PASS; browser/tests not rerun for the one-value edit. Prior palette/thickness update: 22 chart tests / 3 files and representative Chrome checks at 1440/390px PASS",
+    "limitations": "No new coverage measurement; representative browser checks; guest chart checked with a fixture, not a guest account; existing bundle warning",
+    "committed": false
+  },
+  "membershipCountsOnly20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-dashboard-cards.md",
+    "scope": "Remove comparison bars from per-project membership table; retain project names and active-member counts",
+    "verification": "8 dashboard tests PASS; Vite build PASS; Chrome at 1440/390px confirms 11 rows with counts only, no membership bars and all 11 execution progress bars retained",
+    "limitations": "No coverage measurement; existing bundle warning",
+    "committed": false
+  },
+  "adminProgressMenuColor20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-dashboard-cards.md",
+    "scope": "Use sidebar color #147E75 for per-project execution progress; keep percentage text readable on filled/unfilled portions",
+    "verification": "8 dashboard tests PASS; Vite build PASS; Chrome at 1440/390px confirms progress fill matches sidebar, widths match displayed percentages and OK chart color is unchanged",
+    "limitations": "No coverage measurement or cross-browser verification; existing bundle warning",
+    "committed": false
+  },
+  "compactDashboardCards20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-dashboard-cards.md",
+    "scope": "Compact admin KPI/chart cards, project filters/table spacing and project overview status/milestone panels; preserve selected font sizes and full content",
+    "verification": "240 tests / 31 files PASS; Vite build and diff check PASS; Chrome before/after at 1440/1024/390/320px plus health charts: no page overflow or clipping in checked elements; desktop KPI cards 181 to 129px",
+    "limitations": "No coverage measurement; representative screens rather than exhaustive role/state coverage; existing large bundle warning",
+    "committed": false
+  },
+  "compactAdminOverviewSpacing20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-admin-header.md",
+    "scope": "Reduce top padding and heading/subtitle margins on admin overview; preserve chosen typography and other admin pages",
+    "verification": "9 navigation/dashboard tests PASS; Vite build PASS; Chrome overview and projects at 1440/1024/390px: overview main-to-KPI distance reduced by 40/32/28px, projects spacing unchanged, no page overflow",
+    "limitations": "No coverage measurement; existing large bundle warning; representative browser checks",
+    "committed": false
+  },
+  "compactAdminHeader20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-compact-admin-header.md",
+    "scope": "Reduce admin header vertical padding and compact mobile gaps; preserve selected typography and existing button sizes",
+    "verification": "7 admin navigation tests PASS; Vite build PASS; Chrome measurements at 1440/1024/768/390/320px: desktop header 77 to 53px, no page overflow or clipped header controls",
+    "limitations": "No new coverage measurement; existing large bundle warning; browser verification scoped to header layout",
+    "committed": false
+  },
+  "readableTypography20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-readable-typography.md",
+    "scope": "User-refined scale: 13px captions, 13.5px tables, 14px standard controls, 14.5px body; shared section/title 16.5/20px; legacy document font slider defaults to 14px",
+    "verification": "Fresh 1464 tests / 165 files PASS; Vite build PASS; diff check PASS; Chrome verified selected sizes across 15 page/viewport combinations plus six detail/composer/spreadsheet checks",
+    "limitations": "No new coverage measurement or live guest-account inspection; existing large bundle warning; browser checks cover representative pages, not every UI state",
+    "committed": false
+  },
+  "overviewHideLegacyStatus20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-overview-hide-legacy-status.md",
+    "scope": "Remove historical-reconciliation status tile from project overview only; preserve totals, stored data and list filters",
+    "verification": "Existing regression RED then GREEN; 12 overview tests PASS; Vite build PASS; diff check PASS",
+    "limitations": "No browser observation or new coverage measurement; existing large bundle warning",
+    "committed": false
+  },
+  "localFlyway48Startup20261121": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-11-21-flyway48-local-startup.md",
+    "change": "Keep applied V47 Java demo; rename incoming unapplied QA SQL migration to V48 without changing SQL bytes",
+    "verification": "Duplicate-version regression RED then GREEN; 9 unit tests and 1 isolated native upgrade test PASS; main Flyway V48 success; health/readiness HTTP 200 UP; 12 business table checksums unchanged",
+    "runtime": "mvn spring-boot:run; local; 127.0.0.1:8080; Java PID 39028 at verification",
+    "backup": "var/demo47/backup-pre-flyway48-20261121.sql (ignored)",
+    "historyEdited": false,
+    "dsdProposedLengthsApplied": false,
+    "limitation": "Other machines with V47 SQL QA already applied need a separately verified transition before adopting this numbering; no coverage or UI verification in this task",
+    "committed": false
+  },
   "caseEnvironmentVersion20261114": {
     "status": "IN_REVIEW",
     "stage": "Approved implementation applied locally; V42 and authenticated HTTP smoke pass; live Chrome geometry acceptance unavailable",
@@ -3130,5 +3522,478 @@
       "coverage": "Not measured"
     },
     "publication": "Not committed or pushed in this task"
+  },
+  "dataStructureDocumentation20261119": {
+    "status": "DONE",
+    "scope": "User-requested physical DSD DBML and four-column table dictionary matching supplied report format",
+    "report": "docs/database/dsd-v47/README.md",
+    "schemaVersion": 47,
+    "tables": 104,
+    "columns": 998,
+    "foreignKeys": 265,
+    "viewAppendices": 1,
+    "verification": "DBML parser and metadata comparison PASS; Word/PDF generated; website layout not verified",
+    "skills": [
+      "documentation-and-adrs",
+      "verification-before-completion"
+    ],
+    "databaseChanges": false,
+    "committed": false,
+    "pushed": false
+  },
+  "essentialDataStructureDocumentation20261119": {
+    "status": "DONE",
+    "scope": "Latest user request: reduce DSD and matching table dictionary to 26 essential tables; preserve earlier versions",
+    "report": "docs/database/dsd-26-v47/README.md",
+    "tables": 26,
+    "columns": 304,
+    "foreignKeysDrawn": 82,
+    "externalForeignKeysDocumented": 16,
+    "verification": "DBML parser and metadata comparison PASS; Word 26 tables/304 fields; PDF 26 pages with all table names; website layout not checked",
+    "databaseChanges": false,
+    "committed": false,
+    "pushed": false
+  },
+  "standardPackDemo20261118": {
+    "status": "DONE",
+    "scope": "User-requested five portable local demo projects from thirteen supplied workbooks; one completed and archived",
+    "report": "docs/reviews/2026-11-18-standard-pack-demo.md",
+    "guide": "docs/database/demo-v47.md",
+    "migration": 47,
+    "projects": 5,
+    "documents": 13,
+    "cases": 1807,
+    "tickets": 230,
+    "archivedProject": "TMS-DEMO47-05",
+    "verification": {
+      "tests": "4 PASS, 0 failures/errors/skips; workbook plus isolated native fresh/upgrade/rollback/repeat/release and service read/export",
+      "http": "61 recorded HTTP 200 responses: five PM accounts, shared USER, guest dashboard; 1807 rows read",
+      "package": "PASS; V47 and all 27 resource files present byte-identically in JAR",
+      "existingBusinessRowsChanged": 0,
+      "runtimeSessionRowsChanged": 1,
+      "coverage": "Not measured",
+      "browserVisual": "Not performed; no UI changes",
+      "secondPhysicalMachine": "Not tested; portability checked on isolated fresh MySQL and packaged artifact"
+    },
+    "runtime": {
+      "database": "tms",
+      "flyway": 47,
+      "repeatMigrations": 0,
+      "backup": "var/demo47/before-v47.sql"
+    },
+    "skills": [
+      "brainstorming",
+      "tdd-workflow",
+      "git-workflow-and-versioning",
+      "verification-before-completion"
+    ],
+    "remaining": [
+      "Commit/push only when requested; use a new migration for subsequent data changes"
+    ],
+    "committed": false,
+    "pushed": false
+  },
+  "coreDataStructureDocumentation20261119": {
+    "status": "DONE",
+    "scope": "User-requested reduced DSD and matching table dictionary for 35 main tables; full 104-table version preserved",
+    "report": "docs/database/dsd-core-v47/README.md",
+    "tables": 35,
+    "columns": 369,
+    "foreignKeysDrawn": 101,
+    "externalForeignKeysDocumented": 13,
+    "verification": "DBML parser and metadata comparison PASS; Word has exactly 35 tables and 369 fields; website layout not verified",
+    "databaseChanges": false,
+    "committed": false,
+    "pushed": false
+  },
+  "dsdLengthProposal20261119": {
+    "status": "DONE",
+    "scope": "User confirmed report-only changes; reviewed all 304 fields and refined 26 string lengths based on input flows and illustrative usage, keeping running code, validation and database unchanged",
+    "report": "docs/database/dsd-26-de-xuat-ra-soat/README.md",
+    "designStatus": "PROPOSED_NOT_APPLIED",
+    "verification": "See docs/database/dsd-26-de-xuat-ra-soat/verification.json for regenerated DBML, Word, Markdown and PDF checks",
+    "limitations": "Usage examples are design rationale, not observed user research; local demo statistics are supporting evidence only. Applying these lengths to the application is explicitly out of scope",
+    "databaseChanges": false,
+    "committed": false
+  },
+  "thesisStatusClarification20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-status-v2.md",
+    "artifacts": "E:\\KLTN\\Diagram\\Ban_final_20261211_v2",
+    "scope": "Full/condensed final v2; complete Bug/QA status combinations, Tester confirmation comment, BPMN/UC08/SQ3/dictionary consistency; option B retained",
+    "verification": "150/150 TOC entries match per report;10 state/reason combinations;207 dictionary fields and BR definitions preserved;intro/conclusion unchanged from approved full;old finals/source hashes unchanged. Short103 physical pages, references printed92/TOC92/physical102. Full137 pages, references printed126.",
+    "limitations": "Document design only; no runtime app/database changes or tests; coverage not measured",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false,
+    "supersededBy": "thesisAuthorFiguresRestoration20261211",
+    "latestRevision": "thesisFinalOptionA20261211"
+  },
+  "thesisAuthorFiguresRestoration20261211": {
+    "status": "RESTORATION_DONE_A_B_DECISION_PENDING",
+    "report": "docs/reviews/2026-12-11-restore-author-figures.md",
+    "artifacts": "E:\\KLTN\\Diagram\\Ban_khoi_phuc_hinh_goc_20261211",
+    "bindingConstraint": "Preserve all author figures; only Sequence3.23-3.25 may be edited. Do not redraw BPMN, Use Case, state or DSD figures.",
+    "verification": "35/35 author figures match source;3/3 sequences and non-TOC prose unchanged;150/150 TOC entries match per report;short references printed92/TOC92/physical102 of103.",
+    "pendingDecision": "Original H3.7 matches A, but user has not yet changed prior B decision; keep prose/Sequence unchanged until answer.",
+    "applicationChanges": false,
+    "committed": false,
+    "pushed": false
+  },
+  "thesisFinalOptionA20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-final-option-a.md",
+    "artifacts": "E:\\KLTN\\Diagram\\Ban_final_cach_A_20261211",
+    "scope": "Author-approved full and faithful condensed thesis; option A; original images preserved except three Sequence diagrams",
+    "confirmedDecisions": "Progress calculated from original data inside write transaction; commit before success; rollback on write/calculation failure. No persisted aggregate. View calculates from original data. identity_users16/36/36. Condensed introduction/conclusion exactly from approved full.",
+    "verification": "35 original images byte/size/crop identical, 3 revised Sequence;150/150 TOC targets per document;38 figures/36 tables continuous;11UC;207 dictionary fields/types/constraints/references and BR definitions retained. Short references printed92/TOC92/physical102;103 total physical pages. Full130 pages, references printed119. No field errors, missing references, blank pages, out-of-paper text or bold figure/table-list entries.",
+    "limitations": "Original image labels retained: short notes clarify H3.8 workflow labels and H3.26 lengths, dictionary authoritative. Documentation design only; runtime not certified. No application/database edits or tests; coverage not measured.",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisFormattingFix20261211"
+  },
+  "thesisFormattingFix20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-emphasis-fix.md",
+    "scope": "Correct spilled label emphasis in condensed final; preserve all wording, logic, diagrams and numbering",
+    "verification": "21/21 descriptions regular; original label emphasis retained. Word/PDF visually verified;150/150 TOC targets match; references still printed/TOC92; full report unchanged. All prior content/image preservation checks pass.",
+    "artifacts": "E:\\KLTN\\Diagram\\Ban_final_cach_A_20261211",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "thesisFigureSources20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-figure-sources.md",
+    "artifact": "E:\\KLTN\\Diagram\\TMS_FINAL_1112.docx",
+    "scope": "27 author diagram source lines only; user-final document is baseline",
+    "verification": "27 source lines stay with captions; all other body text, 40 media parts, image dimensions/crops unchanged; 150/150 TOC entries match",
+    "committed": false,
+    "pushed": false
+  },
+  "thesis26Tables98Pages20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-26-tables-98-pages.md",
+    "artifacts": [
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx",
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.pdf"
+    ],
+    "scope": "Extend the user-final report from 15 detailed tables to all 26 DSD tables; last printed/TOC page98",
+    "verification": "304 fields; existing15 tables and all other text except allowed scope/numbering preserved;40 media parts unchanged;161/161 TOC entries correct; references/last page printed98 (physical108)",
+    "sourcePreserved": true,
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisBibliography20261211"
+  },
+  "thesisCaptionsTms20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-captions-tms.md",
+    "artifacts": [
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx",
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.pdf"
+    ],
+    "verification": "10 renamed captions reflected in lists;161/161 page targets correct; all table data and40 media parts preserved; last printed page98",
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisTmsAbbreviation20261211"
+  },
+  "thesisTmsAbbreviation20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-tms-abbreviation.md",
+    "artifacts": [
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx",
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.pdf"
+    ],
+    "verification": "9 prose passages use TMS; existing glossary row clarified, no duplicate; all data tables/captions/media preserved;161/161 TOC entries match; last printed page98",
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisAppendix20261211"
+  },
+  "thesisAppendix20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-appendix.md",
+    "artifacts": [
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx",
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.pdf"
+    ],
+    "verification": {
+      "sha256": "8ae8b067278f3ad3acb9c54d6d9227fcfc9366ae18739d875146e5ad25925be0",
+      "existingProseTablesCaptionsUnchanged": true,
+      "mediaPartsUnchanged": 40,
+      "physicalPages": 109,
+      "referencePrintedPage": 98,
+      "appendixPrintedPage": 99,
+      "tocVerifiedEntries": 162,
+      "existingPdfPagesChangedOnlyForToc": [
+        5
+      ],
+      "appendixBodyBlank": true
+    },
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisBibliography20261211"
+  },
+  "thesisBibliography20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-thesis-bibliography.md",
+    "artifacts": [
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.docx",
+      "E:\\KLTN\\Diagram\\TMS_FINAL_1112_26_bang_98_trang_bo_loi_dan.pdf"
+    ],
+    "verification": {
+      "sha256": "0c76eff0b3d137747ef9363644a2e4c0b653457f85614a5033630a2dca9b36e8",
+      "referenceCount": 12,
+      "onlineReferences": 8,
+      "existingOrderAndYearsPreserved": true,
+      "otherProseTablesCaptionsUnchanged": true,
+      "mediaPartsUnchanged": 41,
+      "physicalPages": 110,
+      "referencePrintedPage": 98,
+      "referenceEndPage": 99,
+      "appendixPrintedPage": 100,
+      "tocVerifiedEntries": 162,
+      "appendixContentPreserved": true,
+      "appendixImages": 1
+    },
+    "committed": false,
+    "pushed": false
+  },
+  "thesisNhungchuan20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-nhungchuan.md",
+    "artifacts": "E:/KLTN/Diagram/Nhungchuan.docx and Nhungchuan.pdf",
+    "scope": "Approved formatting only plus ABC author-date references; original 16 glossary terms preserved after user withdrew item 11; source not overwritten",
+    "verification": "162/162 TOC targets; 2294 text paragraphs Multiple 1.3; 48 tables and all non-bibliography prose unchanged; 41 media parts identical; both covers pixel-identical; no blank pages or text outside margins. Bibliography 1 page, printed100; appendix101; PDF111 physical pages",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false,
+    "latestRevision": "thesisNhungchuanPolish20261211"
+  },
+  "thesisNhungchuanPolish20261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-nhungchuan-polish-content-review.md",
+    "scope": "Only caption 1.2, concise six deployment steps, two bibliography hyphens and TOC. Separate 12-point prose/repetition review; proposals not applied",
+    "artifacts": "E:/KLTN/Diagram/Nhungchuan.docx/.pdf and Nhan_xet_noi_dung_Nhungchuan.docx/.pdf",
+    "verification": "162/162 TOC targets match; steps fit printed95; conclusion96; references99; appendix100; PDF110 physical pages. All other prose, 48 tables, 41 image parts and layout/style settings preserved. Covers pixel-identical; no blank pages or text overflow",
+    "backup": "E:\\KLTN\\Diagram\\Sao_luu_Nhungchuan_truoc_chinh_3_5_20261211",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "nhungchuanSection31220261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-nhungchuan-section-312.md",
+    "scope": "Polish user-retained section 3.1.2; convert former Table 3.4 to seven HC paragraphs; renumber headings/captions and refresh all three TOCs",
+    "artifacts": "E:/KLTN/Diagram/Nhungchuan.docx and Nhungchuan.pdf; source backup Sao_luu_Nhungchuan_truoc_viet_lai_3_1_2_20261211",
+    "verification": "158/158 TOC targets match; 46 table captions and 36 figure captions consecutive; 47 remaining tables and 39 media parts unchanged; all outside-section text preserved except caption numbers; no overflow/blank pages. PDF107 physical pages, references printed96, appendix printed97",
+    "limitations": "Document work only; unapproved prior content-review suggestions remain unapplied; no application/database changes or runtime tests",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "nhungchuanTocLevel320261211": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-11-nhungchuan-toc-level3.md",
+    "scope": "Main TOC levels 1-3 only; retain all 22 level-4 body headings",
+    "artifacts": "E:/KLTN/Diagram/Nhungchuan.docx and PDF",
+    "verification": "136/136 TOC targets match; 54 main TOC entries; body text, all tables/images/styles/margins/page breaks preserved. No blank pages/overflow",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "testingAnalyticsDashboards20261212": {
+    "status": "DONE",
+    "report": "docs/reviews/2026-12-12-testing-analytics-dashboards.md",
+    "scope": "Five approved testing dashboards: feature progress, per-member tested cases with red defective-case ratio and day/week/month filter, Bug status columns, current allocation, reopened/rejected ticket history",
+    "verification": "112 frontend reporting tests; 8 backend unit tests; production frontend build PASS. Chrome PM/tester live GET, invalid range422, missing feature404; responsive1440/768/390 without page overflow. Read-only native checks, no fixture writes.",
+    "coverage": "NOT_MEASURED",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "testingAnalyticsWide20261212": {
+    "status": "DONE",
+    "scope": "Full available width beside sidebar; remove project subtitle and aggregate ProgressSummary block; retain five approved dashboards",
+    "verification": "112 reporting tests PASS; production build PASS; Chrome widths1920/1440/768/390 content equals main width and no page overflow; removed elements absent",
+    "report": "docs/reviews/2026-12-12-analytics-wide.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "testingAnalyticsPeriodNote20261212": {
+    "status": "DONE",
+    "scope": "Remove period explanatory note below activity filters as requested",
+    "verification": "4 TestDashboards tests PASS",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "cycleStatusAndMemberPanel20261212": {
+    "status": "DONE",
+    "scope": "Per-feature OK/NG/Pending/Fixed/NA breakdown; activity period controls inside light-green member activity panel",
+    "verification": "113 frontend reporting tests and8 backend tests PASS; production build PASS; Chrome1920/1440/768/390 no overflow; live status sums equal tested counts159/245/168",
+    "report": "docs/reviews/2026-12-12-cycle-status-breakdown.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "analyticsToggleNotes20261212": {
+    "status": "DONE",
+    "scope": "Toggle cycle progress Overview/Detail, default overview; remove explanatory subtitles from all five chart panels, retain numeric/color legends",
+    "verification": "47 targeted frontend tests PASS; Chrome toggle both directions, notes absent, responsive1920/1440/768/390 without page overflow",
+    "report": "docs/reviews/2026-12-12-analytics-toggle-notes.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "analyticsHeadingSpacing20261212": {
+    "status": "DONE",
+    "scope": "Remove inherited24px top margin from chart headings; retain22px panel padding (16px mobile)",
+    "verification": "Chrome computed heading margin0 and23px border-to-heading gap; widths1920/1440/768/390 no horizontal overflow",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "analyticsRangeAndCompactToggle20261212": {
+    "status": "DONE",
+    "scope": "Date range inputs with All/1/3/6 month presets; compact Overview/Detail toggle inline with progress title",
+    "verification": "113 reporting tests then6 updated date tests PASS;8 backend tests PASS;48 targeted UI tests PASS after inline toggle; build PASS; live Chrome all four presets HTTP200 and widths1920/1440/768/390 without overflow; toggle<=36px aligned with heading",
+    "report": "docs/reviews/2026-12-12-analytics-range-toggle.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "analyticsTrendScope20261212": {
+    "status": "DONE",
+    "scope": "Replace allocation with daily new Bug/OK-case line chart sharing date and feature filters; progress only selected feature while retaining full dropdown catalog",
+    "verification": "117 frontend reporting and9 backend tests PASS; build PASS; Chrome trend API200, two lines, selected feature15 one progressbar/all3; widths1920/1440/768/390 no overflow; live feature15 Nov10 OK100/Bug30 and Dec12 OK1/Bug0",
+    "report": "docs/reviews/2026-12-12-analytics-trend-scope.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "analyticsAllDashboardScopes20261212": {
+    "status": "DONE",
+    "scope": "Verify every analysis chart follows shared test-cycle dropdown and resets to project totals",
+    "verification": "52 frontend tests PASS; live Chrome/API all and features13/14/15 consistent: Bugs105=30+45+30, tested572=168+245+159, OK364=108+155+101; history fixture switching covered",
+    "report": "docs/reviews/2026-12-12-all-dashboard-scopes.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "demo47AdditionalTesters20261212": {
+    "status": "DONE",
+    "scope": "Local V54 adds four USER testers and96 synthetic retests across project9 cycles13/14/15, preserving statuses and first testers",
+    "verification": "3 unit tests PASS; V54 applied successfully; read-only baseline comparison preserves all statuses and first testers; four logins and scoped analytics PASS; live Chrome four new bars visible; isolated MySQL test unavailable due CREATE DATABASE permission",
+    "report": "docs/reviews/2026-12-12-demo47-additional-testers.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "memberComparisonLayout20261212": {
+    "status": "DONE",
+    "scope": "Member name and horizontal bar on one row; shared start and maximum scale, counts and red defect ratio on right; narrow screens scroll within chart",
+    "verification": "49 tests PASS; build PASS with existing chunk warning; Chrome1440/768/390 aligned rows, equal tracks and actual2/24 width ratio, no page overflow",
+    "report": "docs/reviews/2026-12-12-member-comparison-layout.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "variedTestActivity20261212": {
+    "status": "DONE",
+    "scope": "Local V55 adds120 synthetic retests with unequal member totals36/48/60/72 and execution dates Nov11-Dec12, preserving previous history",
+    "verification": "5 unit tests PASS; Flyway55 success;120 changed result versions with statuses/first testers preserved; API3 scopes and3 date ranges PASS; live Chrome distinct bar lengths",
+    "report": "docs/reviews/2026-12-12-varied-test-activity.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "greenPeriodButton20261212": {
+    "status": "DONE",
+    "scope": "Selected activity period preset uses chart teal #11867b instead of orange",
+    "verification": "Live Chrome computed background rgb(17,134,123); white label retained",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "memberBugLeft20261212": {
+    "status": "DONE",
+    "scope": "Bug ratio left of shared member bar, red segment first, legend matches; use NEW-ticket pale red #d98282",
+    "verification": "6 component tests PASS; live Chrome confirms count left of bar and first segment rgb217,130,130",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "chartCountsAndHover20261212": {
+    "status": "DONE",
+    "scope": "Counts inside member segments with width-aware hiding/tooltips; thin trend lines and grey pointer crosshair with date and values",
+    "verification": "52 tests PASS; build PASS; live Chrome1440/390 inline-count resizing, titles, pointer hover and leave PASS",
+    "report": "docs/reviews/2026-12-12-chart-counts-and-hover.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "bugStatusPie20261212": {
+    "status": "DONE",
+    "scope": "Replace Bug status columns with responsive pie chart retaining palette, totals and cycle scope",
+    "verification": "51 tests PASS; build PASS; Chrome four slices and105/30/105 scope totals;1440/768/390 no overflow",
+    "report": "docs/reviews/2026-12-12-bug-status-pie.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "bugStatusDonut20261212": {
+    "status": "DONE",
+    "scope": "Change Bug status pie to donut with total centered, keep status counts and percentages",
+    "verification": "45 tests PASS; Chrome totals105/30/105 and1440/768/390 without overflow; actual annular paths and full-ring single-state handling",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "fieldPhotoProjectDonut20261212": {
+    "status": "DONE",
+    "scope": "Rename project9 to FIELD-PHOTO with natural Vietnamese display names; local V56/V57 add77 unevenly distributed Bugs and clean seeded labels; polish donut with shallow2.5D depth and hover/focus details",
+    "verification": "45 frontend and7 backend tests PASS; build PASS; native Flyway57 success; case/execution/assignment checksums and all passwords unchanged; API totals182/44/71/67 and77 new Bugs across dates; Chrome1440/768/390 no overflow and182/67/182 scope switching",
+    "report": "docs/reviews/2026-12-12-field-photo-donut.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "memberNgLegend20261212": {
+    "status": "DONE",
+    "scope": "Change the red member-chart legend text to Số case NG as requested; presentation text only",
+    "verification": "6 existing TestDashboards tests PASS; source label checked; coverage not measured",
+    "skills": ["frontend-ui-engineering"],
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "trendPendingNa20261212": {
+    "status": "DONE",
+    "scope": "Add daily Pending yellow and NA dark-grey series, shared scale and hover details; preserve activity period while cycle summary reloads",
+    "verification": "122 frontend reporting tests and6 backend analytics tests PASS after RED; build PASS; live Chrome4 lines,4 metric totals across3 cycles, focus/pointer tooltip,1440/390 layouts and period retention PASS; coverage not measured",
+    "report": "docs/reviews/2026-12-12-trend-pending-na.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "projectProductCodes20261212": {
+    "status": "DONE",
+    "scope": "Rename all 12 local projects to S+, SPP, S+ Classic product codes and synchronize current labels; accept plus and single spaces in project code validation",
+    "verification": "23 frontend and12 backend tests PASS after RED; frontend build PASS; Flyway58-60 success; native before/after checks preserve cases, executions, assignments, accounts/passwords, ticket state and history; Chrome1440/390 selector, switch/reload and analytics PASS; coverage not measured",
+    "report": "docs/reviews/2026-12-12-project-product-codes.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "trendOkNg20261212": {
+    "status": "DONE",
+    "scope": "Latest user request supersedes four-series trend display: show only OK and NG cases, with actual daily NG results rather than new Bug counts",
+    "verification": "54 frontend and6 backend tests PASS after RED; build PASS; live Chrome two lines, two-value tooltip, API scoped totals and1440/390 layout PASS; example feature15 Dec8 OK7/NG4 versus Bug1; coverage not measured",
+    "report": "docs/reviews/2026-12-12-trend-ok-ng.md",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
   }
 }

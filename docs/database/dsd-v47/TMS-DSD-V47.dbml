@@ -1,0 +1,2420 @@
+Project TMS_V47 {
+  database_type: 'MySQL'
+  Note: 'DSD vật lý tại V47, đọc metadata ngày 19/11/2026. 104 bảng; view được giải thích trong tài liệu. Không chứa dữ liệu người dùng. Cột sinh được ghi trong note; không dùng DBML để thay Flyway.'
+}
+
+Table identity_users {
+  id varchar(36) [not null, pk, note: 'Định danh bản ghi tài khoản người dùng.']
+  username varchar(64) [not null, note: 'Tên đăng nhập.']
+  display_name varchar(100) [not null, note: 'Tên hiển thị.']
+  password_hash varchar(255) [not null, note: 'Mật khẩu đã băm; không lưu mật khẩu dạng rõ.']
+  role_code varchar(16) [not null, note: 'Mã vai trò tài khoản; tham chiếu identity_roles.code.']
+  enabled tinyint(1) [not null, default: 1, note: 'Tài khoản có được phép hoạt động.']
+  can_create_users tinyint(1) [not null, default: 0, note: 'Quyền tạo tài khoản được cấp riêng.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    role_code [name: 'fk_identity_role']
+    (created_at, id) [name: 'ix_identity_users_created']
+    username [name: 'uq_identity_username', unique]
+  }
+  Note: 'Tài khoản người dùng\nCHECK ck_identity_delegation: ((`role_code` = \'PM\') or (`can_create_users` = false))'
+}
+
+Table identity_roles {
+  code varchar(16) [not null, pk, note: 'Mã định danh nghiệp vụ.']
+  display_name varchar(80) [not null, note: 'Tên hiển thị.']
+  Note: 'Danh mục vai trò tài khoản'
+}
+
+Table identity_profiles {
+  user_id varchar(36) [not null, pk, note: 'Tài khoản người dùng; tham chiếu identity_users.id.']
+  email varchar(254) [null, note: 'Địa chỉ thư điện tử trong hồ sơ.']
+  phone varchar(30) [null, note: 'Số điện thoại liên hệ.']
+  job_title varchar(100) [null, note: 'Chức danh công việc.']
+  department varchar(100) [null, note: 'Đơn vị hoặc phòng ban.']
+  avatar mediumblob [null, note: 'Dữ liệu nhị phân ảnh đại diện.']
+  profile_version bigint [not null, default: 0, note: 'Phiên bản cập nhật hồ sơ cá nhân.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  Note: 'Hồ sơ cá nhân'
+}
+
+Table identity_audit {
+  id varchar(36) [not null, pk, note: 'Định danh bản ghi nhật ký xác thực và quản trị tài khoản.']
+  actor_id varchar(36) [null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  subject_id varchar(36) [null, note: 'Tài khoản là đối tượng của thao tác; tham chiếu identity_users.id.']
+  event_code varchar(40) [not null, note: 'Mã sự kiện được ghi nhận.']
+  request_id varchar(64) [not null, note: 'Định danh yêu cầu để truy vết.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  project_id bigint [null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  indexes {
+    project_id [name: 'fk_audit_project']
+    actor_id [name: 'fk_identity_audit_actor']
+    (subject_id, occurred_at) [name: 'ix_identity_audit_subject']
+  }
+  Note: 'Nhật ký xác thực và quản trị tài khoản'
+}
+
+Table identity_login_buckets {
+  bucket_key char(64) [not null, pk, note: 'Khóa nhận diện nhóm đếm giới hạn đăng nhập.']
+  attempts int [not null, note: 'Số lần đăng nhập đã ghi nhận trong nhóm.']
+  expires_at datetime(6) [not null, note: 'Thời điểm hết hạn.']
+  indexes {
+    expires_at [name: 'ix_identity_login_expiry']
+  }
+  Note: 'Bộ đếm giới hạn đăng nhập'
+}
+
+Table identity_role_migration_journal {
+  entity_type varchar(16) [not null, note: 'Loại đối tượng được tác động.']
+  entity_id varchar(36) [not null, note: 'Định danh đối tượng, được diễn giải theo entity_type.']
+  previous_role varchar(16) [not null, note: 'Vai trò trước chuyển đổi.']
+  next_role varchar(16) [not null, note: 'Vai trò sau chuyển đổi.']
+  previous_version bigint [not null, note: 'Phiên bản bản ghi trước chuyển đổi.']
+  migrated_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'Thời điểm chuyển đổi dữ liệu.']
+  indexes {
+    (entity_type, entity_id) [name: 'PRIMARY', pk]
+  }
+  Note: 'Nhật ký chuyển đổi vai trò'
+}
+
+Table system_admin_registry {
+  slot tinyint [not null, pk, note: 'Số vị trí dành cho quản trị viên tổng.']
+  user_id varchar(36) [not null, note: 'Tài khoản người dùng; tham chiếu identity_users.id.']
+  indexes {
+    user_id [name: 'user_id', unique]
+  }
+  Note: 'Danh sách vị trí quản trị viên tổng\nCHECK ck_system_admin_slot: (`slot` in (1,2))'
+}
+
+Table system_admin_provision_receipts {
+  operation_id varchar(36) [not null, pk, note: 'Định danh lần cấp tài khoản quản trị.']
+  fingerprint char(64) [not null, note: 'Dấu vân tay nội dung hoặc cấu hình.']
+  completed_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'Thời điểm hoàn tất xử lý.']
+  Note: 'Biên nhận cấp tài khoản quản trị tổng'
+}
+
+Table projects {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi dự án.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  description varchar(500) [null, note: 'Nội dung mô tả.']
+  timezone varchar(50) [not null, default: 'Asia/Ho_Chi_Minh', note: 'Múi giờ của dự án.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  updated_by varchar(36) [not null, note: 'Người cập nhật gần nhất; tham chiếu identity_users.id.']
+  indexes {
+    created_by [name: 'fk_projects_created_by']
+    updated_by [name: 'fk_projects_updated_by']
+    code [name: 'uq_projects_code', unique]
+  }
+  Note: 'Dự án'
+}
+
+Table project_memberships {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi thành viên dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  user_id varchar(36) [not null, note: 'Tài khoản người dùng; tham chiếu identity_users.id.']
+  project_role varchar(16) [not null, default: 'MEMBER', note: 'Vai trò của thành viên trong dự án.']
+  active tinyint(1) [not null, default: 1, note: 'Cờ đang hoạt động.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (user_id, active, project_id) [name: 'ix_membership_user']
+    (project_id, id) [name: 'uq_membership_project_id', unique]
+    (project_id, user_id) [name: 'uq_membership_project_user', unique]
+  }
+  Note: 'Thành viên dự án'
+}
+
+Table project_audit {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi nhật ký thao tác dự án.']
+  project_id bigint [null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  entity_type varchar(32) [not null, note: 'Loại đối tượng được tác động.']
+  entity_id bigint [not null, note: 'Định danh đối tượng, được diễn giải theo entity_type; không có FK cố định vì liên kết đa loại đối tượng.']
+  action varchar(32) [not null, note: 'Mã thao tác.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    actor_id [name: 'fk_project_audit_actor']
+    (project_id, entity_type, entity_id, id) [name: 'ix_project_audit_history']
+  }
+  Note: 'Nhật ký thao tác dự án'
+}
+
+Table project_counters {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  counter_code varchar(32) [not null, note: 'Loại bộ đếm trong dự án.']
+  next_value bigint [not null, default: 1, note: 'Giá trị tiếp theo được cấp.']
+  indexes {
+    (project_id, counter_code) [name: 'PRIMARY', pk]
+  }
+  Note: 'Bộ cấp số thứ tự trong dự án'
+}
+
+Table project_lifecycle_decisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi quyết định lưu trữ và khôi phục dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  action varchar(16) [not null, note: 'Mã thao tác.']
+  reason varchar(2000) [not null, note: 'Lý do thực hiện thao tác.']
+  expected_version bigint [not null, note: 'Phiên bản phía yêu cầu dùng để kiểm tra xung đột.']
+  result_version bigint [not null, note: 'Phiên bản kết quả sau thao tác.']
+  request_key varchar(100) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  payload_hash char(64) [not null, note: 'Giá trị băm dữ liệu thao tác.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  decided_at datetime(6) [not null, note: 'Thời điểm ra quyết định.']
+  legacy_exception_snapshot json [null, note: 'Ảnh chụp ngoại lệ dữ liệu cũ khi quyết định vòng đời dự án.']
+  indexes {
+    actor_id [name: 'fk_project_lifecycle_actor']
+    (project_id, id) [name: 'ix_project_lifecycle_history']
+    (project_id, request_key) [name: 'uq_project_lifecycle_request', unique]
+    (project_id, result_version) [name: 'uq_project_lifecycle_version', unique]
+  }
+  Note: 'Quyết định lưu trữ và khôi phục dự án\nCHECK ck_project_lifecycle_action: (`action` in (\'ARCHIVE\',\'REOPEN\'))\nCHECK ck_project_lifecycle_reason: (char_length(trim(`reason`)) > 0)\nCHECK ck_project_lifecycle_version: ((`expected_version` >= 0) and (`result_version` = (`expected_version` + 1)))'
+}
+
+Table milestones {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi mốc tiến độ dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  starts_on date [null, note: 'Ngày bắt đầu dự kiến.']
+  due_on date [null, note: 'Ngày đến hạn.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, due_on, id) [name: 'ix_ms_due']
+    (project_id, code) [name: 'uq_ms_project_code', unique]
+    (project_id, id) [name: 'uq_ms_project_id', unique]
+  }
+  Note: 'Mốc tiến độ dự án'
+}
+
+Table categories {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi danh mục phân loại ticket.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  active tinyint(1) [not null, default: 1, note: 'Cờ đang hoạt động.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, code) [name: 'uq_cat_project_code', unique]
+    (project_id, id) [name: 'uq_cat_project_id', unique]
+  }
+  Note: 'Danh mục phân loại Ticket'
+}
+
+Table project_notes {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi ghi chú dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  title varchar(200) [not null, note: 'Tiêu đề.']
+  body text [not null, note: 'Nội dung văn bản.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  updated_by varchar(36) [not null, note: 'Người cập nhật gần nhất; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  indexes {
+    created_by [name: 'fk_project_notes_creator']
+    updated_by [name: 'fk_project_notes_editor']
+    (project_id, archived_at, updated_at, id) [name: 'ix_project_notes_list']
+  }
+  Note: 'Ghi chú dự án'
+}
+
+Table project_resources {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi tài nguyên và sổ tay dự án; tham chiếu resource_revisions.resource_id.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu resource_revisions.project_id, projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  resource_type varchar(32) [not null, note: 'Loại tài nguyên dự án.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  current_revision_id bigint [null, note: 'Phiên bản nội dung hiện tại; tham chiếu resource_revisions.id.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  indexes {
+    (project_id, id, current_revision_id) [name: 'fk_res_current_revision']
+    (project_id, resource_type, updated_at, id) [name: 'ix_res_type']
+    (project_id, code) [name: 'uq_res_project_code', unique]
+    (project_id, id) [name: 'uq_res_project_id', unique]
+  }
+  Note: 'Tài nguyên và sổ tay dự án'
+}
+
+Table resource_revisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên bản nội dung tài nguyên.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, project_resources.project_id.']
+  resource_id bigint [not null, note: 'Tài nguyên dự án; tham chiếu project_resources.id.']
+  revision_no int [not null, note: 'Số thứ tự phiên bản nội dung.']
+  content_html text [not null, note: 'Nội dung tài nguyên ở dạng HTML.']
+  visibility varchar(16) [not null, default: 'INTERNAL', note: 'Phạm vi hiển thị nội dung.']
+  edited_by bigint [not null, note: 'Người biên tập nội dung; tham chiếu project_memberships.id.']
+  published_at datetime(6) [null, note: 'Thời điểm công bố.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    (project_id, edited_by) [name: 'fk_rr_edited_by']
+    (project_id, resource_id, id) [name: 'uq_rr_resource_id', unique]
+    (project_id, resource_id, revision_no) [name: 'uq_rr_resource_no', unique]
+  }
+  Note: 'Phiên bản nội dung tài nguyên'
+}
+
+Table project_status_reports {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi báo cáo tình trạng và kế hoạch khắc phục.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id, project_memberships.project_id.']
+  author_membership_id bigint [not null, note: 'Thành viên dự án là tác giả; tham chiếu project_memberships.id.']
+  summary varchar(4000) [not null, note: 'Tóm tắt tình hình.']
+  delay_reason varchar(4000) [not null, note: 'Lý do chậm tiến độ.']
+  recovery_plan varchar(4000) [not null, note: 'Kế hoạch khắc phục tiến độ.']
+  expected_finish_on date [null, note: 'Ngày dự kiến hoàn thành.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  payload_hash char(64) [not null, note: 'Giá trị băm dữ liệu thao tác.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  indexes {
+    created_by [name: 'created_by']
+    (project_id, id) [name: 'ix_status_report_history']
+    (project_id, author_membership_id) [name: 'project_id']
+    (project_id, request_key) [name: 'uq_status_report_request', unique]
+  }
+  Note: 'Báo cáo tình trạng và kế hoạch khắc phục'
+}
+
+Table project_management_reports {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi báo cáo quản lý kiểm thử.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id, testing_features.project_id.']
+  feature_id bigint [null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id.']
+  title varchar(255) [not null, note: 'Tiêu đề.']
+  markdown mediumtext [not null, note: 'Nội dung báo cáo ở dạng Markdown.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_by_user_id varchar(36) [not null, note: 'Tài khoản tạo bản ghi; tham chiếu identity_users.id.']
+  updated_by_user_id varchar(36) [not null, note: 'Tài khoản cập nhật gần nhất; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  published_title varchar(255) [null, note: 'Tiêu đề đã công bố.']
+  published_markdown mediumtext [null, note: 'Nội dung Markdown đã công bố.']
+  published_at datetime(6) [null, note: 'Thời điểm công bố.']
+  published_version bigint [null, note: 'Phiên bản nội dung được công bố.']
+  indexes {
+    created_by_user_id [name: 'created_by_user_id']
+    (project_id, updated_at, id) [name: 'ix_management_reports']
+    (project_id, feature_id) [name: 'project_id']
+    updated_by_user_id [name: 'updated_by_user_id']
+  }
+  Note: 'Báo cáo quản lý kiểm thử'
+}
+
+Table project_dashboard_days {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  observed_on date [not null, note: 'Ngày ghi nhận số liệu.']
+  users_count int [not null, note: 'Số thành viên người dùng được ghi nhận.']
+  managers_count int [not null, note: 'Số thành viên quản lý được ghi nhận.']
+  total_cases bigint [not null, note: 'Tổng số test case trong phạm vi.']
+  tested_cases bigint [not null, note: 'Số test case đã kiểm thử theo phép tính báo cáo.']
+  ok_cases bigint [not null, note: 'Số case có kết quả OK.']
+  ng_cases bigint [not null, note: 'Số case có kết quả NG.']
+  planned_cases bigint [not null, note: 'Số case kế hoạch được ghi nhận.']
+  baseline_tested_cases bigint [not null, note: 'Mốc số case đã kiểm thử dùng để so sánh.']
+  scope_key char(64) [not null, note: 'Dấu nhận diện phạm vi dữ liệu báo cáo.']
+  modeled_cost bigint [not null, note: 'Chi phí mô hình phục vụ báo cáo; không mặc định là giá trị hợp đồng.']
+  captured_at datetime(6) [not null, note: 'Thời điểm chụp số liệu.']
+  indexes {
+    (project_id, observed_on) [name: 'PRIMARY', pk]
+  }
+  Note: 'Số liệu quan sát dự án theo ngày'
+}
+
+Table project_dashboard_risks {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  risk_key varchar(32) [not null, note: 'Mã loại rủi ro.']
+  severity varchar(24) [not null, note: 'Mức độ nghiêm trọng.']
+  evidence varchar(1000) [not null, note: 'Bằng chứng cho nhận định rủi ro.']
+  facts_key char(64) [not null, note: 'Dấu nhận diện tập dữ kiện.']
+  revision bigint [not null, default: 1, note: 'Phiên bản dữ kiện rủi ro.']
+  ai_text text [null, note: 'Nội dung nhận định do AI tạo.']
+  ai_state varchar(24) [not null, default: 'PENDING', note: 'Trạng thái xử lý nhận định AI.']
+  ai_at datetime(6) [null, note: 'Thời điểm ghi nhận nhận định AI.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  indexes {
+    (project_id, risk_key) [name: 'PRIMARY', pk]
+  }
+  Note: 'Rủi ro và nhận định sức khỏe dự án'
+}
+
+Table project_health_notifications {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi thông báo sức khỏe dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  recipient_user_id varchar(36) [not null, note: 'Tài khoản nhận thông báo; tham chiếu identity_users.id.']
+  risk_key varchar(32) [not null, note: 'Mã loại rủi ro.']
+  risk_revision bigint [not null, note: 'Phiên bản rủi ro được thông báo.']
+  message varchar(1000) [not null, note: 'Nội dung thông báo.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  read_at datetime(6) [null, note: 'Thời điểm người nhận đã đọc.']
+  indexes {
+    recipient_user_id [name: 'recipient_user_id']
+    (project_id, recipient_user_id, risk_key, risk_revision) [name: 'uq_health_notice', unique]
+  }
+  Note: 'Thông báo sức khỏe dự án'
+}
+
+Table testing_features {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi đợt kiểm thử theo mô hình hiện hành.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id, test_cycles.project_id.']
+  name varchar(255) [not null, note: 'Tên hiển thị.']
+  environment varchar(1000) [not null, default: '', note: 'Mô tả môi trường kiểm thử.']
+  description varchar(4000) [not null, default: '', note: 'Nội dung mô tả.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  migration_key varchar(80) [null, note: 'Khóa nhận diện dữ liệu chuyển đổi.']
+  source_cycle_id bigint [null, note: 'Chu kỳ kiểm thử cũ làm nguồn chuyển đổi; tham chiếu test_cycles.id.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  updated_by varchar(36) [not null, note: 'Người cập nhật gần nhất; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  indexes {
+    created_by [name: 'created_by']
+    (project_id, archived_at, id) [name: 'ix_feature_list']
+    (project_id, source_cycle_id) [name: 'project_id']
+    updated_by [name: 'updated_by']
+    (project_id, migration_key) [name: 'uq_feature_migration', unique]
+    (project_id, id) [name: 'uq_feature_scope', unique]
+  }
+  Note: 'Đợt kiểm thử theo mô hình hiện hành\nCHECK testing_features_chk_1: ((char_length(trim(`name`)) > 0) and (`lock_version` >= 0))'
+}
+
+Table feature_test_versions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên bản kiểm thử của đợt.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu testing_features.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id.']
+  name varchar(255) [not null, note: 'Tên hiển thị.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  deleted_at datetime(6) [null, note: 'Thời điểm xóa mềm; NULL khi chưa xóa.']
+  deleted_by varchar(36) [null, note: 'Người thực hiện xóa mềm; tham chiếu identity_users.id.']
+  active_name varchar(255) [null, note: 'Tên được sinh khi chưa xóa mềm, dùng bảo đảm duy nhất giữa các bản ghi còn hiệu lực. GENERATED STORED GENERATED AS (case when (`deleted_at` is null) then `name` else NULL end)']
+  indexes {
+    created_by [name: 'created_by']
+    deleted_by [name: 'fk_test_version_deleted_by']
+    (project_id, feature_id, active_name) [name: 'uq_test_version_active_name', unique]
+    (project_id, feature_id, id) [name: 'uq_test_version_scope', unique]
+  }
+  Note: 'Phiên bản kiểm thử của đợt\nCHECK feature_test_versions_chk_1: (char_length(trim(`name`)) > 0)'
+}
+
+Table feature_test_environments {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi môi trường kiểm thử của đợt.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu testing_features.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id.']
+  name varchar(255) [not null, note: 'Tên hiển thị.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  deleted_by varchar(36) [null, note: 'Người thực hiện xóa mềm; tham chiếu identity_users.id.']
+  deleted_at datetime(6) [null, note: 'Thời điểm xóa mềm; NULL khi chưa xóa.']
+  active_name varchar(255) [null, note: 'Tên được sinh khi chưa xóa mềm, dùng bảo đảm duy nhất giữa các bản ghi còn hiệu lực. GENERATED STORED GENERATED AS if((`deleted_at` is null),`name`,NULL)']
+  indexes {
+    created_by [name: 'created_by']
+    deleted_by [name: 'deleted_by']
+    (project_id, feature_id, active_name) [name: 'uq_environment_active', unique]
+    (project_id, feature_id, id) [name: 'uq_environment_scope', unique]
+  }
+  Note: 'Môi trường kiểm thử của đợt\nCHECK feature_test_environments_chk_1: (char_length(trim(`name`)) > 0)'
+}
+
+Table import_batches {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi tài liệu test case và lô nhập excel.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu testing_features.project_id, import_batches.project_id, projects.id.']
+  file_name varchar(255) [not null, note: 'Tên file nhập.']
+  file_checksum varchar(64) [not null, note: 'Checksum file nhập.']
+  status varchar(32) [not null, default: 'PREVIEW', note: 'Trạng thái xử lý bản ghi.']
+  mapping_version varchar(32) [not null, default: '1.0', note: 'Phiên bản ánh xạ cột khi nhập file.']
+  total_rows int [not null, default: 0, note: 'Tổng số dòng được nhận diện khi nhập.']
+  valid_rows int [not null, default: 0, note: 'Số dòng hợp lệ.']
+  error_rows int [not null, default: 0, note: 'Số dòng lỗi.']
+  staged_expires_at datetime(6) [not null, note: 'Thời điểm hết hạn bản nhập tạm.']
+  committed_at datetime(6) [null, note: 'Thời điểm xác nhận nhập dữ liệu.']
+  imported_by varchar(36) [not null, note: 'Tài khoản nhập tài liệu; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  sheet_name varchar(255) [null, note: 'Tên worksheet trong Excel.']
+  source_workbook mediumblob [null, note: 'Nội dung nhị phân workbook đã nhập.']
+  feature_id bigint [null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  source_batch_id bigint [null, note: 'Lô nhập hoặc tài liệu nguồn; tham chiếu import_batches.id.']
+  indexes {
+    (project_id, source_batch_id) [name: 'fk_document_source']
+    imported_by [name: 'fk_ib_user']
+    (project_id, feature_id, status, archived_at, id) [name: 'ix_feature_documents']
+    (project_id, created_at, id) [name: 'ix_ib_created']
+    (project_id, file_checksum, status) [name: 'ix_ib_document_checksum']
+    (project_id, status, id) [name: 'ix_ib_documents']
+    (project_id, file_checksum, imported_by) [name: 'ix_import_dedup']
+    (feature_id, source_batch_id) [name: 'uq_document_clone', unique]
+    (project_id, feature_id, id) [name: 'uq_document_feature', unique]
+    (project_id, id) [name: 'uq_ib_project_id', unique]
+  }
+  Note: 'Tài liệu test case và lô nhập Excel'
+}
+
+Table import_rows {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi dòng test case nhập và kết quả hiện tại.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, test_cases.project_id.']
+  batch_id bigint [not null, note: 'Lô nhập hoặc tài liệu chứa dòng; tham chiếu import_batches.id.']
+  source_row_number int [not null, note: 'Số dòng trong tài liệu nguồn.']
+  source_case_key varchar(64) [null, note: 'Khóa test case lấy từ dòng nguồn.']
+  suite_code varchar(32) [null, note: 'Mã nhóm test case lấy từ dữ liệu nhập.']
+  raw_data_json json [not null, note: 'Dữ liệu dòng nguồn và ánh xạ cột ở dạng JSON.']
+  error_message varchar(500) [null, note: 'Thông báo lỗi kiểm tra dòng nhập.']
+  is_valid tinyint(1) [not null, default: 1, note: 'Dòng nhập có hợp lệ hay không.']
+  target_case_id bigint [null, note: 'Test case đích được tạo hoặc liên kết khi nhập; tham chiếu test_cases.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  result_status varchar(16) [not null, default: 'UNEXECUTED', note: 'Kết quả kiểm thử hiện tại của dòng.']
+  result_version bigint [not null, default: 0, note: 'Phiên bản kết quả sau thao tác.']
+  result_updated_at datetime(6) [null, note: 'Thời điểm cập nhật kết quả gần nhất.']
+  result_updated_by varchar(36) [null, note: 'Tài khoản cập nhật kết quả gần nhất; tham chiếu identity_users.id.']
+  result_request_key varchar(36) [null, note: 'Khóa chống ghi trùng lần cập nhật kết quả.']
+  owning_document_id bigint [null, note: 'Tài liệu sở hữu test case hoặc dòng nhập; tham chiếu test_cases.owning_document_id.']
+  source_import_row_id bigint [null, note: 'Dòng nhập nguồn trước sao chép.']
+  indexes {
+    (project_id, target_case_id) [name: 'fk_ir_case']
+    result_updated_by [name: 'fk_ir_result_actor']
+    (project_id, owning_document_id, target_case_id) [name: 'fk_row_owned_case']
+    (batch_id, source_row_number) [name: 'uq_ir_batch_row', unique]
+    (project_id, batch_id, id, target_case_id) [name: 'uq_ir_file_source', unique]
+    (project_id, id, target_case_id) [name: 'uq_ir_project_case', unique]
+    (project_id, id) [name: 'uq_ir_project_id', unique]
+    (batch_id, source_import_row_id) [name: 'uq_row_clone', unique]
+    (project_id, batch_id, id) [name: 'uq_row_document_scope', unique]
+  }
+  Note: 'Dòng test case nhập và kết quả hiện tại\nCHECK ck_ir_result_status: (`result_status` in (\'UNEXECUTED\',\'OK\',\'P\',\'NG\',\'FIXED\',\'NA\'))\nCHECK ck_ir_result_version: (`result_version` >= 0)\nCHECK ck_row_owner: ((`owning_document_id` is null) or (`owning_document_id` = `batch_id`))'
+}
+
+Table test_suites {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi nhóm test case.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu test_suites.project_id, projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  description varchar(500) [null, note: 'Nội dung mô tả.']
+  parent_id bigint [null, note: 'Nhóm test case cha; tham chiếu test_suites.id.']
+  sort_order int [not null, default: 0, note: 'Thứ tự sắp xếp hiển thị.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  indexes {
+    (project_id, parent_id, sort_order, id) [name: 'ix_ts_parent']
+    (project_id, code) [name: 'uq_ts_project_code', unique]
+    (project_id, id) [name: 'uq_ts_project_id', unique]
+  }
+  Note: 'Nhóm test case'
+}
+
+Table test_cases {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi định danh test case; tham chiếu test_case_revisions.test_case_id.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, test_case_revisions.project_id, projects.id, test_suites.project_id.']
+  case_no varchar(32) [not null, note: 'Mã test case trong dự án.']
+  suite_id bigint [not null, note: 'Nhóm test case; tham chiếu test_suites.id.']
+  current_revision_id bigint [null, note: 'Phiên bản nội dung hiện tại; tham chiếu test_case_revisions.id.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  owning_document_id bigint [null, note: 'Tài liệu sở hữu test case hoặc dòng nhập; tham chiếu import_batches.id.']
+  indexes {
+    (project_id, id, current_revision_id) [name: 'fk_tc_current_revision']
+    (project_id, suite_id, id) [name: 'ix_tc_suite']
+    (project_id, owning_document_id, id) [name: 'uq_case_document', unique]
+    (project_id, case_no) [name: 'uq_tc_project_case_no', unique]
+    (project_id, id) [name: 'uq_tc_project_id', unique]
+  }
+  Note: 'Định danh test case'
+}
+
+Table test_case_revisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên bản nội dung test case.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, test_cases.project_id.']
+  test_case_id bigint [not null, note: 'Test case liên quan; tham chiếu test_cases.id.']
+  revision_no int [not null, note: 'Số thứ tự phiên bản nội dung.']
+  title_vi longtext [not null, note: 'Tên đối tượng hoặc nội dung test case tiếng Việt.']
+  preconditions_vi longtext [null, note: 'Điều kiện tiên quyết bằng tiếng Việt.']
+  steps_vi longtext [not null, note: 'Các bước kiểm thử bằng tiếng Việt.']
+  expected_vi longtext [not null, note: 'Kết quả mong đợi bằng tiếng Việt.']
+  title_jp longtext [null, note: 'Tên đối tượng hoặc nội dung test case tiếng Nhật.']
+  preconditions_jp longtext [null, note: 'Điều kiện tiên quyết bằng tiếng Nhật.']
+  steps_jp longtext [null, note: 'Các bước kiểm thử bằng tiếng Nhật.']
+  expected_jp longtext [null, note: 'Kết quả mong đợi bằng tiếng Nhật.']
+  source_reference longtext [null, note: 'Thông tin tham chiếu nguồn.']
+  translator_membership_id bigint [null, note: 'Thành viên biên dịch test case; tham chiếu project_memberships.id.']
+  reviewer_membership_id bigint [null, note: 'Thành viên rà soát test case; tham chiếu project_memberships.id.']
+  approved_at datetime(6) [null, note: 'Thời điểm phê duyệt nội dung.']
+  approved_by bigint [null, note: 'Người phê duyệt nội dung; tham chiếu project_memberships.id.']
+  checksum varchar(64) [null, note: 'Giá trị kiểm tra tính toàn vẹn nội dung.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by bigint [null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  created_by_user_id varchar(36) [null, note: 'Tài khoản tạo bản ghi; tham chiếu identity_users.id.']
+  indexes {
+    (project_id, approved_by) [name: 'fk_tcr_approved_by']
+    (project_id, created_by) [name: 'fk_tcr_created_by']
+    created_by_user_id [name: 'fk_tcr_identity_author']
+    (project_id, reviewer_membership_id) [name: 'fk_tcr_reviewer']
+    (project_id, translator_membership_id) [name: 'fk_tcr_translator']
+    (project_id, test_case_id, id) [name: 'uq_tcr_case_id', unique]
+    (project_id, test_case_id, revision_no) [name: 'uq_tcr_case_revision_no', unique]
+  }
+  Note: 'Phiên bản nội dung test case\nCHECK ck_tcr_author: ((`created_by` is not null) or (`created_by_user_id` is not null))'
+}
+
+Table test_document_owners {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, project_memberships.project_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id.']
+  membership_id bigint [not null, note: 'Thành viên dự án; tham chiếu project_memberships.id.']
+  indexes {
+    (project_id, document_id, membership_id) [name: 'PRIMARY', pk]
+    (project_id, membership_id) [name: 'project_id']
+  }
+  Note: 'Người phụ trách tài liệu test case'
+}
+
+Table test_document_assignments {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_rows.project_id, project_memberships.project_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_rows.batch_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  assignee_membership_id bigint [null, note: 'Thành viên dự án được phân công; tham chiếu project_memberships.id.']
+  first_tester_membership_id bigint [null, note: 'Thành viên kiểm thử đầu tiên; tham chiếu project_memberships.id.']
+  latest_tester_membership_id bigint [null, note: 'Thành viên kiểm thử gần nhất được ghi nhận; tham chiếu project_memberships.id.']
+  assignee_user_id varchar(36) [null, note: 'Tài khoản được phân công; tham chiếu identity_users.id.']
+  first_tester_user_id varchar(36) [null, note: 'Tài khoản kiểm thử đầu tiên; tham chiếu identity_users.id.']
+  indexes {
+    assignee_user_id [name: 'assignee_user_id']
+    first_tester_user_id [name: 'first_tester_user_id']
+    (project_id, document_id, assignee_membership_id, row_id) [name: 'ix_document_owner']
+    (project_id, row_id) [name: 'PRIMARY', pk]
+    (project_id, document_id, row_id) [name: 'project_id']
+    (project_id, assignee_membership_id) [name: 'project_id_2']
+    (project_id, first_tester_membership_id) [name: 'project_id_3']
+    (project_id, latest_tester_membership_id) [name: 'project_id_4']
+  }
+  Note: 'Phân công kiểm thử từng dòng'
+}
+
+Table test_document_assignment_changes {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử thay đổi phân công.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_rows.project_id, project_memberships.project_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_rows.batch_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  previous_membership_id bigint [null, note: 'Thành viên được giao trước thay đổi; tham chiếu project_memberships.id.']
+  new_membership_id bigint [null, note: 'Thành viên được giao sau thay đổi; tham chiếu project_memberships.id.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  changed_at datetime(6) [not null, note: 'Thời điểm thay đổi.']
+  document_version bigint [not null, note: 'Phiên bản tài liệu khi ghi thay đổi.']
+  request_key char(36) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  previous_user_id varchar(36) [null, note: 'Tài khoản được giao trước thay đổi; tham chiếu identity_users.id.']
+  new_user_id varchar(36) [null, note: 'Tài khoản được giao sau thay đổi; tham chiếu identity_users.id.']
+  indexes {
+    actor_id [name: 'actor_id']
+    (project_id, document_id, id) [name: 'ix_assignment_changes']
+    new_user_id [name: 'new_user_id']
+    previous_user_id [name: 'previous_user_id']
+    (project_id, document_id, row_id) [name: 'project_id']
+    (project_id, previous_membership_id) [name: 'project_id_2']
+    (project_id, new_membership_id) [name: 'project_id_3']
+  }
+  Note: 'Lịch sử thay đổi phân công'
+}
+
+Table test_document_case_contexts {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, import_rows.project_id, feature_test_versions.project_id, feature_test_environments.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu import_batches.feature_id, feature_test_versions.feature_id, feature_test_environments.feature_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id, import_rows.batch_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  test_version_id bigint [null, note: 'Phiên bản kiểm thử được chọn; tham chiếu feature_test_versions.id.']
+  environment_id bigint [null, note: 'Môi trường kiểm thử liên quan; tham chiếu feature_test_environments.id.']
+  context_version bigint [not null, default: 0, note: 'Phiên bản ngữ cảnh môi trường và version test.']
+  indexes {
+    (project_id, row_id) [name: 'PRIMARY', pk]
+    (project_id, feature_id, document_id) [name: 'project_id']
+    (project_id, document_id, row_id) [name: 'project_id_2']
+    (project_id, feature_id, test_version_id) [name: 'project_id_3']
+    (project_id, feature_id, environment_id) [name: 'project_id_4']
+  }
+  Note: 'Môi trường và version hiện tại của case'
+}
+
+Table test_document_context_changes {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử thay đổi ngữ cảnh case.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu test_document_case_contexts.project_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu test_document_case_contexts.row_id.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  request_key char(36) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  payload longtext [not null, note: 'Dữ liệu yêu cầu được lưu.']
+  response_json longtext [not null, note: 'Phản hồi được lưu để trả lại khi yêu cầu lặp.']
+  before_json longtext [not null, note: 'Ảnh chụp dữ liệu trước thao tác ở dạng JSON.']
+  audit_id bigint [null, note: 'Bản ghi nhật ký thao tác dự án; tham chiếu project_audit.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    actor_id [name: 'actor_id']
+    (project_id, row_id) [name: 'project_id']
+    audit_id [name: 'uq_context_audit', unique]
+    (project_id, actor_id, request_key) [name: 'uq_context_request', unique]
+  }
+  Note: 'Lịch sử thay đổi ngữ cảnh case'
+}
+
+Table test_document_result_executions {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, import_rows.project_id, feature_test_versions.project_id, feature_test_environments.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu import_batches.feature_id, feature_test_versions.feature_id, feature_test_environments.feature_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id, import_rows.batch_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  result_version bigint [not null, note: 'Phiên bản kết quả sau thao tác.']
+  test_version_id bigint [null, note: 'Phiên bản kiểm thử được chọn; tham chiếu feature_test_versions.id.']
+  executed_on date [not null, note: 'Ngày thực hiện kiểm thử.']
+  audit_id bigint [not null, note: 'Bản ghi nhật ký thao tác dự án; tham chiếu project_audit.id.']
+  environment_id bigint [null, note: 'Môi trường kiểm thử liên quan; tham chiếu feature_test_environments.id.']
+  indexes {
+    (project_id, row_id, result_version) [name: 'PRIMARY', pk]
+    (project_id, feature_id, document_id) [name: 'project_id']
+    (project_id, document_id, row_id) [name: 'project_id_2']
+    (project_id, feature_id, test_version_id) [name: 'project_id_3']
+    (project_id, feature_id, environment_id) [name: 'project_id_4']
+    audit_id [name: 'uq_result_execution_audit', unique]
+  }
+  Note: 'Thông tin từng lần ghi kết quả case\nCHECK test_document_result_executions_chk_1: (`result_version` > 0)'
+}
+
+Table test_document_cell_edits {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_rows.project_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  column_index int [not null, note: 'Chỉ số cột trong tài liệu, bắt đầu từ 0.']
+  cell_value longtext [not null, note: 'Giá trị ô sau khi chỉnh sửa.']
+  lock_version bigint [not null, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, row_id, column_index) [name: 'PRIMARY', pk]
+  }
+  Note: 'Giá trị chỉnh sửa ô tài liệu\nCHECK ck_doc_cell_column: (`column_index` between 0 and 63)\nCHECK ck_doc_cell_version: (`lock_version` > 0)'
+}
+
+Table test_document_cell_changes {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử chỉnh sửa ô tài liệu.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_rows.project_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  column_index int [not null, note: 'Chỉ số cột trong tài liệu, bắt đầu từ 0.']
+  before_value longtext [not null, note: 'Giá trị ô trước chỉnh sửa.']
+  after_value longtext [not null, note: 'Giá trị ô sau chỉnh sửa.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  changed_at datetime(6) [not null, note: 'Thời điểm thay đổi.']
+  indexes {
+    actor_id [name: 'fk_doc_change_actor']
+    (project_id, row_id, column_index, id) [name: 'ix_doc_changes']
+  }
+  Note: 'Lịch sử chỉnh sửa ô tài liệu'
+}
+
+Table test_document_retests {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_rows.project_id, run_items.project_id.']
+  row_id bigint [not null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  test_case_id bigint [not null, note: 'Test case liên quan; tham chiếu import_rows.target_case_id, run_items.test_case_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  note varchar(2000) [not null, default: '', note: 'Ghi chú.']
+  lock_version bigint [not null, default: 1, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, row_id, test_case_id) [name: 'fk_doc_retest_row']
+    (project_id, run_item_id, test_case_id) [name: 'fk_doc_retest_run']
+    (project_id, row_id) [name: 'PRIMARY', pk]
+    (project_id, run_item_id) [name: 'uq_doc_retest_run', unique]
+  }
+  Note: 'Liên kết kiểm thử lần hai theo mô hình cũ\nCHECK ck_doc_retest_version: (`lock_version` > 0)'
+}
+
+Table testing_commands {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi biên nhận thao tác đợt kiểm thử và tài liệu.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu testing_features.project_id, import_batches.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id, import_batches.feature_id.']
+  document_id bigint [null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id.']
+  actor_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  request_key char(36) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  action varchar(32) [not null, note: 'Mã thao tác.']
+  response_json json [not null, note: 'Phản hồi được lưu để trả lại khi yêu cầu lặp.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    actor_id [name: 'actor_id']
+    (project_id, feature_id, document_id) [name: 'project_id']
+    (project_id, request_key) [name: 'uq_testing_command', unique]
+  }
+  Note: 'Biên nhận thao tác Đợt kiểm thử và tài liệu'
+}
+
+Table testing_migration_case_map {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu import_batches.project_id, test_case_revisions.project_id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu import_batches.feature_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id.']
+  old_case_id bigint [not null, note: 'Test case trước chuyển đổi.']
+  old_revision_id bigint [not null, note: 'Phiên bản test case trước chuyển đổi.']
+  new_case_id bigint [not null, note: 'Test case sau chuyển đổi; tham chiếu test_case_revisions.test_case_id.']
+  new_revision_id bigint [not null, note: 'Phiên bản test case sau chuyển đổi; tham chiếu test_case_revisions.id.']
+  indexes {
+    (project_id, document_id, old_case_id) [name: 'PRIMARY', pk]
+    (project_id, feature_id, document_id) [name: 'project_id']
+    (project_id, new_case_id, new_revision_id) [name: 'project_id_2']
+  }
+  Note: 'Ánh xạ test case khi chuyển mô hình'
+}
+
+Table testing_migration_exceptions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi ngoại lệ khi chuyển dữ liệu kiểm thử.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  source_batch_id bigint [null, note: 'Lô nhập hoặc tài liệu nguồn.']
+  code varchar(64) [not null, note: 'Mã định danh nghiệp vụ.']
+  details varchar(1000) [not null, note: 'Thông tin chi tiết.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    project_id [name: 'project_id']
+  }
+  Note: 'Ngoại lệ khi chuyển dữ liệu kiểm thử'
+}
+
+Table work_items {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi ticket của dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, categories.project_id, milestones.project_id, projects.id.']
+  item_no bigint [not null, note: 'Số thứ tự Ticket trong dự án.']
+  item_key varchar(64) [not null, note: 'Mã Ticket hiển thị.']
+  item_type varchar(16) [not null, note: 'Loại Ticket.']
+  title varchar(300) [not null, note: 'Tiêu đề.']
+  description text [not null, note: 'Nội dung mô tả.']
+  status_code varchar(32) [not null, default: 'open', note: 'Mã trạng thái; tham chiếu work_item_statuses.code.']
+  priority_code varchar(16) [not null, default: 'MEDIUM', note: 'Mức ưu tiên Ticket.']
+  category_id bigint [null, note: 'Danh mục phân loại Ticket; tham chiếu categories.id.']
+  milestone_id bigint [null, note: 'Mốc tiến độ liên quan; tham chiếu milestones.id.']
+  assignee_membership_id bigint [null, note: 'Thành viên dự án được phân công; tham chiếu project_memberships.id.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_by bigint [null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  updated_by bigint [null, note: 'Người cập nhật gần nhất; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  indexes {
+    (project_id, category_id) [name: 'fk_work_category']
+    (project_id, created_by) [name: 'fk_work_creator']
+    (project_id, updated_by) [name: 'fk_work_editor']
+    (project_id, milestone_id) [name: 'fk_work_milestone']
+    status_code [name: 'fk_work_status']
+    (project_id, assignee_membership_id, id) [name: 'ix_work_assignee']
+    (project_id, status_code, updated_at, id) [name: 'ix_work_board']
+    (project_id, item_type, updated_at, id) [name: 'ix_work_type']
+    item_key [name: 'uq_work_key', unique]
+    (project_id, item_no) [name: 'uq_work_number', unique]
+    (project_id, id) [name: 'uq_work_project_id', unique]
+    (project_id, id, item_type) [name: 'uq_work_project_id_type', unique]
+    (project_id, request_key) [name: 'uq_work_request', unique]
+  }
+  Note: 'Ticket của dự án\nCHECK ck_work_priority: (`priority_code` in (\'HIGH\',\'MEDIUM\',\'LOW\'))\nCHECK ck_work_qa_status: ((`item_type` <> \'QA\') or (`status_code` in (\'open\',\'progress\',\'clarify\',\'resolved\',\'recheck\',\'closed\')))\nCHECK ck_work_type: (`item_type` in (\'BUG\',\'REQUEST\',\'TASK\',\'IMPROVEMENT\',\'QA\'))\nCHECK ck_work_version: ((`lock_version` >= 0) and (`item_no` > 0))'
+}
+
+Table work_item_feature_context {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id, testing_features.project_id, import_batches.project_id, import_rows.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  feature_id bigint [not null, note: 'Đợt kiểm thử hiện hành; tham chiếu testing_features.id, import_batches.feature_id.']
+  document_id bigint [null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id, import_rows.batch_id.']
+  row_id bigint [null, note: 'Dòng test case trong tài liệu; tham chiếu import_rows.id.']
+  monkey tinyint(1) [not null, default: 0, note: 'Cờ Ticket phát sinh từ kiểm thử tự do, không bắt buộc gắn một case.']
+  deleted_at datetime(6) [null, note: 'Thời điểm xóa mềm; NULL khi chưa xóa.']
+  created_by_user_id varchar(36) [not null, note: 'Tài khoản tạo bản ghi; tham chiếu identity_users.id.']
+  ticket_state varchar(32) [null, note: 'Trạng thái Ticket theo quy trình hiện hành.']
+  closure_reason varchar(32) [null, note: 'Lý do đóng Ticket.']
+  coordinator_membership_id bigint [null, note: 'Thành viên điều phối Bug; tham chiếu project_memberships.id.']
+  verifier_user_id varchar(36) [null, note: 'Tài khoản được giao xác minh; tham chiếu identity_users.id.']
+  preconditions text [null, note: 'Điều kiện tiên quyết để tái hiện.']
+  frequency varchar(1000) [null, note: 'Tần suất xảy ra lỗi do người kiểm thử ghi.']
+  environment varchar(1000) [null, note: 'Mô tả môi trường kiểm thử.']
+  device varchar(1000) [null, note: 'Mô tả thiết bị kiểm thử.']
+  test_version_id bigint [null, note: 'Phiên bản kiểm thử được chọn.']
+  test_version_name varchar(255) [null, note: 'Tên phiên bản kiểm thử tại thời điểm ghi nhận.']
+  executed_on date [null, note: 'Ngày thực hiện kiểm thử.']
+  test_object longtext [null, note: 'Đối tượng được kiểm thử.']
+  case_reference varchar(255) [null, note: 'Số hoặc tham chiếu case trong tài liệu.']
+  start_on date [null, note: 'Ngày bắt đầu công việc.']
+  due_on date [null, note: 'Ngày đến hạn.']
+  estimated_hours decimal(10,2) [null, note: 'Số giờ công dự kiến.']
+  actual_hours decimal(10,2) [null, note: 'Số giờ công thực tế được ghi nhận.']
+  indexes {
+    created_by_user_id [name: 'created_by_user_id']
+    (project_id, coordinator_membership_id) [name: 'fk_ticket_coordinator']
+    verifier_user_id [name: 'fk_ticket_verifier']
+    (project_id, row_id, deleted_at, work_item_id) [name: 'ix_case_issues']
+    (project_id, feature_id, deleted_at, work_item_id) [name: 'ix_feature_issues']
+    (project_id, ticket_state, closure_reason, deleted_at) [name: 'ix_ticket_board']
+    (project_id, work_item_id) [name: 'PRIMARY', pk]
+    (project_id, feature_id, document_id) [name: 'project_id']
+    (project_id, document_id, row_id) [name: 'project_id_2']
+  }
+  Note: 'Ngữ cảnh và trạng thái Ticket hiện hành\nCHECK ck_ticket_closure: (((`ticket_state` is null) and (`closure_reason` is null)) or ((`ticket_state` is not null) and (((`ticket_state` = \'CLOSED\') and (`closure_reason` is not null) and (`closure_reason` in (\'PROCESSED\',\'FIXED\',\'CANNOT_REPRODUCE\',\'WONT_FIX\',\'UNSUPPORTED\'))) or ((`ticket_state` in (\'SPEC_CONFIRM\',\'NEW\',\'IN_PROGRESS\',\'WAITING_CONFIRM\')) and (`closure_reason` is null)))))\nCHECK ck_ticket_dates: ((`due_on` is null) or (`start_on` is null) or (`due_on` >= `start_on`))\nCHECK ck_ticket_effort: (((`estimated_hours` is null) or (`estimated_hours` >= 0)) and ((`actual_hours` is null) or (`actual_hours` >= 0)))\nCHECK ck_ticket_state: ((`ticket_state` is null) or (`ticket_state` in (\'SPEC_CONFIRM\',\'NEW\',\'IN_PROGRESS\',\'WAITING_CONFIRM\',\'CLOSED\')))\nCHECK work_item_feature_context_chk_1: ((`row_id` is null) or (`document_id` is not null))'
+}
+
+Table work_item_feature_history {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử thao tác và bình luận ticket hiện hành.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  event_type varchar(64) [not null, note: 'Loại sự kiện lịch sử.']
+  before_json json [null, note: 'Ảnh chụp dữ liệu trước thao tác ở dạng JSON.']
+  after_json json [null, note: 'Ảnh chụp dữ liệu sau thao tác ở dạng JSON.']
+  actor_user_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    actor_user_id [name: 'actor_user_id']
+    (project_id, work_item_id, id) [name: 'ix_feature_issue_history']
+    (project_id, work_item_id, id) [name: 'uq_ticket_history_scope', unique]
+  }
+  Note: 'Lịch sử thao tác và bình luận Ticket hiện hành'
+}
+
+Table ticket_commands {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  request_key char(36) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  actor_user_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  history_id bigint [not null, note: 'Bản ghi lịch sử Ticket; tham chiếu work_item_feature_history.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    actor_user_id [name: 'actor_user_id']
+    history_id [name: 'history_id']
+    (project_id, work_item_id, request_key) [name: 'PRIMARY', pk]
+  }
+  Note: 'Biên nhận thao tác Ticket'
+}
+
+Table ticket_comment_attachments {
+  id char(36) [not null, pk, note: 'Định danh bản ghi tệp đính kèm bình luận ticket.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu work_item_feature_history.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_item_feature_history.work_item_id.']
+  history_id bigint [not null, note: 'Bản ghi lịch sử Ticket; tham chiếu work_item_feature_history.id.']
+  original_name varchar(255) [not null, note: 'Tên gốc của tệp đính kèm.']
+  media_type varchar(100) [not null, note: 'Loại nội dung MIME của tệp.']
+  byte_size bigint [not null, note: 'Kích thước tệp tính bằng byte.']
+  sha256 char(64) [not null, note: 'Mã băm SHA-256 của tệp.']
+  uploaded_by_user_id varchar(36) [not null, note: 'Tài khoản tải tệp lên; tham chiếu identity_users.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    (project_id, work_item_id, history_id) [name: 'ix_ticket_comment_files']
+    uploaded_by_user_id [name: 'uploaded_by_user_id']
+  }
+  Note: 'Tệp đính kèm bình luận Ticket\nCHECK ck_ticket_file_size: ((`byte_size` > 0) and (`byte_size` <= 20971520))'
+}
+
+Table ticket_milestones {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu work_items.project_id, milestones.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  milestone_id bigint [not null, note: 'Mốc tiến độ liên quan; tham chiếu milestones.id.']
+  indexes {
+    (project_id, work_item_id, milestone_id) [name: 'PRIMARY', pk]
+    (project_id, milestone_id) [name: 'project_id']
+  }
+  Note: 'Liên kết Ticket với các mốc tiến độ'
+}
+
+Table ticket_notifications {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi thông báo ticket.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  recipient_user_id varchar(36) [not null, note: 'Tài khoản nhận thông báo; tham chiếu identity_users.id.']
+  actor_user_id varchar(36) [not null, note: 'Tài khoản thực hiện thao tác; tham chiếu identity_users.id.']
+  message varchar(1000) [not null, note: 'Nội dung thông báo.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  read_at datetime(6) [null, note: 'Thời điểm người nhận đã đọc.']
+  indexes {
+    actor_user_id [name: 'actor_user_id']
+    (recipient_user_id, read_at, id) [name: 'ix_ticket_notices']
+    (project_id, work_item_id) [name: 'project_id']
+  }
+  Note: 'Thông báo Ticket'
+}
+
+Table ticket_responsibilities {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id.']
+  membership_id bigint [not null, note: 'Thành viên dự án; tham chiếu project_memberships.id.']
+  spec_reviewer tinyint(1) [not null, default: 0, note: 'Được phân công làm đầu mối xác nhận đặc tả.']
+  bug_coordinator tinyint(1) [not null, default: 0, note: 'Được phân công làm đầu mối điều phối Bug.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, membership_id) [name: 'PRIMARY', pk]
+  }
+  Note: 'Phân công đầu mối xác nhận spec và điều phối Bug\nCHECK ticket_responsibilities_chk_1: (`lock_version` >= 0)'
+}
+
+Table work_item_statuses {
+  code varchar(32) [not null, pk, note: 'Mã định danh nghiệp vụ.']
+  label_vi varchar(80) [not null, note: 'Nhãn hiển thị tiếng Việt.']
+  color char(7) [not null, note: 'Màu hiển thị trạng thái.']
+  sort_order int [not null, note: 'Thứ tự sắp xếp hiển thị.']
+  terminal tinyint(1) [not null, note: 'Cờ trạng thái kết thúc của danh mục nền.']
+  Note: 'Danh mục trạng thái Ticket nền'
+}
+
+Table work_item_policy_versions {
+  code varchar(32) [not null, pk, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  definition_json json [not null, note: 'Nội dung định nghĩa chính sách dạng JSON.']
+  Note: 'Phiên bản chính sách kiểm tra Ticket'
+}
+
+Table bug_details {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu builds.project_id, devices.project_id, environments.project_id, test_case_revisions.project_id, rule_versions.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  item_type varchar(16) [not null, default: 'BUG', note: 'Loại Ticket; tham chiếu work_items.item_type.']
+  policy_version varchar(32) [not null, note: 'Mã phiên bản chính sách Ticket; tham chiếu work_item_policy_versions.code.']
+  steps text [not null, note: 'Các bước tái hiện lỗi.']
+  expected_result text [not null, note: 'Kết quả mong đợi.']
+  actual_result text [not null, note: 'Kết quả thực tế được ghi nhận.']
+  build_id bigint [null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  environment_id bigint [null, note: 'Môi trường kiểm thử liên quan; tham chiếu environments.id.']
+  device_id bigint [null, note: 'Thiết bị kiểm thử theo danh mục dự án; tham chiếu devices.id.']
+  test_case_id bigint [null, note: 'Test case liên quan; tham chiếu test_case_revisions.test_case_id.']
+  revision_id bigint [null, note: 'Phiên bản test case được sử dụng; tham chiếu test_case_revisions.id.']
+  standalone_reason varchar(1000) [not null, note: 'Lý do tạo Bug độc lập với lần thực thi.']
+  fixed_build_id bigint [null, note: 'Bản build đã sửa lỗi; tham chiếu builds.id.']
+  context_snapshot json [not null, note: 'Ảnh chụp ngữ cảnh khi ghi nhận thao tác.']
+  rule_version_id bigint [null, note: 'Phiên bản bộ quy tắc áp dụng; tham chiếu rule_versions.id.']
+  converted_from_qa tinyint(1) [not null, default: 0, note: 'Cờ Bug được chuyển đổi từ QA.']
+  indexes {
+    (project_id, build_id) [name: 'fk_bug_build']
+    (project_id, device_id) [name: 'fk_bug_device']
+    (project_id, environment_id) [name: 'fk_bug_env']
+    (project_id, fixed_build_id) [name: 'fk_bug_fixed_build']
+    policy_version [name: 'fk_bug_policy']
+    (project_id, test_case_id, revision_id) [name: 'fk_bug_revision']
+    (project_id, rule_version_id) [name: 'fk_bug_rule_version']
+    (project_id, work_item_id, item_type) [name: 'fk_bug_work']
+    (project_id, work_item_id) [name: 'PRIMARY', pk]
+  }
+  Note: 'Nội dung chi tiết Bug\nCHECK ck_bug_source: (((`test_case_id` is not null) and (`revision_id` is not null)) or ((`test_case_id` is null) and (`revision_id` is null) and (char_length(trim(`standalone_reason`)) > 0)))\nCHECK ck_bug_text: ((`converted_from_qa` = true) or ((char_length(trim(`steps`)) > 0) and (char_length(trim(`expected_result`)) > 0) and (char_length(trim(`actual_result`)) > 0)))\nCHECK ck_bug_type: (`item_type` = \'BUG\')'
+}
+
+Table qa_details {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu qa_answers.project_id, qa_confirmations.project_id, import_batches.project_id, file_work_groups.project_id, file_work_group_items.project_id, test_case_revisions.project_id, run_items.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu qa_answers.work_item_id, qa_confirmations.work_item_id, work_items.id.']
+  item_type varchar(16) [null, default: 'QA', note: 'Loại Ticket; tham chiếu work_items.item_type.']
+  question text [not null, note: 'Nội dung câu hỏi QA.']
+  document_id bigint [null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id, file_work_groups.document_id.']
+  group_id bigint [null, note: 'Nhóm công việc tài liệu; tham chiếu file_work_groups.id, file_work_group_items.group_id.']
+  run_item_id bigint [null, note: 'Hạng mục thực thi kiểm thử; tham chiếu file_work_group_items.run_item_id, run_items.id.']
+  test_case_id bigint [null, note: 'Test case liên quan; tham chiếu test_case_revisions.test_case_id.']
+  revision_id bigint [null, note: 'Phiên bản test case được sử dụng; tham chiếu test_case_revisions.id.']
+  context_snapshot json [not null, note: 'Ảnh chụp ngữ cảnh khi ghi nhận thao tác.']
+  generation bigint [not null, default: 0, note: 'Thế hệ xử lý câu hỏi QA; tham chiếu qa_answers.generation, qa_confirmations.generation.']
+  current_answer_id bigint [null, note: 'Câu trả lời QA hiện tại; tham chiếu qa_answers.id, qa_confirmations.answer_id.']
+  current_confirmation_id bigint [null, note: 'Lần xác nhận QA hiện tại; tham chiếu qa_confirmations.id.']
+  indexes {
+    (current_answer_id, project_id, work_item_id, generation) [name: 'fk_qa_current_answer_exact']
+    (project_id, work_item_id, generation, current_answer_id, current_confirmation_id) [name: 'fk_qa_current_confirmation']
+    (project_id, document_id) [name: 'fk_qa_document']
+    (project_id, group_id, document_id) [name: 'fk_qa_group_document']
+    (group_id, project_id) [name: 'fk_qa_group_exact']
+    (project_id, group_id, run_item_id) [name: 'fk_qa_group_run']
+    (project_id, test_case_id, revision_id) [name: 'fk_qa_revision']
+    (project_id, run_item_id) [name: 'fk_qa_run']
+    (project_id, work_item_id, item_type) [name: 'fk_qa_work_type']
+    (project_id, work_item_id) [name: 'PRIMARY', pk]
+  }
+  Note: 'Nội dung chi tiết câu hỏi QA\nCHECK ck_qa_confirmation_pointer: ((`current_confirmation_id` is null) or (`current_answer_id` is not null))\nCHECK ck_qa_generation: (`generation` >= 0)\nCHECK ck_qa_question: (char_length(trim(`question`)) > 0)\nCHECK ck_qa_revision_pair: (((`test_case_id` is null) and (`revision_id` is null)) or ((`test_case_id` is not null) and (`revision_id` is not null)))\nCHECK ck_qa_type: (`item_type` = \'QA\')'
+}
+
+Table qa_answers {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi các phiên bản câu trả lời qa.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, qa_details.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu qa_details.work_item_id.']
+  generation bigint [not null, note: 'Thế hệ xử lý câu hỏi QA.']
+  answer_version bigint [not null, note: 'Phiên bản câu trả lời.']
+  body text [not null, note: 'Nội dung văn bản.']
+  basis_reference varchar(1000) [not null, note: 'Nguồn hoặc căn cứ của câu trả lời.']
+  author_membership_id bigint [not null, note: 'Thành viên dự án là tác giả; tham chiếu project_memberships.id.']
+  answered_at datetime(6) [not null, note: 'Thời điểm trả lời.']
+  indexes {
+    (project_id, author_membership_id) [name: 'fk_qa_answer_author']
+    (project_id, work_item_id, id) [name: 'ix_qa_answer_history']
+    (project_id, work_item_id, generation, id) [name: 'uq_qa_answer_generation', unique]
+    (id, project_id, work_item_id, generation) [name: 'uq_qa_answer_pointer_order', unique]
+    (project_id, work_item_id, answer_version) [name: 'uq_qa_answer_version', unique]
+  }
+  Note: 'Các phiên bản câu trả lời QA\nCHECK ck_qa_answer_body: (char_length(trim(`body`)) > 0)\nCHECK ck_qa_answer_version: ((`answer_version` > 0) and (`generation` >= 0))'
+}
+
+Table qa_confirmations {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi xác nhận câu trả lời qa.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, qa_answers.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu qa_answers.work_item_id.']
+  generation bigint [not null, note: 'Thế hệ xử lý câu hỏi QA; tham chiếu qa_answers.generation.']
+  answer_id bigint [not null, note: 'Câu trả lời QA được xác nhận; tham chiếu qa_answers.id.']
+  body text [not null, note: 'Nội dung văn bản.']
+  confirmed_by bigint [not null, note: 'Người xác nhận; tham chiếu project_memberships.id.']
+  confirmed_at datetime(6) [not null, note: 'Thời điểm xác nhận.']
+  indexes {
+    (project_id, confirmed_by) [name: 'fk_qa_confirmation_actor']
+    (project_id, work_item_id, id) [name: 'ix_qa_confirmation_history']
+    (project_id, work_item_id, generation, answer_id) [name: 'uq_qa_confirmation_answer', unique]
+    (project_id, work_item_id, generation, answer_id, id) [name: 'uq_qa_confirmation_pointer', unique]
+  }
+  Note: 'Xác nhận câu trả lời QA\nCHECK ck_qa_confirmation_body: (char_length(trim(`body`)) > 0)'
+}
+
+Table qa_commands {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi biên nhận thao tác qa.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, qa_details.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu qa_details.work_item_id.']
+  action varchar(16) [not null, note: 'Mã thao tác.']
+  actor_membership_id bigint [not null, note: 'Thành viên dự án thực hiện thao tác; tham chiếu project_memberships.id.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  response_json json [not null, note: 'Phản hồi được lưu để trả lại khi yêu cầu lặp.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    (project_id, actor_membership_id) [name: 'fk_qa_command_actor']
+    (project_id, work_item_id, id) [name: 'ix_qa_command_history']
+    (project_id, request_key) [name: 'uq_qa_command_request', unique]
+  }
+  Note: 'Biên nhận thao tác QA\nCHECK ck_qa_command_action: (`action` in (\'CREATE\',\'ASSIGN\',\'START\',\'REQUEST_INFO\',\'PROVIDE_INFO\',\'ANSWER\',\'CONFIRM\',\'CLOSE\',\'REOPEN\'))'
+}
+
+Table work_item_history {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử ticket theo mô hình nền.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  event_type varchar(32) [not null, note: 'Loại sự kiện lịch sử.']
+  from_status varchar(32) [null, note: 'Trạng thái trước chuyển đổi; tham chiếu work_item_statuses.code.']
+  to_status varchar(32) [null, note: 'Trạng thái sau chuyển đổi; tham chiếu work_item_statuses.code.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  details_json json [not null, note: 'Chi tiết thao tác ở dạng JSON.']
+  actor_membership_id bigint [not null, note: 'Thành viên dự án thực hiện thao tác; tham chiếu project_memberships.id.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    (project_id, actor_membership_id) [name: 'fk_work_history_actor']
+    from_status [name: 'fk_work_history_from']
+    to_status [name: 'fk_work_history_to']
+    (project_id, work_item_id, id) [name: 'ix_work_history']
+  }
+  Note: 'Lịch sử Ticket theo mô hình nền'
+}
+
+Table work_item_comments {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi bình luận ticket theo mô hình nền.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  body text [not null, note: 'Nội dung văn bản.']
+  visibility varchar(16) [not null, default: 'INTERNAL', note: 'Phạm vi hiển thị nội dung.']
+  author_membership_id bigint [not null, note: 'Thành viên dự án là tác giả; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  indexes {
+    (project_id, author_membership_id) [name: 'fk_comment_actor']
+    (project_id, work_item_id, id) [name: 'ix_comment_history']
+    (project_id, work_item_id, request_key) [name: 'uq_comment_request', unique]
+  }
+  Note: 'Bình luận Ticket theo mô hình nền\nCHECK ck_comment_internal: (`visibility` = \'INTERNAL\')'
+}
+
+Table work_item_attachments {
+  id char(36) [not null, pk, note: 'Định danh bản ghi tệp đính kèm ticket.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  original_name varchar(255) [not null, note: 'Tên gốc của tệp đính kèm.']
+  media_type varchar(100) [not null, note: 'Loại nội dung MIME của tệp.']
+  byte_size bigint [not null, note: 'Kích thước tệp tính bằng byte.']
+  sha256 char(64) [not null, note: 'Mã băm SHA-256 của tệp.']
+  uploaded_by bigint [not null, note: 'Người tải tệp lên; tham chiếu project_memberships.id.']
+  uploaded_at datetime(6) [not null, note: 'Thời điểm tải tệp lên.']
+  indexes {
+    (project_id, uploaded_by) [name: 'fk_attachment_actor']
+    (project_id, work_item_id, uploaded_at, id) [name: 'ix_attachment_work']
+    (project_id, work_item_id, id) [name: 'uq_attachment_bug', unique]
+  }
+  Note: 'Tệp đính kèm Ticket\nCHECK ck_attachment_size: ((`byte_size` > 0) and (`byte_size` <= 20971520))\nCHECK ck_attachment_type: (`media_type` in (\'image/png\',\'image/jpeg\',\'application/pdf\',\'video/mp4\'))'
+}
+
+Table work_item_clarifications {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi ghi nhận làm rõ và xác nhận yêu cầu.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  source_kind varchar(16) [not null, note: 'Loại nguồn xác nhận.']
+  source_reference varchar(1000) [not null, note: 'Thông tin tham chiếu nguồn.']
+  confirmed_by varchar(100) [not null, note: 'Người xác nhận.']
+  confirmed_at datetime(6) [not null, note: 'Thời điểm xác nhận.']
+  conclusion text [not null, note: 'Kết luận đã ghi nhận.']
+  recorded_by bigint [not null, note: 'Người ghi nhận thông tin; tham chiếu project_memberships.id.']
+  recorded_at datetime(6) [not null, note: 'Thời điểm ghi nhận thông tin.']
+  indexes {
+    (project_id, recorded_by) [name: 'fk_clarification_actor']
+    (project_id, work_item_id, id) [name: 'ix_clarification_work']
+  }
+  Note: 'Ghi nhận làm rõ và xác nhận yêu cầu\nCHECK ck_clarification_source: (`source_kind` in (\'BRSE\',\'SHIFT\',\'CUSTOMER\',\'INTERNAL\'))'
+}
+
+Table work_item_execution_links {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, execution_attempts.project_id, bug_details.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_details.work_item_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu execution_attempts.run_item_id.']
+  attempt_id bigint [not null, note: 'Lần thực thi kiểm thử liên quan; tham chiếu execution_attempts.id.']
+  linked_by bigint [not null, note: 'Người tạo liên kết; tham chiếu project_memberships.id.']
+  linked_at datetime(6) [not null, note: 'Thời điểm tạo liên kết.']
+  indexes {
+    (project_id, linked_by) [name: 'fk_work_link_actor']
+    (project_id, run_item_id, attempt_id) [name: 'fk_work_link_attempt']
+    (project_id, attempt_id, work_item_id) [name: 'ix_work_link_attempt']
+    (project_id, work_item_id, attempt_id) [name: 'PRIMARY', pk]
+  }
+  Note: 'Liên kết Ticket với lần thực thi kiểm thử'
+}
+
+Table work_item_external_references {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi tham chiếu ticket bên ngoài.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  provider varchar(32) [not null, note: 'Nhà cung cấp hoặc hệ thống tích hợp.']
+  external_id varchar(100) [not null, note: 'Định danh đối tượng tại hệ thống ngoài.']
+  external_url varchar(2048) [not null, note: 'Địa chỉ truy cập đối tượng tại hệ thống ngoài.']
+  reconciliation_status varchar(32) [not null, default: 'UNRECONCILED', note: 'Trạng thái đối soát liên kết.']
+  recorded_by bigint [not null, note: 'Người ghi nhận thông tin; tham chiếu project_memberships.id.']
+  recorded_at datetime(6) [not null, note: 'Thời điểm ghi nhận thông tin.']
+  indexes {
+    (project_id, recorded_by) [name: 'fk_external_actor']
+    (project_id, work_item_id) [name: 'fk_external_work']
+    (project_id, provider, external_id) [name: 'uq_external_reference', unique]
+  }
+  Note: 'Tham chiếu Ticket bên ngoài\nCHECK ck_external_unreconciled: (`reconciliation_status` = \'UNRECONCILED\')'
+}
+
+Table device_assets {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi kho thiết bị vật lý.']
+  asset_code varchar(64) [not null, note: 'Mã thiết bị trong kho vật lý.']
+  type varchar(16) [not null, note: 'Loại thiết bị vật lý.']
+  model varchar(100) [not null, note: 'Model thiết bị.']
+  serial varchar(100) [null, note: 'Số sê-ri thiết bị.']
+  os_name varchar(50) [null, note: 'Tên hệ điều hành.']
+  os_version varchar(50) [null, note: 'Phiên bản hệ điều hành.']
+  condition_code varchar(16) [not null, default: 'AVAILABLE', note: 'Tình trạng thiết bị.']
+  notes varchar(1000) [null, note: 'Ghi chú bổ sung.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  updated_by varchar(36) [not null, note: 'Người cập nhật gần nhất; tham chiếu identity_users.id.']
+  indexes {
+    asset_code [name: 'asset_code', unique]
+    created_by [name: 'created_by']
+    serial [name: 'serial', unique]
+    updated_by [name: 'updated_by']
+  }
+  Note: 'Kho thiết bị vật lý\nCHECK ck_asset_condition: (`condition_code` in (\'AVAILABLE\',\'MAINTENANCE\',\'RETIRED\'))\nCHECK ck_asset_type: (`type` in (\'IPAD\',\'IPHONE\',\'ANDROID\',\'TABLET\',\'OTHER\'))'
+}
+
+Table device_allocations {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi bàn giao và thu hồi thiết bị dự án.']
+  asset_id bigint [not null, note: 'Thiết bị vật lý trong kho; tham chiếu device_assets.id.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id, project_memberships.project_id.']
+  recipient_membership_id bigint [not null, note: 'Thành viên dự án nhận thiết bị; tham chiếu project_memberships.id.']
+  assigned_at datetime(6) [not null, note: 'Thời điểm bàn giao hoặc phân công.']
+  assigned_by varchar(36) [not null, note: 'Người bàn giao hoặc phân công; tham chiếu identity_users.id.']
+  expected_return_on date [null, note: 'Ngày dự kiến trả thiết bị.']
+  handover_note varchar(1000) [null, note: 'Ghi chú bàn giao.']
+  returned_at datetime(6) [null, note: 'Thời điểm thu hồi thiết bị.']
+  returned_by varchar(36) [null, note: 'Người ghi nhận thu hồi; tham chiếu identity_users.id.']
+  returned_condition varchar(16) [null, note: 'Tình trạng thiết bị khi thu hồi.']
+  return_note varchar(1000) [null, note: 'Ghi chú thu hồi.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  active_asset_id bigint [null, note: 'Mã thiết bị được sinh khi bản ghi còn hoạt động, phục vụ ngăn cấp trùng. GENERATED STORED GENERATED AS (case when (`returned_at` is null) then `asset_id` else NULL end)']
+  indexes {
+    asset_id [name: 'asset_id']
+    assigned_by [name: 'assigned_by']
+    (project_id, returned_at, id) [name: 'ix_allocation_project']
+    (project_id, recipient_membership_id) [name: 'project_id']
+    returned_by [name: 'returned_by']
+    active_asset_id [name: 'uq_allocation_active_asset', unique]
+    (project_id, id, asset_id) [name: 'uq_allocation_project_asset', unique]
+    (project_id, id, asset_id, recipient_membership_id) [name: 'uq_allocation_session_context', unique]
+  }
+  Note: 'Bàn giao và thu hồi thiết bị dự án\nCHECK ck_allocation_return: (((`returned_at` is null) and (`returned_by` is null) and (`returned_condition` is null)) or ((`returned_at` is not null) and (`returned_by` is not null) and (`returned_condition` is not null)))\nCHECK ck_return_condition: (`returned_condition` in (\'AVAILABLE\',\'MAINTENANCE\',\'RETIRED\'))'
+}
+
+Table builds {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi bản build ứng dụng.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  version_label varchar(50) [not null, note: 'Nhãn phiên bản ứng dụng.']
+  build_number varchar(50) [null, note: 'Số hiệu bản build.']
+  platform varchar(32) [not null, note: 'Nền tảng ứng dụng.']
+  notes varchar(500) [null, note: 'Ghi chú bổ sung.']
+  released_at date [null, note: 'Thời điểm phát hành build.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  archived_at datetime(6) [null, note: 'Thời điểm lưu trữ; NULL khi chưa lưu trữ.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, released_at, id) [name: 'ix_build_released']
+    (project_id, id) [name: 'uq_build_project_id', unique]
+    (project_id, platform, version_label, build_number) [name: 'uq_build_project_ver', unique]
+  }
+  Note: 'Bản build ứng dụng'
+}
+
+Table devices {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi danh mục thiết bị kiểm thử theo dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  model varchar(100) [null, note: 'Model thiết bị.']
+  os_name varchar(50) [null, note: 'Tên hệ điều hành.']
+  os_version varchar(50) [null, note: 'Phiên bản hệ điều hành.']
+  active tinyint(1) [not null, default: 1, note: 'Cờ đang hoạt động.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, code) [name: 'uq_device_project_code', unique]
+    (project_id, id) [name: 'uq_device_project_id', unique]
+  }
+  Note: 'Danh mục thiết bị kiểm thử theo dự án'
+}
+
+Table environments {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi danh mục môi trường theo dự án.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  description varchar(500) [null, note: 'Nội dung mô tả.']
+  active tinyint(1) [not null, default: 1, note: 'Cờ đang hoạt động.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, code) [name: 'uq_env_project_code', unique]
+    (project_id, id) [name: 'uq_env_project_id', unique]
+  }
+  Note: 'Danh mục môi trường theo dự án'
+}
+
+Table test_cycles {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi chu kỳ kiểm thử theo mô hình cũ.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, milestones.project_id, projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  milestone_id bigint [null, note: 'Mốc tiến độ liên quan; tham chiếu milestones.id.']
+  status_code varchar(16) [not null, default: 'DRAFT', note: 'Mã trạng thái; tham chiếu cycle_statuses.code.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  activated_at datetime(6) [null, note: 'Thời điểm kích hoạt chu kỳ.']
+  activated_by bigint [null, note: 'Người kích hoạt chu kỳ; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  indexes {
+    (project_id, activated_by) [name: 'fk_cycle_activator']
+    (project_id, created_by) [name: 'fk_cycle_creator']
+    (project_id, milestone_id) [name: 'fk_cycle_milestone']
+    status_code [name: 'fk_cycle_status']
+    (project_id, status_code, id) [name: 'ix_cycles_status']
+    (project_id, code) [name: 'uq_cycle_code', unique]
+    (project_id, id) [name: 'uq_cycle_project_id', unique]
+  }
+  Note: 'Chu kỳ kiểm thử theo mô hình cũ\nCHECK ck_cycle_activation: (((`status_code` = \'DRAFT\') and (`activated_at` is null) and (`activated_by` is null)) or ((`status_code` in (\'ACTIVE\',\'CLOSED\')) and (`activated_at` is not null) and (`activated_by` is not null)))\nCHECK ck_cycle_version: (`lock_version` >= 0)'
+}
+
+Table cycle_configurations {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi cấu hình môi trường và thiết bị của chu kỳ.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu builds.project_id, test_cycles.project_id, devices.project_id, environments.project_id.']
+  cycle_id bigint [not null, note: 'Chu kỳ kiểm thử theo mô hình cũ; tham chiếu test_cycles.id.']
+  environment_id bigint [not null, note: 'Môi trường kiểm thử liên quan; tham chiếu environments.id.']
+  device_id bigint [not null, note: 'Thiết bị kiểm thử theo danh mục dự án; tham chiếu devices.id.']
+  default_build_id bigint [not null, note: 'Bản build mặc định; tham chiếu builds.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    (project_id, default_build_id) [name: 'fk_config_build']
+    (project_id, device_id) [name: 'fk_config_device']
+    (project_id, environment_id) [name: 'fk_config_env']
+    (project_id, cycle_id, id) [name: 'uq_config_cycle_id', unique]
+    (project_id, cycle_id, environment_id, device_id) [name: 'uq_config_scope', unique]
+  }
+  Note: 'Cấu hình môi trường và thiết bị của chu kỳ'
+}
+
+Table cycle_statuses {
+  code varchar(16) [not null, pk, note: 'Mã định danh nghiệp vụ.']
+  label_vi varchar(50) [not null, note: 'Nhãn hiển thị tiếng Việt.']
+  Note: 'Danh mục trạng thái chu kỳ'
+}
+
+Table cycle_decisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi quyết định chuyển trạng thái chu kỳ.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, test_cycles.project_id.']
+  cycle_id bigint [not null, note: 'Chu kỳ kiểm thử theo mô hình cũ; tham chiếu test_cycles.id.']
+  action varchar(16) [not null, note: 'Mã thao tác.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  outstanding_reason varchar(2000) [not null, note: 'Giải trình công việc chưa hoàn tất.']
+  scope_snapshot json [not null, note: 'Ảnh chụp phạm vi tại thời điểm quyết định.']
+  decided_by bigint [not null, note: 'Người ra quyết định; tham chiếu project_memberships.id.']
+  decided_at datetime(6) [not null, note: 'Thời điểm ra quyết định.']
+  indexes {
+    (project_id, decided_by) [name: 'fk_cycle_decision_actor']
+    (project_id, cycle_id, id) [name: 'ix_cycle_decision_history']
+  }
+  Note: 'Quyết định chuyển trạng thái chu kỳ\nCHECK ck_cycle_decision_action: (`action` in (\'CLOSE\',\'REOPEN\'))\nCHECK ck_cycle_decision_reason: (char_length(trim(`reason`)) > 0)'
+}
+
+Table run_items {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi hạng mục thực thi kiểm thử theo cấu hình; tham chiếu execution_attempts.run_item_id, run_scope_decisions.run_item_id.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, cycle_configurations.project_id, execution_attempts.project_id, test_case_revisions.project_id, run_scope_decisions.project_id.']
+  cycle_id bigint [not null, note: 'Chu kỳ kiểm thử theo mô hình cũ; tham chiếu cycle_configurations.cycle_id.']
+  configuration_id bigint [not null, note: 'Cấu hình của chu kỳ kiểm thử; tham chiếu cycle_configurations.id.']
+  test_case_id bigint [not null, note: 'Test case liên quan; tham chiếu test_case_revisions.test_case_id.']
+  revision_id bigint [not null, note: 'Phiên bản test case được sử dụng; tham chiếu test_case_revisions.id.']
+  assignee_membership_id bigint [not null, note: 'Thành viên dự án được phân công; tham chiếu project_memberships.id.']
+  latest_attempt_id bigint [null, note: 'Lần thực thi gần nhất; tham chiếu execution_attempts.id.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  scope_decision_id bigint [null, note: 'Quyết định phạm vi áp dụng cho hạng mục; tham chiếu run_scope_decisions.id.']
+  indexes {
+    (project_id, assignee_membership_id) [name: 'fk_run_assignee']
+    (project_id, id, latest_attempt_id) [name: 'fk_run_latest_attempt']
+    (project_id, test_case_id, revision_id) [name: 'fk_run_revision']
+    (project_id, id, scope_decision_id) [name: 'fk_run_scope_decision']
+    (project_id, cycle_id, assignee_membership_id, id) [name: 'ix_run_assignee']
+    (project_id, cycle_id, configuration_id, id, test_case_id, revision_id) [name: 'uq_run_file_pin', unique]
+    (project_id, id, test_case_id) [name: 'uq_run_project_case', unique]
+    (project_id, id) [name: 'uq_run_project_id', unique]
+    (project_id, cycle_id, configuration_id, test_case_id) [name: 'uq_run_scope', unique]
+  }
+  Note: 'Hạng mục thực thi kiểm thử theo cấu hình\nCHECK ck_run_version: (`lock_version` >= 0)'
+}
+
+Table run_item_assignments {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử phân công hạng mục thực thi.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, run_items.project_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  previous_membership_id bigint [null, note: 'Thành viên được giao trước thay đổi; tham chiếu project_memberships.id.']
+  assignee_membership_id bigint [not null, note: 'Thành viên dự án được phân công; tham chiếu project_memberships.id.']
+  assigned_by bigint [not null, note: 'Người bàn giao hoặc phân công; tham chiếu project_memberships.id.']
+  reason varchar(500) [not null, note: 'Lý do thực hiện thao tác.']
+  assigned_at datetime(6) [not null, note: 'Thời điểm bàn giao hoặc phân công.']
+  indexes {
+    (project_id, assigned_by) [name: 'fk_assignment_actor']
+    (project_id, previous_membership_id) [name: 'fk_assignment_previous']
+    (project_id, assignee_membership_id) [name: 'fk_assignment_target']
+    (project_id, run_item_id, id) [name: 'ix_assignment_history']
+  }
+  Note: 'Lịch sử phân công hạng mục thực thi'
+}
+
+Table run_scope_decisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi quyết định đưa vào hoặc loại khỏi phạm vi thực thi.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, run_items.project_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  excluded tinyint(1) [not null, note: 'Cờ loại hạng mục khỏi phạm vi.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  decided_by bigint [not null, note: 'Người ra quyết định; tham chiếu project_memberships.id.']
+  decided_at datetime(6) [not null, note: 'Thời điểm ra quyết định.']
+  indexes {
+    (project_id, decided_by) [name: 'fk_scope_decision_actor']
+    (project_id, run_item_id, id) [name: 'uq_scope_decision_run', unique]
+  }
+  Note: 'Quyết định đưa vào hoặc loại khỏi phạm vi thực thi\nCHECK ck_scope_decision_excluded: (`excluded` in (0,1))\nCHECK ck_scope_decision_reason: (char_length(trim(`reason`)) > 0)'
+}
+
+Table execution_attempts {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi các lần thực thi kiểm thử theo mô hình cũ.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu builds.project_id, project_memberships.project_id, file_work_sessions.project_id, run_items.project_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  attempt_no int [not null, note: 'Số thứ tự lần thực hiện.']
+  result_code varchar(16) [not null, note: 'Mã kết quả kiểm thử; tham chiếu execution_results.code.']
+  build_id bigint [not null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  executor_membership_id bigint [not null, note: 'Thành viên thực hiện kiểm thử; tham chiếu project_memberships.id.']
+  executed_at datetime(6) [not null, note: 'Thời điểm thực hiện kiểm thử.']
+  actual_result text [not null, note: 'Kết quả thực tế được ghi nhận.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  evidence_reference varchar(1000) [not null, note: 'Tham chiếu bằng chứng kiểm thử.']
+  context_snapshot json [not null, note: 'Ảnh chụp ngữ cảnh khi ghi nhận thao tác.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  file_work_session_id bigint [null, note: 'Phiên công việc khi thực thi; tham chiếu file_work_sessions.id.']
+  indexes {
+    (project_id, executor_membership_id) [name: 'fk_attempt_executor']
+    (project_id, file_work_session_id, executor_membership_id) [name: 'fk_attempt_file_session']
+    result_code [name: 'fk_attempt_result']
+    (project_id, build_id, run_item_id, attempt_no) [name: 'ix_attempt_build_run']
+    (project_id, file_work_session_id, run_item_id, id) [name: 'ix_attempt_file_session']
+    (project_id, run_item_id, executed_at, id) [name: 'ix_attempt_history']
+    (project_id, result_code, id) [name: 'ix_attempt_pending_bug']
+    (project_id, run_item_id, attempt_no) [name: 'uq_attempt_no', unique]
+    (project_id, request_key) [name: 'uq_attempt_request', unique]
+    (project_id, run_item_id, id) [name: 'uq_attempt_run_id', unique]
+  }
+  Note: 'Các lần thực thi kiểm thử theo mô hình cũ\nCHECK ck_attempt_actual: ((`result_code` <> \'NG\') or (char_length(trim(`actual_result`)) > 0))\nCHECK ck_attempt_no: (`attempt_no` > 0)\nCHECK ck_attempt_reason: ((`result_code` <> \'P\') or (char_length(trim(`reason`)) > 0))'
+}
+
+Table execution_results {
+  code varchar(16) [not null, pk, note: 'Mã định danh nghiệp vụ.']
+  label_vi varchar(50) [not null, note: 'Nhãn hiển thị tiếng Việt.']
+  Note: 'Danh mục kết quả kiểm thử'
+}
+
+Table file_work_groups {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi nhóm công việc theo tài liệu và cấu hình.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu cycle_configurations.project_id, project_memberships.project_id, import_batches.project_id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu import_batches.id.']
+  cycle_id bigint [not null, note: 'Chu kỳ kiểm thử theo mô hình cũ; tham chiếu cycle_configurations.cycle_id.']
+  configuration_id bigint [not null, note: 'Cấu hình của chu kỳ kiểm thử; tham chiếu cycle_configurations.id.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_by bigint [not null, note: 'Người cập nhật gần nhất; tham chiếu project_memberships.id.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  indexes {
+    (project_id, cycle_id, configuration_id) [name: 'fk_fw_group_config']
+    (project_id, created_by) [name: 'fk_fw_group_creator']
+    (project_id, updated_by) [name: 'fk_fw_group_editor']
+    (project_id, cycle_id, id) [name: 'ix_fw_group_cycle']
+    (project_id, document_id, cycle_id, configuration_id) [name: 'ix_fw_group_source']
+    (project_id, id, document_id, cycle_id, configuration_id) [name: 'uq_fw_group_context', unique]
+    (project_id, id, document_id) [name: 'uq_fw_group_document', unique]
+    (id, project_id) [name: 'uq_fw_group_pointer_order', unique]
+    (project_id, id) [name: 'uq_fw_group_project', unique]
+    (project_id, request_key) [name: 'uq_fw_group_request', unique]
+  }
+  Note: 'Nhóm công việc theo tài liệu và cấu hình\nCHECK ck_fw_group_version: (`lock_version` >= 0)'
+}
+
+Table file_work_group_items {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu file_work_groups.project_id, run_items.project_id, import_rows.project_id.']
+  group_id bigint [not null, note: 'Nhóm công việc tài liệu; tham chiếu file_work_groups.id.']
+  document_id bigint [not null, note: 'Tài liệu test case liên quan; tham chiếu file_work_groups.document_id, import_rows.batch_id.']
+  cycle_id bigint [not null, note: 'Chu kỳ kiểm thử theo mô hình cũ; tham chiếu file_work_groups.cycle_id, run_items.cycle_id.']
+  configuration_id bigint [not null, note: 'Cấu hình của chu kỳ kiểm thử; tham chiếu file_work_groups.configuration_id, run_items.configuration_id.']
+  import_row_id bigint [not null, note: 'Dòng nhập test case; tham chiếu import_rows.id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  test_case_id bigint [not null, note: 'Test case liên quan; tham chiếu run_items.test_case_id, import_rows.target_case_id.']
+  revision_id bigint [not null, note: 'Phiên bản test case được sử dụng; tham chiếu run_items.revision_id.']
+  indexes {
+    (project_id, group_id, document_id, cycle_id, configuration_id) [name: 'fk_fw_item_group']
+    (project_id, cycle_id, configuration_id, run_item_id, test_case_id, revision_id) [name: 'fk_fw_item_run_pin']
+    (project_id, document_id, import_row_id, test_case_id) [name: 'fk_fw_item_source']
+    (project_id, group_id, run_item_id) [name: 'PRIMARY', pk]
+    (project_id, run_item_id) [name: 'uq_fw_item_run', unique]
+    (project_id, group_id, import_row_id) [name: 'uq_fw_item_source', unique]
+  }
+  Note: 'Các case trong nhóm công việc tài liệu'
+}
+
+Table file_work_sessions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên thực hiện công việc trên thiết bị.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu device_allocations.project_id, builds.project_id, project_memberships.project_id, file_work_groups.project_id.']
+  group_id bigint [not null, note: 'Nhóm công việc tài liệu; tham chiếu file_work_groups.id.']
+  executor_membership_id bigint [not null, note: 'Thành viên thực hiện kiểm thử; tham chiếu project_memberships.id.']
+  allocation_id bigint [not null, note: 'Lần bàn giao thiết bị; tham chiếu device_allocations.id.']
+  asset_id bigint [not null, note: 'Thiết bị vật lý trong kho; tham chiếu device_allocations.asset_id.']
+  build_id bigint [not null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  state varchar(16) [not null, note: 'Trạng thái xử lý.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  context_snapshot json [not null, note: 'Ảnh chụp ngữ cảnh khi ghi nhận thao tác.']
+  started_at datetime(6) [not null, note: 'Thời điểm bắt đầu phiên.']
+  last_transition_at datetime(6) [not null, note: 'Thời điểm chuyển trạng thái gần nhất.']
+  ended_at datetime(6) [null, note: 'Thời điểm kết thúc phiên.']
+  active_asset_id bigint [null, note: 'Mã thiết bị được sinh khi bản ghi còn hoạt động, phục vụ ngăn cấp trùng. GENERATED STORED GENERATED AS (case when (`state` = \'DOING\') then `asset_id` else NULL end)']
+  active_group_id bigint [null, note: 'Mã nhóm được sinh cho phiên đang hoạt động, phục vụ chống trùng phiên. GENERATED STORED GENERATED AS (case when (`state` = \'DOING\') then `group_id` else NULL end)']
+  indexes {
+    (project_id, allocation_id, asset_id, executor_membership_id) [name: 'fk_fw_session_allocation']
+    (project_id, build_id) [name: 'fk_fw_session_build']
+    (project_id, executor_membership_id, state, id) [name: 'ix_fw_session_executor']
+    (project_id, group_id, id) [name: 'ix_fw_session_history']
+    active_asset_id [name: 'uq_fw_session_asset_doing', unique]
+    (project_id, id, executor_membership_id) [name: 'uq_fw_session_executor', unique]
+    (project_id, group_id, id) [name: 'uq_fw_session_group', unique]
+    (project_id, active_group_id) [name: 'uq_fw_session_group_doing', unique]
+    (project_id, id) [name: 'uq_fw_session_project', unique]
+  }
+  Note: 'Phiên thực hiện công việc trên thiết bị\nCHECK ck_fw_session_end: (((`state` in (\'DOING\',\'PAUSED\')) and (`ended_at` is null)) or ((`state` in (\'COMPLETED\',\'CANCELLED\')) and (`ended_at` is not null)))\nCHECK ck_fw_session_state: (`state` in (\'DOING\',\'PAUSED\',\'COMPLETED\',\'CANCELLED\'))\nCHECK ck_fw_session_time: ((`last_transition_at` >= `started_at`) and ((`ended_at` is null) or (`ended_at` >= `started_at`)))\nCHECK ck_fw_session_version: (`lock_version` >= 0)'
+}
+
+Table file_work_history {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử nhóm và phiên công việc.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, file_work_groups.project_id, file_work_sessions.project_id.']
+  group_id bigint [not null, note: 'Nhóm công việc tài liệu; tham chiếu file_work_groups.id, file_work_sessions.group_id.']
+  session_id bigint [null, note: 'Phiên công việc tài liệu; tham chiếu file_work_sessions.id.']
+  action varchar(16) [not null, note: 'Mã thao tác.']
+  from_state varchar(16) [null, note: 'Trạng thái trước thao tác.']
+  to_state varchar(16) [null, note: 'Trạng thái sau thao tác.']
+  group_version bigint [not null, note: 'Phiên bản nhóm công việc.']
+  session_version bigint [null, note: 'Phiên bản phiên công việc.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  details_json json [not null, note: 'Chi tiết thao tác ở dạng JSON.']
+  actor_membership_id bigint [not null, note: 'Thành viên dự án thực hiện thao tác; tham chiếu project_memberships.id.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    (project_id, actor_membership_id) [name: 'fk_fw_history_actor']
+    (project_id, group_id, session_id) [name: 'fk_fw_history_session']
+    (project_id, group_id, id) [name: 'ix_fw_history_group']
+  }
+  Note: 'Lịch sử nhóm và phiên công việc\nCHECK ck_fw_history_action: (`action` in (\'CREATE\',\'ASSIGN\',\'START\',\'PAUSE\',\'RESUME\',\'COMPLETE\',\'CANCEL\'))\nCHECK ck_fw_history_from: ((`from_state` is null) or (`from_state` in (\'READY\',\'DOING\',\'PAUSED\',\'COMPLETED\',\'CANCELLED\')))\nCHECK ck_fw_history_to: ((`to_state` is null) or (`to_state` in (\'READY\',\'DOING\',\'PAUSED\',\'COMPLETED\',\'CANCELLED\')))\nCHECK ck_fw_history_version: ((`group_version` >= 0) and ((`session_version` is null) or (`session_version` >= 0)))'
+}
+
+Table file_work_commands {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi biên nhận thao tác công việc tài liệu.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, file_work_groups.project_id, file_work_sessions.project_id.']
+  group_id bigint [not null, note: 'Nhóm công việc tài liệu; tham chiếu file_work_groups.id, file_work_sessions.group_id.']
+  session_id bigint [null, note: 'Phiên công việc tài liệu; tham chiếu file_work_sessions.id.']
+  action varchar(16) [not null, note: 'Mã thao tác.']
+  actor_membership_id bigint [not null, note: 'Thành viên dự án thực hiện thao tác; tham chiếu project_memberships.id.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  response_json json [not null, note: 'Phản hồi được lưu để trả lại khi yêu cầu lặp.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    (project_id, actor_membership_id) [name: 'fk_fw_command_actor']
+    (project_id, group_id, session_id) [name: 'fk_fw_command_session']
+    (project_id, group_id, id) [name: 'ix_fw_command_group']
+    (project_id, request_key) [name: 'uq_fw_command_request', unique]
+  }
+  Note: 'Biên nhận thao tác công việc tài liệu\nCHECK ck_fw_command_action: (`action` in (\'CREATE\',\'ASSIGN\',\'START\',\'PAUSE\',\'RESUME\',\'COMPLETE\',\'CANCEL\'))'
+}
+
+Table bug_retest_state {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu bug_details.project_id, bug_coverage_revisions.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_details.work_item_id, bug_coverage_revisions.work_item_id.']
+  round_no bigint [not null, default: 0, note: 'Số vòng xác minh Bug.']
+  current_coverage_id bigint [null, note: 'Phiên bản phạm vi xác minh hiện tại; tham chiếu bug_coverage_revisions.id.']
+  indexes {
+    (project_id, work_item_id) [name: 'PRIMARY', pk]
+    (project_id, work_item_id, current_coverage_id) [name: 'project_id']
+  }
+  Note: 'Trạng thái vòng kiểm thử lại Bug\nCHECK bug_retest_state_chk_1: (`round_no` >= 0)'
+}
+
+Table bug_coverage_revisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên bản phạm vi xác minh bug.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu bug_details.project_id, builds.project_id, project_memberships.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_details.work_item_id.']
+  revision_no bigint [not null, note: 'Số thứ tự phiên bản nội dung.']
+  round_no bigint [not null, note: 'Số vòng xác minh Bug.']
+  build_id bigint [not null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    (project_id, work_item_id, id) [name: 'project_id', unique]
+    (project_id, work_item_id, revision_no) [name: 'project_id_2', unique]
+    (project_id, build_id) [name: 'project_id_3']
+    (project_id, created_by) [name: 'project_id_4']
+  }
+  Note: 'Phiên bản phạm vi xác minh Bug\nCHECK bug_coverage_revisions_chk_1: ((`revision_no` > 0) and (`round_no` > 0) and (char_length(trim(`reason`)) > 0))'
+}
+
+Table bug_coverage_items {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi các hạng mục thuộc phạm vi xác minh.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu bug_coverage_revisions.project_id, run_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_coverage_revisions.work_item_id.']
+  coverage_revision_id bigint [not null, note: 'Phiên bản phạm vi xác minh Bug; tham chiếu bug_coverage_revisions.id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu run_items.id.']
+  indexes {
+    (coverage_revision_id, run_item_id) [name: 'coverage_revision_id', unique]
+    (project_id, work_item_id, coverage_revision_id, id) [name: 'project_id', unique]
+    (project_id, work_item_id, coverage_revision_id, id, run_item_id) [name: 'project_id_2', unique]
+    (project_id, run_item_id) [name: 'project_id_3']
+  }
+  Note: 'Các hạng mục thuộc phạm vi xác minh'
+}
+
+Table bug_closure_decisions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi quyết định kết thúc hoặc mở lại bug.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu bug_details.project_id, work_item_attachments.project_id, bug_coverage_revisions.project_id, builds.project_id, project_memberships.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_details.work_item_id, work_item_attachments.work_item_id, bug_coverage_revisions.work_item_id.']
+  decision_kind varchar(20) [not null, note: 'Loại quyết định xử lý Bug.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  evidence_attachment_id char(36) [null, note: 'Tệp đính kèm làm bằng chứng; tham chiếu work_item_attachments.id.']
+  source_reference varchar(1000) [not null, note: 'Thông tin tham chiếu nguồn.']
+  coverage_revision_id bigint [null, note: 'Phiên bản phạm vi xác minh Bug; tham chiếu bug_coverage_revisions.id.']
+  round_no bigint [not null, note: 'Số vòng xác minh Bug.']
+  build_id bigint [null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  decided_by bigint [not null, note: 'Người ra quyết định; tham chiếu project_memberships.id.']
+  decided_at datetime(6) [not null, note: 'Thời điểm ra quyết định.']
+  indexes {
+    (project_id, work_item_id, id) [name: 'ix_closure_history']
+    (project_id, work_item_id, evidence_attachment_id) [name: 'project_id']
+    (project_id, work_item_id, coverage_revision_id) [name: 'project_id_2']
+    (project_id, build_id) [name: 'project_id_3']
+    (project_id, decided_by) [name: 'project_id_4']
+  }
+  Note: 'Quyết định kết thúc hoặc mở lại Bug\nCHECK bug_closure_decisions_chk_1: (`decision_kind` in (\'FIXED\',\'UNREPRODUCIBLE\',\'WONTFIX\',\'REOPEN\'))\nCHECK bug_closure_decisions_chk_2: (char_length(trim(`reason`)) > 0)\nCHECK bug_closure_decisions_chk_3: ((`decision_kind` not in (\'UNREPRODUCIBLE\',\'WONTFIX\')) or ((`evidence_attachment_id` is not null) and (char_length(trim(`source_reference`)) > 0)))'
+}
+
+Table bug_verification_attempts {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi kết quả từng lần xác minh bug.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu retest_request_items.project_id, work_item_attachments.project_id, execution_attempts.project_id, project_memberships.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu retest_request_items.work_item_id, work_item_attachments.work_item_id.']
+  request_id bigint [not null, note: 'Yêu cầu kiểm thử lại được xác minh; tham chiếu retest_request_items.request_id.']
+  coverage_item_id bigint [not null, note: 'Hạng mục trong phạm vi xác minh Bug; tham chiếu retest_request_items.coverage_item_id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu retest_request_items.run_item_id, execution_attempts.run_item_id.']
+  verdict varchar(8) [not null, note: 'Kết luận xác minh Bug.']
+  actual_result text [not null, note: 'Kết quả thực tế được ghi nhận.']
+  evidence_attachment_id char(36) [null, note: 'Tệp đính kèm làm bằng chứng; tham chiếu work_item_attachments.id.']
+  execution_attempt_id bigint [null, note: 'Lần thực thi làm bằng chứng xác minh; tham chiếu execution_attempts.id.']
+  verified_by bigint [not null, note: 'Người xác minh; tham chiếu project_memberships.id.']
+  verified_at datetime(6) [not null, note: 'Thời điểm xác minh.']
+  indexes {
+    (project_id, work_item_id, coverage_item_id, id) [name: 'ix_verification_latest']
+    (project_id, request_id, coverage_item_id) [name: 'project_id', unique]
+    (project_id, work_item_id, request_id, coverage_item_id, run_item_id) [name: 'project_id_2']
+    (project_id, work_item_id, evidence_attachment_id) [name: 'project_id_3']
+    (project_id, run_item_id, execution_attempt_id) [name: 'project_id_4']
+    (project_id, verified_by) [name: 'project_id_5']
+  }
+  Note: 'Kết quả từng lần xác minh Bug\nCHECK bug_verification_attempts_chk_1: (`verdict` in (\'PASS\',\'FAIL\'))\nCHECK bug_verification_attempts_chk_2: (char_length(trim(`actual_result`)) > 0)'
+}
+
+Table retest_requests {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi yêu cầu kiểm thử lại bug.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu bug_coverage_revisions.project_id, builds.project_id, environments.project_id, devices.project_id, project_memberships.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu bug_coverage_revisions.work_item_id.']
+  coverage_revision_id bigint [not null, note: 'Phiên bản phạm vi xác minh Bug; tham chiếu bug_coverage_revisions.id.']
+  round_no bigint [not null, note: 'Số vòng xác minh Bug.']
+  build_id bigint [not null, note: 'Bản build dùng cho thao tác; tham chiếu builds.id.']
+  environment_id bigint [not null, note: 'Môi trường kiểm thử liên quan; tham chiếu environments.id.']
+  device_id bigint [not null, note: 'Thiết bị kiểm thử theo danh mục dự án; tham chiếu devices.id.']
+  verification_scope varchar(16) [not null, note: 'Phạm vi kiểm thử lại được yêu cầu.']
+  assignee_membership_id bigint [not null, note: 'Thành viên dự án được phân công; tham chiếu project_memberships.id.']
+  status varchar(16) [not null, default: 'OPEN', note: 'Trạng thái xử lý bản ghi.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  context_snapshot json [not null, note: 'Ảnh chụp ngữ cảnh khi ghi nhận thao tác.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  submit_request_key varchar(64) [null, note: 'Khóa chống gửi trùng kết quả kiểm thử lại.']
+  submit_checksum char(64) [null, note: 'Checksum nội dung gửi kết quả.']
+  submitted_by bigint [null, note: 'Người gửi kết quả; tham chiếu project_memberships.id.']
+  submitted_at datetime(6) [null, note: 'Thời điểm gửi kết quả.']
+  indexes {
+    (project_id, work_item_id, id) [name: 'ix_retest_bug']
+    (project_id, status, assignee_membership_id, id) [name: 'ix_retest_queue']
+    (project_id, id) [name: 'project_id', unique]
+    (project_id, work_item_id, coverage_revision_id, id) [name: 'project_id_2', unique]
+    (project_id, request_key) [name: 'project_id_3', unique]
+    (project_id, build_id) [name: 'project_id_4']
+    (project_id, environment_id) [name: 'project_id_5']
+    (project_id, device_id) [name: 'project_id_6']
+    (project_id, assignee_membership_id) [name: 'project_id_7']
+    (project_id, created_by) [name: 'project_id_8']
+    (project_id, submitted_by) [name: 'project_id_9']
+  }
+  Note: 'Yêu cầu kiểm thử lại Bug\nCHECK retest_requests_chk_1: (`verification_scope` in (\'BUG_ONLY\',\'FULL_CASE\'))\nCHECK retest_requests_chk_2: (`status` in (\'OPEN\',\'SUBMITTED\',\'CANCELLED\'))\nCHECK retest_requests_chk_3: ((`round_no` > 0) and (`lock_version` >= 0))'
+}
+
+Table retest_request_items {
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu retest_requests.project_id, bug_coverage_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu retest_requests.work_item_id, bug_coverage_items.work_item_id.']
+  coverage_revision_id bigint [not null, note: 'Phiên bản phạm vi xác minh Bug; tham chiếu retest_requests.coverage_revision_id, bug_coverage_items.coverage_revision_id.']
+  request_id bigint [not null, note: 'Định danh yêu cầu để truy vết; tham chiếu retest_requests.id.']
+  coverage_item_id bigint [not null, note: 'Hạng mục trong phạm vi xác minh Bug; tham chiếu bug_coverage_items.id.']
+  run_item_id bigint [not null, note: 'Hạng mục thực thi kiểm thử; tham chiếu bug_coverage_items.run_item_id.']
+  indexes {
+    (project_id, request_id, coverage_item_id) [name: 'PRIMARY', pk]
+    (project_id, work_item_id, request_id, coverage_item_id, run_item_id) [name: 'project_id', unique]
+    (project_id, work_item_id, coverage_revision_id, request_id) [name: 'project_id_2']
+    (project_id, work_item_id, coverage_revision_id, coverage_item_id, run_item_id) [name: 'project_id_3']
+  }
+  Note: 'Hạng mục trong yêu cầu kiểm thử lại'
+}
+
+Table rulesets {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi bộ quy tắc kiểm thử; tham chiếu rule_versions.ruleset_id.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu rule_versions.project_id, projects.id.']
+  code varchar(32) [not null, note: 'Mã định danh nghiệp vụ.']
+  name varchar(100) [not null, note: 'Tên hiển thị.']
+  active tinyint(1) [not null, default: 1, note: 'Cờ đang hoạt động.']
+  active_version_id bigint [null, note: 'Phiên bản bộ quy tắc đang hiệu lực; tham chiếu rule_versions.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  indexes {
+    (project_id, id, active_version_id) [name: 'fk_ruleset_active_version']
+    (project_id, code) [name: 'uq_ruleset_project_code', unique]
+    (project_id, id) [name: 'uq_ruleset_project_id', unique]
+  }
+  Note: 'Bộ quy tắc kiểm thử'
+}
+
+Table rule_versions {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi phiên bản bộ quy tắc.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, rulesets.project_id.']
+  ruleset_id bigint [not null, note: 'Bộ quy tắc; tham chiếu rulesets.id.']
+  version_no int [not null, note: 'Số thứ tự phiên bản bộ quy tắc.']
+  content_json json [not null, note: 'Nội dung có cấu trúc ở dạng JSON.']
+  published_at datetime(6) [null, note: 'Thời điểm công bố.']
+  published_by bigint [null, note: 'Người công bố; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  indexes {
+    (project_id, created_by) [name: 'fk_rv_created_by']
+    (project_id, published_by) [name: 'fk_rv_published_by']
+    (project_id, id) [name: 'uq_rule_version_project_id', unique]
+    (project_id, ruleset_id, id) [name: 'uq_rv_ruleset_id', unique]
+    (project_id, ruleset_id, version_no) [name: 'uq_rv_ruleset_no', unique]
+  }
+  Note: 'Phiên bản bộ quy tắc'
+}
+
+Table redmine_bindings {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi liên kết ticket nội bộ với redmine.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, work_items.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu work_items.id.']
+  correlation_marker char(36) [not null, note: 'Dấu liên kết để nhận diện Ticket khi đồng bộ.']
+  instance_hash char(64) [not null, note: 'Mã băm nhận diện máy chủ tích hợp.']
+  configuration_json json [not null, note: 'Ảnh chụp cấu hình tích hợp ở dạng JSON.']
+  external_issue_id bigint [null, note: 'Định danh Ticket trên Redmine.']
+  create_attempted tinyint(1) [not null, default: 0, note: 'Đã thử tạo Ticket trên hệ thống ngoài.']
+  delivered_source_version bigint [null, note: 'Phiên bản dữ liệu nội bộ đã gửi thành công.']
+  delivered_fingerprint char(64) [null, note: 'Dấu vân tay dữ liệu đã gửi.']
+  delivered_payload json [null, note: 'Nội dung đã gửi thành công.']
+  observed_fingerprint char(64) [null, note: 'Dấu vân tay dữ liệu quan sát từ hệ thống ngoài.']
+  observed_payload json [null, note: 'Dữ liệu quan sát từ hệ thống ngoài.']
+  observed_at datetime(6) [null, note: 'Thời điểm quan sát trạng thái hệ thống ngoài.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  indexes {
+    (project_id, created_by) [name: 'fk_redmine_binding_actor']
+    (project_id, work_item_id, id) [name: 'uq_redmine_binding_scope', unique]
+    (project_id, work_item_id) [name: 'uq_redmine_binding_work', unique]
+    correlation_marker [name: 'uq_redmine_marker', unique]
+    (instance_hash, external_issue_id) [name: 'uq_redmine_remote', unique]
+  }
+  Note: 'Liên kết Ticket nội bộ với Redmine\nCHECK ck_redmine_create_attempted: (`create_attempted` in (0,1))\nCHECK ck_redmine_remote_id: ((`external_issue_id` is null) or (`external_issue_id` > 0))'
+}
+
+Table redmine_outbox {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi hàng đợi đồng bộ redmine.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, redmine_bindings.project_id.']
+  work_item_id bigint [not null, note: 'Ticket liên quan; tham chiếu redmine_bindings.work_item_id.']
+  binding_id bigint [not null, note: 'Liên kết Ticket với Redmine; tham chiếu redmine_bindings.id.']
+  operation varchar(16) [not null, note: 'Loại thao tác tích hợp.']
+  status varchar(20) [not null, default: 'QUEUED', note: 'Trạng thái xử lý bản ghi.']
+  source_version bigint [not null, note: 'Phiên bản đối tượng nguồn dùng khi gửi.']
+  payload_json json [not null, note: 'Dữ liệu gửi ở định dạng JSON.']
+  payload_checksum char(64) [not null, note: 'Checksum dữ liệu gửi.']
+  expected_remote_fingerprint char(64) [null, note: 'Dấu vân tay phía ngoài dự kiến để phát hiện xung đột.']
+  request_key varchar(100) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_checksum char(64) [not null, note: 'Checksum nội dung yêu cầu để phát hiện dùng lại khóa với dữ liệu khác.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  created_by bigint [not null, note: 'Người tạo bản ghi; tham chiếu project_memberships.id.']
+  dispatch_by bigint [not null, note: 'Người chịu trách nhiệm phát lệnh gửi; tham chiếu project_memberships.id.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  updated_at datetime(6) [not null, note: 'Thời điểm cập nhật gần nhất.']
+  attempt_count int [not null, default: 0, note: 'Số lần gửi đã thực hiện.']
+  max_attempts int [not null, default: 5, note: 'Giới hạn số lần gửi.']
+  next_attempt_at datetime(6) [not null, note: 'Thời điểm được phép thử gửi tiếp.']
+  lease_key char(36) [null, note: 'Khóa nhận diện quyền xử lý tạm thời của worker.']
+  lease_until datetime(6) [null, note: 'Thời điểm hết hạn quyền xử lý tạm thời.']
+  reconcile_only tinyint(1) [not null, default: 0, note: 'Chỉ đối soát trạng thái, không gửi lại thao tác.']
+  error_code varchar(64) [null, note: 'Mã lỗi xử lý.']
+  http_status smallint [null, note: 'Mã trạng thái HTTP của hệ thống ngoài.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  active_binding bigint [null, note: 'Liên kết đang có tác vụ chưa kết thúc, dùng ngăn gửi trùng. GENERATED STORED GENERATED AS (case when (`status` in (\'QUEUED\',\'RUNNING\',\'RETRY_WAIT\',\'UNCERTAIN\',\'CONFLICT\')) then `binding_id` else NULL end)']
+  indexes {
+    (project_id, created_by) [name: 'fk_redmine_outbox_actor']
+    (project_id, work_item_id, binding_id) [name: 'fk_redmine_outbox_binding']
+    (project_id, dispatch_by) [name: 'fk_redmine_outbox_dispatch_actor']
+    (status, next_attempt_at, id) [name: 'ix_redmine_dispatch']
+    (status, lease_until, id) [name: 'ix_redmine_expired_lease']
+    (project_id, work_item_id, id) [name: 'ix_redmine_work_history']
+    active_binding [name: 'uq_redmine_active', unique]
+    (project_id, id) [name: 'uq_redmine_outbox_scope', unique]
+    (project_id, request_key) [name: 'uq_redmine_request', unique]
+  }
+  Note: 'Hàng đợi đồng bộ Redmine\nCHECK ck_redmine_attempt_count: ((`attempt_count` >= 0) and (`max_attempts` > 0))\nCHECK ck_redmine_delivery_status: (`status` in (\'QUEUED\',\'RUNNING\',\'RETRY_WAIT\',\'UNCERTAIN\',\'DELIVERED\',\'FAILED\',\'CONFLICT\',\'SUPERSEDED\'))\nCHECK ck_redmine_operation: (`operation` in (\'PUBLISH\',\'RECONCILE\'))\nCHECK ck_redmine_reason: (char_length(trim(`reason`)) > 0)\nCHECK ck_redmine_reconcile: (`reconcile_only` in (0,1))'
+}
+
+Table redmine_delivery_attempts {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lịch sử từng lần gửi sang redmine.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu project_memberships.project_id, redmine_outbox.project_id.']
+  outbox_id bigint [not null, note: 'Tác vụ trong hàng đợi Redmine; tham chiếu redmine_outbox.id.']
+  attempt_no int [not null, note: 'Số thứ tự lần thực hiện.']
+  lease_key char(36) [not null, note: 'Khóa nhận diện quyền xử lý tạm thời của worker.']
+  outcome varchar(24) [not null, note: 'Kết quả của lần gửi.']
+  error_code varchar(64) [null, note: 'Mã lỗi xử lý.']
+  http_status smallint [null, note: 'Mã trạng thái HTTP của hệ thống ngoài.']
+  actor_membership_id bigint [not null, note: 'Thành viên dự án thực hiện thao tác; tham chiếu project_memberships.id.']
+  reason varchar(1000) [not null, note: 'Lý do thực hiện thao tác.']
+  occurred_at datetime(6) [not null, note: 'Thời điểm xảy ra sự kiện.']
+  indexes {
+    (project_id, actor_membership_id) [name: 'fk_redmine_attempt_actor']
+    (project_id, outbox_id, id) [name: 'ix_redmine_attempt_history']
+    (project_id, outbox_id, lease_key) [name: 'uq_redmine_attempt', unique]
+  }
+  Note: 'Lịch sử từng lần gửi sang Redmine\nCHECK ck_redmine_attempt_no: (`attempt_no` > 0)'
+}
+
+Table ai_generated_drafts {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi bản nháp do ai sinh.']
+  project_id bigint [not null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  purpose varchar(64) [not null, note: 'Mục đích yêu cầu AI.']
+  source_reference varchar(160) [not null, note: 'Thông tin tham chiếu nguồn.']
+  prompt_version varchar(64) [not null, note: 'Phiên bản mẫu prompt.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_hash char(64) [not null, note: 'Giá trị băm nội dung yêu cầu.']
+  state varchar(16) [not null, default: 'GENERATING', note: 'Trạng thái xử lý.']
+  model varchar(100) [not null, note: 'Tên mô hình AI thực tế xử lý.']
+  response_id varchar(100) [null, note: 'Định danh phản hồi do nhà cung cấp AI trả về.']
+  content_json json [null, note: 'Nội dung có cấu trúc ở dạng JSON.']
+  edited_text text [null, note: 'Nội dung bản nháp sau người dùng chỉnh sửa.']
+  lock_version bigint [not null, default: 0, note: 'Phiên bản khóa lạc quan để phát hiện cập nhật đồng thời.']
+  failure_code varchar(64) [null, note: 'Mã nguyên nhân thất bại.']
+  input_tokens int [null, note: 'Số token đầu vào được ghi nhận.']
+  output_tokens int [null, note: 'Số token đầu ra được ghi nhận.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  completed_at datetime(6) [null, note: 'Thời điểm hoàn tất xử lý.']
+  expires_at datetime(6) [not null, note: 'Thời điểm hết hạn.']
+  provider varchar(20) [not null, default: 'OPENAI_API', note: 'Nhà cung cấp hoặc hệ thống tích hợp.']
+  connection_id varchar(36) [null, note: 'Định danh cấu hình kết nối AI.']
+  connection_version bigint [not null, default: 0, note: 'Phiên bản cấu hình kết nối AI.']
+  requested_model varchar(100) [null, note: 'Tên mô hình AI được yêu cầu.']
+  indexes {
+    created_by [name: 'fk_ai_draft_author']
+    (expires_at, id) [name: 'ix_ai_draft_expiry']
+    (project_id, created_at, id) [name: 'ix_ai_draft_project_time']
+    (project_id, created_by, request_key) [name: 'uq_ai_draft_request', unique]
+  }
+  Note: 'Bản nháp do AI sinh\nCHECK chk_ai_draft_provider: (`provider` in (\'OPENAI_API\',\'CHATGPT\',\'OLLAMA\'))\nCHECK ck_ai_draft_edit: ((`lock_version` >= 0) and ((`edited_text` is null) or ((`state` = \'READY\') and (char_length(`edited_text`) <= 12000))))\nCHECK ck_ai_draft_expiry: (`expires_at` > `created_at`)\nCHECK ck_ai_draft_state: (((`state` = \'GENERATING\') and (`content_json` is null) and (`response_id` is null) and (`failure_code` is null) and (`completed_at` is null) and (`input_tokens` is null) and (`output_tokens` is null)) or ((`state` = \'READY\') and (`content_json` is not null) and (json_type(`content_json`) = \'OBJECT\') and (`response_id` is not null) and (`failure_code` is null) and (`completed_at` is not null) and (`input_tokens` is not null) and (`input_tokens` >= 0) and (`output_tokens` is not null) and (`output_tokens` >= 0)) or ((`state` = \'FAILED\') and (`content_json` is null) and (`response_id` is null) and (`failure_code` is not null) and (`completed_at` is not null) and (`input_tokens` is null) and (`output_tokens` is null)))'
+}
+
+Table ai_chat_threads {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi cuộc hội thoại ai riêng tư.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu identity_users.id.']
+  project_id bigint [null, note: 'Dự án sở hữu bản ghi; tham chiếu projects.id.']
+  purpose varchar(64) [null, note: 'Mục đích yêu cầu AI.']
+  target_id bigint [null, note: 'Định danh đối tượng trong phạm vi cuộc hội thoại.']
+  source_reference varchar(160) [null, note: 'Thông tin tham chiếu nguồn.']
+  provider varchar(20) [not null, note: 'Nhà cung cấp hoặc hệ thống tích hợp.']
+  model varchar(100) [not null, note: 'Tên mô hình AI thực tế xử lý.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  expires_at datetime(6) [not null, note: 'Thời điểm hết hạn.']
+  indexes {
+    project_id [name: 'fk_ai_chat_project']
+    (expires_at, id) [name: 'ix_ai_chat_expiry']
+    (created_by, id) [name: 'ix_ai_chat_owner_time']
+    (id, created_by) [name: 'uq_ai_chat_owner', unique]
+  }
+  Note: 'Cuộc hội thoại AI riêng tư\nCHECK ck_ai_chat_expiry: (`expires_at` > `created_at`)\nCHECK ck_ai_chat_provider: (`provider` in (\'OPENAI_API\',\'CHATGPT\',\'OLLAMA\'))\nCHECK ck_ai_chat_scope: (((`project_id` is null) and (`purpose` is null) and (`target_id` is null) and (`source_reference` is null)) or ((`project_id` is not null) and (`purpose` is not null) and (`purpose` <> \'MY_PROJECTS\') and (`source_reference` is not null)) or ((`project_id` is null) and (`purpose` = \'MY_PROJECTS\') and (`target_id` is null) and (`source_reference` is not null) and regexp_like(`source_reference`,\'^portfolio-v1:[0-9a-f]{64}$\',\'c\')))'
+}
+
+Table ai_chat_turns {
+  id bigint [not null, pk, increment, note: 'Định danh bản ghi lượt trao đổi và phản hồi ai.']
+  thread_id bigint [not null, note: 'Cuộc hội thoại AI; tham chiếu ai_chat_threads.id.']
+  created_by varchar(36) [not null, note: 'Người tạo bản ghi; tham chiếu ai_chat_threads.created_by.']
+  request_key varchar(64) [not null, note: 'Khóa chống thực hiện trùng yêu cầu.']
+  request_hash char(64) [not null, note: 'Giá trị băm nội dung yêu cầu.']
+  user_text text [not null, note: 'Nội dung người dùng gửi AI.']
+  state varchar(16) [not null, default: 'GENERATING', note: 'Trạng thái xử lý.']
+  content_json json [null, note: 'Nội dung có cấu trúc ở dạng JSON.']
+  sources_json json [not null, note: 'Danh sách nguồn dữ liệu cho phản hồi AI dạng JSON.']
+  context_truncated tinyint(1) [not null, note: 'Cờ ngữ cảnh đã bị rút gọn do giới hạn.']
+  failure_code varchar(64) [null, note: 'Mã nguyên nhân thất bại.']
+  provider varchar(20) [not null, note: 'Nhà cung cấp hoặc hệ thống tích hợp.']
+  requested_model varchar(100) [not null, note: 'Tên mô hình AI được yêu cầu.']
+  model varchar(100) [null, note: 'Tên mô hình AI thực tế xử lý.']
+  connection_id varchar(36) [null, note: 'Định danh cấu hình kết nối AI.']
+  connection_version bigint [not null, default: 0, note: 'Phiên bản cấu hình kết nối AI.']
+  response_id varchar(100) [null, note: 'Định danh phản hồi do nhà cung cấp AI trả về.']
+  input_tokens int [null, note: 'Số token đầu vào được ghi nhận.']
+  output_tokens int [null, note: 'Số token đầu ra được ghi nhận.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  completed_at datetime(6) [null, note: 'Thời điểm hoàn tất xử lý.']
+  expires_at datetime(6) [not null, note: 'Thời điểm hết hạn.']
+  indexes {
+    (thread_id, created_by) [name: 'fk_ai_chat_turn_owner']
+    (created_by, created_at) [name: 'ix_ai_chat_turn_daily']
+    (state, created_at) [name: 'ix_ai_chat_turn_pending']
+    (thread_id, id) [name: 'ix_ai_chat_turn_thread']
+    (created_by, request_key) [name: 'uq_ai_chat_request', unique]
+  }
+  Note: 'Lượt trao đổi và phản hồi AI\nCHECK ck_ai_chat_sources: (json_type(`sources_json`) = \'ARRAY\')\nCHECK ck_ai_chat_text: (char_length(`user_text`) between 1 and 2000)\nCHECK ck_ai_chat_turn_expiry: (`expires_at` > `created_at`)\nCHECK ck_ai_chat_turn_provider: (`provider` in (\'OPENAI_API\',\'CHATGPT\',\'OLLAMA\'))\nCHECK ck_ai_chat_turn_state: (((`state` = \'GENERATING\') and (`content_json` is null) and (`failure_code` is null) and (`completed_at` is null) and (`response_id` is null) and (`model` is null) and (`input_tokens` is null) and (`output_tokens` is null)) or ((`state` = \'FAILED\') and (`content_json` is null) and (`failure_code` is not null) and (`completed_at` is not null) and (`response_id` is null) and (`model` is null) and (`input_tokens` is null) and (`output_tokens` is null)) or ((`state` = \'READY\') and (`content_json` is not null) and (json_type(`content_json`) = \'OBJECT\') and (`failure_code` is null) and (`completed_at` is not null) and (`response_id` is not null) and (`model` is not null) and ((`input_tokens` is null) or (`input_tokens` >= 0)) and ((`output_tokens` is null) or (`output_tokens` >= 0))))'
+}
+
+Table ai_chat_admission {
+  id int [not null, pk, note: 'Khóa duy nhất có giá trị 1; dùng khóa hàng khi điều phối tiếp nhận yêu cầu AI.']
+  Note: 'Khóa điều phối tiếp nhận yêu cầu AI\nCHECK ck_ai_chat_admission: (`id` = 1)'
+}
+
+Table application_info {
+  id smallint [not null, pk, note: 'Định danh bản ghi thông tin cài đặt ứng dụng.']
+  system_key varchar(32) [not null, note: 'Mã nhận diện ứng dụng.']
+  display_name varchar(100) [not null, note: 'Tên hiển thị.']
+  installed_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'Thời điểm cài đặt ứng dụng.']
+  indexes {
+    system_key [name: 'uq_application_system_key', unique]
+  }
+  Note: 'Thông tin cài đặt ứng dụng\nCHECK ck_application_singleton: (`id` = 1)'
+}
+
+Table foundation_checks {
+  id varchar(36) [not null, pk, note: 'Định danh bản ghi bản ghi kiểm tra nền tảng kỹ thuật.']
+  message varchar(160) [not null, note: 'Nội dung thông báo.']
+  created_at datetime(6) [not null, note: 'Thời điểm tạo bản ghi.']
+  indexes {
+    (created_at, id) [name: 'ix_foundation_checks_created']
+  }
+  Note: 'Bản ghi kiểm tra nền tảng kỹ thuật'
+}
+
+Table flyway_schema_history {
+  installed_rank int [not null, pk, note: 'Thứ tự bản ghi migration trong lịch sử Flyway.']
+  version varchar(50) [null, note: 'Phiên bản migration.']
+  description varchar(200) [not null, note: 'Mô tả migration đã chạy.']
+  type varchar(20) [not null, note: 'Loại migration Flyway.']
+  script varchar(1000) [not null, note: 'Tên script hoặc lớp migration.']
+  checksum int [null, note: 'Checksum migration dùng phát hiện thay đổi sau áp dụng.']
+  installed_by varchar(100) [not null, note: 'Tài khoản database thực hiện migration.']
+  installed_on timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'Thời điểm áp dụng migration.']
+  execution_time int [not null, note: 'Thời gian chạy migration tính bằng mili giây.']
+  success tinyint(1) [not null, note: 'Migration có thực hiện thành công hay không.']
+  indexes {
+    success [name: 'flyway_schema_history_s_idx']
+  }
+  Note: 'Lịch sử migration Flyway'
+}
+
+Table spring_session {
+  PRIMARY_ID char(36) [not null, pk, note: 'Định danh nội bộ của phiên Spring Session.']
+  SESSION_ID char(36) [not null, note: 'Mã phiên đăng nhập.']
+  CREATION_TIME bigint [not null, note: 'Thời điểm tạo phiên, mili giây Unix.']
+  LAST_ACCESS_TIME bigint [not null, note: 'Thời điểm truy cập gần nhất, mili giây Unix.']
+  MAX_INACTIVE_INTERVAL int [not null, note: 'Thời gian không hoạt động tối đa, tính bằng giây.']
+  EXPIRY_TIME bigint [not null, note: 'Thời điểm hết hạn phiên, mili giây Unix.']
+  PRINCIPAL_NAME varchar(100) [null, note: 'Tên định danh principal được Spring Session lưu.']
+  indexes {
+    SESSION_ID [name: 'SPRING_SESSION_IX1', unique]
+    EXPIRY_TIME [name: 'SPRING_SESSION_IX2']
+    PRINCIPAL_NAME [name: 'SPRING_SESSION_IX3']
+  }
+  Note: 'Phiên đăng nhập Spring Session'
+}
+
+Table spring_session_attributes {
+  SESSION_PRIMARY_ID char(36) [not null, note: 'Định danh nội bộ phiên sở hữu thuộc tính; tham chiếu spring_session.PRIMARY_ID.']
+  ATTRIBUTE_NAME varchar(200) [not null, note: 'Tên thuộc tính phiên.']
+  ATTRIBUTE_BYTES blob [not null, note: 'Giá trị thuộc tính phiên đã tuần tự hóa.']
+  indexes {
+    (SESSION_PRIMARY_ID, ATTRIBUTE_NAME) [name: 'PRIMARY', pk]
+  }
+  Note: 'Thuộc tính phiên đăng nhập'
+}
+
+Ref fk_identity_role: identity_users.role_code > identity_roles.code [delete: no action, update: no action]
+Ref fk_identity_profile_user: identity_profiles.user_id > identity_users.id [delete: no action, update: no action]
+Ref fk_audit_project: identity_audit.project_id > projects.id [delete: no action, update: no action]
+Ref fk_identity_audit_actor: identity_audit.actor_id > identity_users.id [delete: no action, update: no action]
+Ref fk_identity_audit_subject: identity_audit.subject_id > identity_users.id [delete: no action, update: no action]
+Ref fk_system_admin_user: system_admin_registry.user_id > identity_users.id [delete: no action, update: no action]
+Ref fk_projects_created_by: projects.created_by > identity_users.id [delete: no action, update: no action]
+Ref fk_projects_updated_by: projects.updated_by > identity_users.id [delete: no action, update: no action]
+Ref fk_membership_project: project_memberships.project_id > projects.id [delete: no action, update: no action]
+Ref fk_membership_user: project_memberships.user_id > identity_users.id [delete: no action, update: no action]
+Ref fk_project_audit_actor: project_audit.actor_id > identity_users.id [delete: no action, update: no action]
+Ref fk_project_audit_project: project_audit.project_id > projects.id [delete: no action, update: no action]
+Ref fk_counter_project: project_counters.project_id > projects.id [delete: no action, update: no action]
+Ref fk_project_lifecycle_actor: project_lifecycle_decisions.actor_id > identity_users.id [delete: no action, update: no action]
+Ref fk_project_lifecycle_project: project_lifecycle_decisions.project_id > projects.id [delete: no action, update: no action]
+Ref fk_ms_project: milestones.project_id > projects.id [delete: no action, update: no action]
+Ref fk_cat_project: categories.project_id > projects.id [delete: no action, update: no action]
+Ref fk_project_notes_creator: project_notes.created_by > identity_users.id [delete: no action, update: no action]
+Ref fk_project_notes_editor: project_notes.updated_by > identity_users.id [delete: no action, update: no action]
+Ref fk_project_notes_project: project_notes.project_id > projects.id [delete: no action, update: no action]
+Ref fk_res_current_revision: project_resources.(project_id, id, current_revision_id) > resource_revisions.(project_id, resource_id, id) [delete: no action, update: no action]
+Ref fk_res_project: project_resources.project_id > projects.id [delete: no action, update: no action]
+Ref fk_rr_edited_by: resource_revisions.(project_id, edited_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_rr_resource: resource_revisions.(project_id, resource_id) > project_resources.(project_id, id) [delete: no action, update: no action]
+Ref project_status_reports_ibfk_1: project_status_reports.project_id > projects.id [delete: no action, update: no action]
+Ref project_status_reports_ibfk_2: project_status_reports.(project_id, author_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref project_status_reports_ibfk_3: project_status_reports.created_by > identity_users.id [delete: no action, update: no action]
+Ref project_management_reports_ibfk_1: project_management_reports.project_id > projects.id [delete: no action, update: no action]
+Ref project_management_reports_ibfk_2: project_management_reports.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref project_management_reports_ibfk_3: project_management_reports.created_by_user_id > identity_users.id [delete: no action, update: no action]
+Ref project_management_reports_ibfk_4: project_management_reports.updated_by_user_id > identity_users.id [delete: no action, update: no action]
+Ref project_dashboard_days_ibfk_1: project_dashboard_days.project_id > projects.id [delete: no action, update: no action]
+Ref project_dashboard_risks_ibfk_1: project_dashboard_risks.project_id > projects.id [delete: no action, update: no action]
+Ref project_health_notifications_ibfk_1: project_health_notifications.project_id > projects.id [delete: no action, update: no action]
+Ref project_health_notifications_ibfk_2: project_health_notifications.recipient_user_id > identity_users.id [delete: no action, update: no action]
+Ref testing_features_ibfk_1: testing_features.project_id > projects.id [delete: no action, update: no action]
+Ref testing_features_ibfk_2: testing_features.(project_id, source_cycle_id) > test_cycles.(project_id, id) [delete: no action, update: no action]
+Ref testing_features_ibfk_3: testing_features.created_by > identity_users.id [delete: no action, update: no action]
+Ref testing_features_ibfk_4: testing_features.updated_by > identity_users.id [delete: no action, update: no action]
+Ref feature_test_versions_ibfk_1: feature_test_versions.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref feature_test_versions_ibfk_2: feature_test_versions.created_by > identity_users.id [delete: no action, update: no action]
+Ref fk_test_version_deleted_by: feature_test_versions.deleted_by > identity_users.id [delete: no action, update: no action]
+Ref feature_test_environments_ibfk_1: feature_test_environments.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref feature_test_environments_ibfk_2: feature_test_environments.created_by > identity_users.id [delete: no action, update: no action]
+Ref feature_test_environments_ibfk_3: feature_test_environments.deleted_by > identity_users.id [delete: no action, update: no action]
+Ref fk_document_feature: import_batches.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref fk_document_source: import_batches.(project_id, source_batch_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref fk_ib_project: import_batches.project_id > projects.id [delete: no action, update: no action]
+Ref fk_ib_user: import_batches.imported_by > identity_users.id [delete: no action, update: no action]
+Ref fk_ir_batch: import_rows.(project_id, batch_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref fk_ir_case: import_rows.(project_id, target_case_id) > test_cases.(project_id, id) [delete: no action, update: no action]
+Ref fk_ir_result_actor: import_rows.result_updated_by > identity_users.id [delete: no action, update: no action]
+Ref fk_row_owned_case: import_rows.(project_id, owning_document_id, target_case_id) > test_cases.(project_id, owning_document_id, id) [delete: no action, update: no action]
+Ref fk_ts_parent: test_suites.(project_id, parent_id) > test_suites.(project_id, id) [delete: no action, update: no action]
+Ref fk_ts_project: test_suites.project_id > projects.id [delete: no action, update: no action]
+Ref fk_case_document: test_cases.(project_id, owning_document_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref fk_tc_current_revision: test_cases.(project_id, id, current_revision_id) > test_case_revisions.(project_id, test_case_id, id) [delete: no action, update: no action]
+Ref fk_tc_project: test_cases.project_id > projects.id [delete: no action, update: no action]
+Ref fk_tc_suite: test_cases.(project_id, suite_id) > test_suites.(project_id, id) [delete: no action, update: no action]
+Ref fk_tcr_approved_by: test_case_revisions.(project_id, approved_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_tcr_case: test_case_revisions.(project_id, test_case_id) > test_cases.(project_id, id) [delete: no action, update: no action]
+Ref fk_tcr_created_by: test_case_revisions.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_tcr_identity_author: test_case_revisions.created_by_user_id > identity_users.id [delete: no action, update: no action]
+Ref fk_tcr_reviewer: test_case_revisions.(project_id, reviewer_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_tcr_translator: test_case_revisions.(project_id, translator_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_owners_ibfk_1: test_document_owners.(project_id, document_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref test_document_owners_ibfk_2: test_document_owners.(project_id, membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_1: test_document_assignments.(project_id, document_id, row_id) > import_rows.(project_id, batch_id, id) [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_2: test_document_assignments.(project_id, assignee_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_3: test_document_assignments.(project_id, first_tester_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_4: test_document_assignments.(project_id, latest_tester_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_5: test_document_assignments.assignee_user_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_assignments_ibfk_6: test_document_assignments.first_tester_user_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_1: test_document_assignment_changes.(project_id, document_id, row_id) > import_rows.(project_id, batch_id, id) [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_2: test_document_assignment_changes.(project_id, previous_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_3: test_document_assignment_changes.(project_id, new_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_4: test_document_assignment_changes.actor_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_5: test_document_assignment_changes.previous_user_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_assignment_changes_ibfk_6: test_document_assignment_changes.new_user_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_case_contexts_ibfk_1: test_document_case_contexts.(project_id, feature_id, document_id) > import_batches.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref test_document_case_contexts_ibfk_2: test_document_case_contexts.(project_id, document_id, row_id) > import_rows.(project_id, batch_id, id) [delete: no action, update: no action]
+Ref test_document_case_contexts_ibfk_3: test_document_case_contexts.(project_id, feature_id, test_version_id) > feature_test_versions.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref test_document_case_contexts_ibfk_4: test_document_case_contexts.(project_id, feature_id, environment_id) > feature_test_environments.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref test_document_context_changes_ibfk_1: test_document_context_changes.(project_id, row_id) > test_document_case_contexts.(project_id, row_id) [delete: no action, update: no action]
+Ref test_document_context_changes_ibfk_2: test_document_context_changes.actor_id > identity_users.id [delete: no action, update: no action]
+Ref test_document_context_changes_ibfk_3: test_document_context_changes.audit_id > project_audit.id [delete: no action, update: no action]
+Ref test_document_result_executions_ibfk_1: test_document_result_executions.(project_id, feature_id, document_id) > import_batches.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref test_document_result_executions_ibfk_2: test_document_result_executions.(project_id, document_id, row_id) > import_rows.(project_id, batch_id, id) [delete: no action, update: no action]
+Ref test_document_result_executions_ibfk_3: test_document_result_executions.(project_id, feature_id, test_version_id) > feature_test_versions.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref test_document_result_executions_ibfk_4: test_document_result_executions.audit_id > project_audit.id [delete: no action, update: no action]
+Ref test_document_result_executions_ibfk_5: test_document_result_executions.(project_id, feature_id, environment_id) > feature_test_environments.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref fk_doc_cell_row: test_document_cell_edits.(project_id, row_id) > import_rows.(project_id, id) [delete: no action, update: no action]
+Ref fk_doc_change_actor: test_document_cell_changes.actor_id > identity_users.id [delete: no action, update: no action]
+Ref fk_doc_change_row: test_document_cell_changes.(project_id, row_id) > import_rows.(project_id, id) [delete: no action, update: no action]
+Ref fk_doc_retest_row: test_document_retests.(project_id, row_id, test_case_id) > import_rows.(project_id, id, target_case_id) [delete: no action, update: no action]
+Ref fk_doc_retest_run: test_document_retests.(project_id, run_item_id, test_case_id) > run_items.(project_id, id, test_case_id) [delete: no action, update: no action]
+Ref testing_commands_ibfk_1: testing_commands.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref testing_commands_ibfk_2: testing_commands.(project_id, feature_id, document_id) > import_batches.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref testing_commands_ibfk_3: testing_commands.actor_id > identity_users.id [delete: no action, update: no action]
+Ref testing_migration_case_map_ibfk_1: testing_migration_case_map.(project_id, feature_id, document_id) > import_batches.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref testing_migration_case_map_ibfk_2: testing_migration_case_map.(project_id, new_case_id, new_revision_id) > test_case_revisions.(project_id, test_case_id, id) [delete: no action, update: no action]
+Ref testing_migration_exceptions_ibfk_1: testing_migration_exceptions.project_id > projects.id [delete: no action, update: no action]
+Ref fk_work_assignee: work_items.(project_id, assignee_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_category: work_items.(project_id, category_id) > categories.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_creator: work_items.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_editor: work_items.(project_id, updated_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_milestone: work_items.(project_id, milestone_id) > milestones.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_project: work_items.project_id > projects.id [delete: no action, update: no action]
+Ref fk_work_status: work_items.status_code > work_item_statuses.code [delete: no action, update: no action]
+Ref fk_ticket_coordinator: work_item_feature_context.(project_id, coordinator_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_ticket_verifier: work_item_feature_context.verifier_user_id > identity_users.id [delete: no action, update: no action]
+Ref work_item_feature_context_ibfk_1: work_item_feature_context.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref work_item_feature_context_ibfk_2: work_item_feature_context.(project_id, feature_id) > testing_features.(project_id, id) [delete: no action, update: no action]
+Ref work_item_feature_context_ibfk_3: work_item_feature_context.(project_id, feature_id, document_id) > import_batches.(project_id, feature_id, id) [delete: no action, update: no action]
+Ref work_item_feature_context_ibfk_4: work_item_feature_context.(project_id, document_id, row_id) > import_rows.(project_id, batch_id, id) [delete: no action, update: no action]
+Ref work_item_feature_context_ibfk_5: work_item_feature_context.created_by_user_id > identity_users.id [delete: no action, update: no action]
+Ref work_item_feature_history_ibfk_1: work_item_feature_history.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref work_item_feature_history_ibfk_2: work_item_feature_history.actor_user_id > identity_users.id [delete: no action, update: no action]
+Ref ticket_commands_ibfk_1: ticket_commands.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref ticket_commands_ibfk_2: ticket_commands.actor_user_id > identity_users.id [delete: no action, update: no action]
+Ref ticket_commands_ibfk_3: ticket_commands.history_id > work_item_feature_history.id [delete: no action, update: no action]
+Ref ticket_comment_attachments_ibfk_1: ticket_comment_attachments.(project_id, work_item_id, history_id) > work_item_feature_history.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref ticket_comment_attachments_ibfk_2: ticket_comment_attachments.uploaded_by_user_id > identity_users.id [delete: no action, update: no action]
+Ref ticket_milestones_ibfk_1: ticket_milestones.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref ticket_milestones_ibfk_2: ticket_milestones.(project_id, milestone_id) > milestones.(project_id, id) [delete: no action, update: no action]
+Ref ticket_notifications_ibfk_1: ticket_notifications.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref ticket_notifications_ibfk_2: ticket_notifications.recipient_user_id > identity_users.id [delete: no action, update: no action]
+Ref ticket_notifications_ibfk_3: ticket_notifications.actor_user_id > identity_users.id [delete: no action, update: no action]
+Ref ticket_responsibilities_ibfk_1: ticket_responsibilities.(project_id, membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_build: bug_details.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_device: bug_details.(project_id, device_id) > devices.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_env: bug_details.(project_id, environment_id) > environments.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_fixed_build: bug_details.(project_id, fixed_build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_policy: bug_details.policy_version > work_item_policy_versions.code [delete: no action, update: no action]
+Ref fk_bug_revision: bug_details.(project_id, test_case_id, revision_id) > test_case_revisions.(project_id, test_case_id, id) [delete: no action, update: no action]
+Ref fk_bug_rule_version: bug_details.(project_id, rule_version_id) > rule_versions.(project_id, id) [delete: no action, update: no action]
+Ref fk_bug_work: bug_details.(project_id, work_item_id, item_type) > work_items.(project_id, id, item_type) [delete: no action, update: no action]
+Ref fk_qa_current_answer_exact: qa_details.(current_answer_id, project_id, work_item_id, generation) > qa_answers.(id, project_id, work_item_id, generation) [delete: no action, update: no action]
+Ref fk_qa_current_confirmation: qa_details.(project_id, work_item_id, generation, current_answer_id, current_confirmation_id) > qa_confirmations.(project_id, work_item_id, generation, answer_id, id) [delete: no action, update: no action]
+Ref fk_qa_document: qa_details.(project_id, document_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_group_document: qa_details.(project_id, group_id, document_id) > file_work_groups.(project_id, id, document_id) [delete: no action, update: no action]
+Ref fk_qa_group_exact: qa_details.(group_id, project_id) > file_work_groups.(id, project_id) [delete: no action, update: no action]
+Ref fk_qa_group_run: qa_details.(project_id, group_id, run_item_id) > file_work_group_items.(project_id, group_id, run_item_id) [delete: no action, update: no action]
+Ref fk_qa_revision: qa_details.(project_id, test_case_id, revision_id) > test_case_revisions.(project_id, test_case_id, id) [delete: no action, update: no action]
+Ref fk_qa_run: qa_details.(project_id, run_item_id) > run_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_work_identity: qa_details.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_work_type: qa_details.(project_id, work_item_id, item_type) > work_items.(project_id, id, item_type) [delete: no action, update: no action]
+Ref fk_qa_answer_author: qa_answers.(project_id, author_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_answer_detail: qa_answers.(project_id, work_item_id) > qa_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref fk_qa_confirmation_actor: qa_confirmations.(project_id, confirmed_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_confirmation_answer: qa_confirmations.(project_id, work_item_id, generation, answer_id) > qa_answers.(project_id, work_item_id, generation, id) [delete: no action, update: no action]
+Ref fk_qa_command_actor: qa_commands.(project_id, actor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_qa_command_item: qa_commands.(project_id, work_item_id) > qa_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref fk_work_history_actor: work_item_history.(project_id, actor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_history_from: work_item_history.from_status > work_item_statuses.code [delete: no action, update: no action]
+Ref fk_work_history_item: work_item_history.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_history_to: work_item_history.to_status > work_item_statuses.code [delete: no action, update: no action]
+Ref fk_comment_actor: work_item_comments.(project_id, author_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_comment_work: work_item_comments.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_attachment_actor: work_item_attachments.(project_id, uploaded_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_attachment_work: work_item_attachments.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_clarification_actor: work_item_clarifications.(project_id, recorded_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_clarification_work: work_item_clarifications.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_link_actor: work_item_execution_links.(project_id, linked_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_work_link_attempt: work_item_execution_links.(project_id, run_item_id, attempt_id) > execution_attempts.(project_id, run_item_id, id) [delete: no action, update: no action]
+Ref fk_work_link_bug: work_item_execution_links.(project_id, work_item_id) > bug_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref fk_external_actor: work_item_external_references.(project_id, recorded_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_external_work: work_item_external_references.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref device_assets_ibfk_1: device_assets.created_by > identity_users.id [delete: no action, update: no action]
+Ref device_assets_ibfk_2: device_assets.updated_by > identity_users.id [delete: no action, update: no action]
+Ref device_allocations_ibfk_1: device_allocations.asset_id > device_assets.id [delete: no action, update: no action]
+Ref device_allocations_ibfk_2: device_allocations.project_id > projects.id [delete: no action, update: no action]
+Ref device_allocations_ibfk_3: device_allocations.(project_id, recipient_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref device_allocations_ibfk_4: device_allocations.assigned_by > identity_users.id [delete: no action, update: no action]
+Ref device_allocations_ibfk_5: device_allocations.returned_by > identity_users.id [delete: no action, update: no action]
+Ref fk_build_project: builds.project_id > projects.id [delete: no action, update: no action]
+Ref fk_device_project: devices.project_id > projects.id [delete: no action, update: no action]
+Ref fk_env_project: environments.project_id > projects.id [delete: no action, update: no action]
+Ref fk_cycle_activator: test_cycles.(project_id, activated_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_cycle_creator: test_cycles.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_cycle_milestone: test_cycles.(project_id, milestone_id) > milestones.(project_id, id) [delete: no action, update: no action]
+Ref fk_cycle_project: test_cycles.project_id > projects.id [delete: no action, update: no action]
+Ref fk_cycle_status: test_cycles.status_code > cycle_statuses.code [delete: no action, update: no action]
+Ref fk_config_build: cycle_configurations.(project_id, default_build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref fk_config_cycle: cycle_configurations.(project_id, cycle_id) > test_cycles.(project_id, id) [delete: no action, update: no action]
+Ref fk_config_device: cycle_configurations.(project_id, device_id) > devices.(project_id, id) [delete: no action, update: no action]
+Ref fk_config_env: cycle_configurations.(project_id, environment_id) > environments.(project_id, id) [delete: no action, update: no action]
+Ref fk_cycle_decision_actor: cycle_decisions.(project_id, decided_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_cycle_decision_cycle: cycle_decisions.(project_id, cycle_id) > test_cycles.(project_id, id) [delete: no action, update: no action]
+Ref fk_run_assignee: run_items.(project_id, assignee_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_run_config: run_items.(project_id, cycle_id, configuration_id) > cycle_configurations.(project_id, cycle_id, id) [delete: no action, update: no action]
+Ref fk_run_latest_attempt: run_items.(project_id, id, latest_attempt_id) > execution_attempts.(project_id, run_item_id, id) [delete: no action, update: no action]
+Ref fk_run_revision: run_items.(project_id, test_case_id, revision_id) > test_case_revisions.(project_id, test_case_id, id) [delete: no action, update: no action]
+Ref fk_run_scope_decision: run_items.(project_id, id, scope_decision_id) > run_scope_decisions.(project_id, run_item_id, id) [delete: no action, update: no action]
+Ref fk_assignment_actor: run_item_assignments.(project_id, assigned_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_assignment_previous: run_item_assignments.(project_id, previous_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_assignment_run: run_item_assignments.(project_id, run_item_id) > run_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_assignment_target: run_item_assignments.(project_id, assignee_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_scope_decision_actor: run_scope_decisions.(project_id, decided_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_scope_decision_run: run_scope_decisions.(project_id, run_item_id) > run_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_attempt_build: execution_attempts.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref fk_attempt_executor: execution_attempts.(project_id, executor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_attempt_file_session_project: execution_attempts.(project_id, file_work_session_id) > file_work_sessions.(project_id, id) [delete: no action, update: no action]
+Ref fk_attempt_result: execution_attempts.result_code > execution_results.code [delete: no action, update: no action]
+Ref fk_attempt_run: execution_attempts.(project_id, run_item_id) > run_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_group_config: file_work_groups.(project_id, cycle_id, configuration_id) > cycle_configurations.(project_id, cycle_id, id) [delete: no action, update: no action]
+Ref fk_fw_group_creator: file_work_groups.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_group_document: file_work_groups.(project_id, document_id) > import_batches.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_group_editor: file_work_groups.(project_id, updated_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_item_group: file_work_group_items.(project_id, group_id, document_id, cycle_id, configuration_id) > file_work_groups.(project_id, id, document_id, cycle_id, configuration_id) [delete: no action, update: no action]
+Ref fk_fw_item_run_pin: file_work_group_items.(project_id, cycle_id, configuration_id, run_item_id, test_case_id, revision_id) > run_items.(project_id, cycle_id, configuration_id, id, test_case_id, revision_id) [delete: no action, update: no action]
+Ref fk_fw_item_source: file_work_group_items.(project_id, document_id, import_row_id, test_case_id) > import_rows.(project_id, batch_id, id, target_case_id) [delete: no action, update: no action]
+Ref fk_fw_session_asset_allocation: file_work_sessions.(project_id, allocation_id, asset_id) > device_allocations.(project_id, id, asset_id) [delete: no action, update: no action]
+Ref fk_fw_session_build: file_work_sessions.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_session_executor: file_work_sessions.(project_id, executor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_session_group: file_work_sessions.(project_id, group_id) > file_work_groups.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_history_actor: file_work_history.(project_id, actor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_history_group: file_work_history.(project_id, group_id) > file_work_groups.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_history_session: file_work_history.(project_id, group_id, session_id) > file_work_sessions.(project_id, group_id, id) [delete: no action, update: no action]
+Ref fk_fw_command_actor: file_work_commands.(project_id, actor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_command_group: file_work_commands.(project_id, group_id) > file_work_groups.(project_id, id) [delete: no action, update: no action]
+Ref fk_fw_command_session: file_work_commands.(project_id, group_id, session_id) > file_work_sessions.(project_id, group_id, id) [delete: no action, update: no action]
+Ref bug_retest_state_ibfk_1: bug_retest_state.(project_id, work_item_id) > bug_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref bug_retest_state_ibfk_2: bug_retest_state.(project_id, work_item_id, current_coverage_id) > bug_coverage_revisions.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref bug_coverage_revisions_ibfk_1: bug_coverage_revisions.(project_id, work_item_id) > bug_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref bug_coverage_revisions_ibfk_2: bug_coverage_revisions.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref bug_coverage_revisions_ibfk_3: bug_coverage_revisions.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref bug_coverage_items_ibfk_1: bug_coverage_items.(project_id, work_item_id, coverage_revision_id) > bug_coverage_revisions.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref bug_coverage_items_ibfk_2: bug_coverage_items.(project_id, run_item_id) > run_items.(project_id, id) [delete: no action, update: no action]
+Ref bug_closure_decisions_ibfk_1: bug_closure_decisions.(project_id, work_item_id) > bug_details.(project_id, work_item_id) [delete: no action, update: no action]
+Ref bug_closure_decisions_ibfk_2: bug_closure_decisions.(project_id, work_item_id, evidence_attachment_id) > work_item_attachments.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref bug_closure_decisions_ibfk_3: bug_closure_decisions.(project_id, work_item_id, coverage_revision_id) > bug_coverage_revisions.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref bug_closure_decisions_ibfk_4: bug_closure_decisions.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref bug_closure_decisions_ibfk_5: bug_closure_decisions.(project_id, decided_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref bug_verification_attempts_ibfk_1: bug_verification_attempts.(project_id, work_item_id, request_id, coverage_item_id, run_item_id) > retest_request_items.(project_id, work_item_id, request_id, coverage_item_id, run_item_id) [delete: no action, update: no action]
+Ref bug_verification_attempts_ibfk_2: bug_verification_attempts.(project_id, work_item_id, evidence_attachment_id) > work_item_attachments.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref bug_verification_attempts_ibfk_3: bug_verification_attempts.(project_id, run_item_id, execution_attempt_id) > execution_attempts.(project_id, run_item_id, id) [delete: no action, update: no action]
+Ref bug_verification_attempts_ibfk_4: bug_verification_attempts.(project_id, verified_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_1: retest_requests.(project_id, work_item_id, coverage_revision_id) > bug_coverage_revisions.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_2: retest_requests.(project_id, build_id) > builds.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_3: retest_requests.(project_id, environment_id) > environments.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_4: retest_requests.(project_id, device_id) > devices.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_5: retest_requests.(project_id, assignee_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_6: retest_requests.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref retest_requests_ibfk_7: retest_requests.(project_id, submitted_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref retest_request_items_ibfk_1: retest_request_items.(project_id, work_item_id, coverage_revision_id, request_id) > retest_requests.(project_id, work_item_id, coverage_revision_id, id) [delete: no action, update: no action]
+Ref retest_request_items_ibfk_2: retest_request_items.(project_id, work_item_id, coverage_revision_id, coverage_item_id, run_item_id) > bug_coverage_items.(project_id, work_item_id, coverage_revision_id, id, run_item_id) [delete: no action, update: no action]
+Ref fk_ruleset_active_version: rulesets.(project_id, id, active_version_id) > rule_versions.(project_id, ruleset_id, id) [delete: no action, update: no action]
+Ref fk_ruleset_project: rulesets.project_id > projects.id [delete: no action, update: no action]
+Ref fk_rv_created_by: rule_versions.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_rv_published_by: rule_versions.(project_id, published_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_rv_ruleset: rule_versions.(project_id, ruleset_id) > rulesets.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_binding_actor: redmine_bindings.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_binding_work: redmine_bindings.(project_id, work_item_id) > work_items.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_outbox_actor: redmine_outbox.(project_id, created_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_outbox_binding: redmine_outbox.(project_id, work_item_id, binding_id) > redmine_bindings.(project_id, work_item_id, id) [delete: no action, update: no action]
+Ref fk_redmine_outbox_dispatch_actor: redmine_outbox.(project_id, dispatch_by) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_attempt_actor: redmine_delivery_attempts.(project_id, actor_membership_id) > project_memberships.(project_id, id) [delete: no action, update: no action]
+Ref fk_redmine_attempt_job: redmine_delivery_attempts.(project_id, outbox_id) > redmine_outbox.(project_id, id) [delete: no action, update: no action]
+Ref fk_ai_draft_author: ai_generated_drafts.created_by > identity_users.id [delete: no action, update: no action]
+Ref fk_ai_draft_project: ai_generated_drafts.project_id > projects.id [delete: no action, update: no action]
+Ref fk_ai_chat_owner: ai_chat_threads.created_by > identity_users.id [delete: no action, update: no action]
+Ref fk_ai_chat_project: ai_chat_threads.project_id > projects.id [delete: no action, update: no action]
+Ref fk_ai_chat_turn_owner: ai_chat_turns.(thread_id, created_by) > ai_chat_threads.(id, created_by) [delete: cascade, update: no action]
+Ref SPRING_SESSION_ATTRIBUTES_FK: spring_session_attributes.SESSION_PRIMARY_ID > spring_session.PRIMARY_ID [delete: cascade, update: no action]
+
+// Tài khoản và phân quyền
+TableGroup Tai_khoan {
+  identity_users
+  identity_roles
+  identity_profiles
+  identity_audit
+  identity_login_buckets
+  identity_role_migration_journal
+  system_admin_registry
+  system_admin_provision_receipts
+}
+
+// Dự án và tài nguyên
+TableGroup Du_an {
+  projects
+  project_memberships
+  project_audit
+  project_counters
+  project_lifecycle_decisions
+  milestones
+  categories
+  project_notes
+  project_resources
+  resource_revisions
+}
+
+// Báo cáo và dashboard
+TableGroup Bao_cao {
+  project_status_reports
+  project_management_reports
+  project_dashboard_days
+  project_dashboard_risks
+  project_health_notifications
+}
+
+// Đợt kiểm thử và tài liệu
+TableGroup Test_case {
+  testing_features
+  feature_test_versions
+  feature_test_environments
+  import_batches
+  import_rows
+  test_suites
+  test_cases
+  test_case_revisions
+  test_document_owners
+  test_document_assignments
+  test_document_assignment_changes
+  test_document_case_contexts
+  test_document_context_changes
+  test_document_result_executions
+  test_document_cell_edits
+  test_document_cell_changes
+  test_document_retests
+  testing_commands
+  testing_migration_case_map
+  testing_migration_exceptions
+}
+
+// Ticket, Bug và QA
+TableGroup Ticket {
+  work_items
+  work_item_feature_context
+  work_item_feature_history
+  ticket_commands
+  ticket_comment_attachments
+  ticket_milestones
+  ticket_notifications
+  ticket_responsibilities
+  work_item_statuses
+  work_item_policy_versions
+  bug_details
+  qa_details
+  qa_answers
+  qa_confirmations
+  qa_commands
+  work_item_history
+  work_item_comments
+  work_item_attachments
+  work_item_clarifications
+  work_item_execution_links
+  work_item_external_references
+}
+
+// Thiết bị và cấu hình
+TableGroup Thiet_bi {
+  device_assets
+  device_allocations
+  builds
+  devices
+  environments
+}
+
+// Thực thi và xác minh theo mô hình cũ
+TableGroup Thuc_thi_cu {
+  test_cycles
+  cycle_configurations
+  cycle_statuses
+  cycle_decisions
+  run_items
+  run_item_assignments
+  run_scope_decisions
+  execution_attempts
+  execution_results
+  file_work_groups
+  file_work_group_items
+  file_work_sessions
+  file_work_history
+  file_work_commands
+  bug_retest_state
+  bug_coverage_revisions
+  bug_coverage_items
+  bug_closure_decisions
+  bug_verification_attempts
+  retest_requests
+  retest_request_items
+}
+
+// Bộ quy tắc
+TableGroup Quy_tac {
+  rulesets
+  rule_versions
+}
+
+// Redmine và AI
+TableGroup Tich_hop {
+  redmine_bindings
+  redmine_outbox
+  redmine_delivery_attempts
+  ai_generated_drafts
+  ai_chat_threads
+  ai_chat_turns
+  ai_chat_admission
+}
+
+// Hạ tầng kỹ thuật
+TableGroup Ky_thuat {
+  application_info
+  foundation_checks
+  flyway_schema_history
+  spring_session
+  spring_session_attributes
+}

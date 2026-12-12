@@ -1,5 +1,9 @@
 # Quyền nội bộ
 
+## Cập nhật 12/12/2026 — USER xem Tổng hợp & Phân tích
+
+Theo yêu cầu người dùng, USER có membership USER hoạt động được mở `/analysis`, xem summary theo dự án/Đợt kiểm thử, danh sách và nội dung báo cáo nội bộ đã lưu, tải Markdown. Bao gồm báo cáo chưa công bố cho Khách. Không cấp quyền tạo/sửa, preview AI hoặc công bố; các quyền ghi vẫn do PM dự án/ADMIN thực hiện. Gỡ membership hoặc truy cập dự án khác trả 404. GUEST, dashboard khách, AI và endpoint báo cáo legacy giữ quyền hiện hành. Quyết định này thay phần cấm USER đọc management report trong các mục lịch sử bên dưới.
+
 ## Ticket Bug/QA — quyết định 03/11/2026
 
 Quyền Ticket mới bổ sung cho source V39; trạng thái nghiệm thu/runtime xem [báo cáo triển khai](../reviews/2026-11-03-ticket-workflow-implementation.md). Phần này ưu tiên khi khác mô tả triage/phân công Issue ngày02/11 bên dưới; không mở quyền quản lý Feature hoặc đổi loại tài khoản.

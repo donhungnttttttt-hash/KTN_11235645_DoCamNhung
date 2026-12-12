@@ -7,6 +7,8 @@ async function write(path,body,method='POST',options={}) {
  return apiRequest(path,{...options,method,headers:{[csrf.headerName]:csrf.token},...(body==null?{}:{body:JSON.stringify(body)})});
 }
 export const featureIssuesApi={
+ caseLinks:(p,filters={},options={})=>apiRequest(`${base(p)}/case-links?${query(filters)}`,options),
+ linkCases:(p,body,options={})=>write(`${base(p)}/case-links`,body,'POST',options),
  list:(p,filters={},options={})=>apiRequest(`${base(p)}?${query(filters)}`,options),
  board:(p,filters={},options={})=>apiRequest(`${base(p)}/board?${query(filters)}`,options),
  options:(p,type,{assigneeMembershipId,...options}={})=>apiRequest(`${base(p)}/options?${query({type,assigneeMembershipId})}`,options),

@@ -18,12 +18,12 @@ beforeEach(()=>{
  api.catalog.mockResolvedValue([{id:5,projectId:12,code:'R1',name:'Phát hành tháng 12',startsOn:null,dueOn:'2026-12-12',archived:false,version:0}]);
  api.board.mockResolvedValue({columns:[{id:'new',count:4},{id:'fixed',count:2}],legacyCount:0,totalItems:6});
 });
-it('ARENA-D01 uses canonical Ticket columns and excludes processed and historical records from final totals',async()=>{
+it('keeps historical records in the total without showing a historical status tile',async()=>{
  api.board.mockResolvedValue({columns:[{id:'new',count:1},{id:'processed',count:2},{id:'fixed',count:3},{id:'unsupported',count:1}],legacyCount:2,totalItems:9});
  const navigate=vi.fn();render(<ProjectOverview navigate={navigate}/>);
  expect(await screen.findByRole('button',{name:'Đóng – Đã xử lý 2'})).toBeVisible();
  expect(screen.getByText('4/9 Ticket đã kết thúc · 44%')).toBeVisible();
- expect(screen.getByRole('button',{name:'Cần đối chiếu lịch sử 2'})).toBeVisible();
+ expect(screen.queryByRole('button',{name:/Cần đối chiếu lịch sử/})).toBeNull();
  expect(screen.queryByRole('button',{name:/SYP kiểm tra lại|Sẵn sàng xử lý|Lập kế hoạch|Hoàn thành/})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'Đóng – Đã xử lý 2'}));
  expect(navigate).toHaveBeenCalledWith('/board/list?projectId=12&column=processed');

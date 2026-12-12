@@ -15,7 +15,7 @@ const summary={project,feature:null,metrics,features:[{id:42,name:'Đợt kiểm
 const saved={id:7,projectId:1,featureId:null,title:'Báo cáo A',markdown:'10 lỗi',version:3};
 let api;
 afterEach(()=>vi.unstubAllGlobals());
-beforeEach(()=>{auth.roles=['PM'];auth.id=1;auth.status='authenticated';provider.ready=true;api={summary:vi.fn().mockResolvedValue(summary),list:vi.fn().mockResolvedValue({items:[saved],totalItems:1,page:0,size:20,totalPages:1}),get:vi.fn().mockResolvedValue(saved),create:vi.fn(),update:vi.fn(),download:vi.fn(),preview:vi.fn()};});
+beforeEach(()=>{auth.roles=['PM'];auth.id=1;auth.status='authenticated';provider.ready=true;api={analytics:vi.fn().mockResolvedValue({activity:[],allocation:[],returns:[]}),summary:vi.fn().mockResolvedValue(summary),list:vi.fn().mockResolvedValue({items:[saved],totalItems:1,page:0,size:20,totalPages:1}),get:vi.fn().mockResolvedValue(saved),create:vi.fn(),update:vi.fn(),download:vi.fn(),preview:vi.fn()};});
 const mount=(props={})=>render(<ManagementAnalysisPage project={project} api={api} {...props}/>);
 it('requires an explicit publication after reviewing the saved draft',async()=>{
  api.publish=vi.fn().mockResolvedValue({...saved,publishedAt:'2026-11-15T00:00:00Z',publishedVersion:3});
@@ -24,17 +24,55 @@ it('requires an explicit publication after reviewing the saved draft',async()=>{
  await waitFor(()=>expect(api.publish).toHaveBeenCalledWith(1,7,{expectedVersion:3},expect.anything()));
  expect(await screen.findByText('Đã công bố bản đã duyệt cho Khách.')).toBeVisible();
 });
-it('distinguishes filtered metrics from the full-project Đợt kiểm thử comparison without changing either scope',async()=>{
+it('filters progress to the chosen cycle while preserving all dropdown options',async()=>{
  const featureA={...summary.features[0]},featureB={...featureA,id:43,name:'Đợt kiểm thử B'};
  api.summary.mockResolvedValueOnce({...summary,features:[featureA,featureB]})
   .mockResolvedValueOnce({...summary,feature:featureA,metrics:{...metrics,total:2,tested:1,executionPercent:50},features:[featureA,featureB],issues:[{type:'BUG',status:'OPEN',total:2}]});
  mount();await screen.findByRole('option',{name:'Đợt kiểm thử B'});fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});
- expect(await screen.findByText('Phạm vi số liệu: Đợt kiểm thử A')).toBeVisible();expect(screen.getByText('1 / 2 case đã test · 50%')).toBeVisible();
- expect(screen.getByRole('heading',{name:'Đối chiếu tiến độ toàn dự án'})).toBeVisible();expect(screen.getByRole('cell',{name:'Đợt kiểm thử B'})).toBeVisible();expect(screen.getByRole('option',{name:'Đợt kiểm thử B'})).toBeVisible();
+ await waitFor(()=>expect(api.summary).toHaveBeenLastCalledWith(1,{featureId:42},expect.anything()));
+ expect(screen.getByRole('heading',{name:'Tiến độ test các đợt kiểm thử'})).toBeVisible();expect(screen.queryByRole('progressbar',{name:'Tiến độ Đợt kiểm thử B'})).toBeNull();expect(screen.getByRole('option',{name:'Đợt kiểm thử B'})).toBeVisible();
+});
+it('refreshes every dashboard from the shared cycle selection and restores project totals',async()=>{
+ const features=[summary.features[0],{...summary.features[0],id:43,name:'Cycle B'}];
+ api.summary.mockImplementation(async(_project,{featureId})=>({...summary,features,issues:[{type:'BUG',status:'OPEN',total:featureId===42?2:featureId===43?3:5}]}));
+ api.analytics.mockImplementation(async(_project,{featureId})=>{
+  const scope=featureId||'all',count=scope==='42'?2:scope==='43'?3:5;
+  return {activity:[{actorId:scope,actorName:`Member ${scope}`,tested:count,defective:1}],trend:[{day:'2026-12-12',ok:count,ng:count+3,bugs:1,pending:count+1,na:count+2}],returns:[{id:scope,ticketId:scope,ticketNo:count,title:`Ticket ${scope}`,kind:'reopened',actorName:'Tester'}]};
+ });
+ mount();
+ for(const scope of ['', '42', '43', '']){
+  await screen.findByLabelText('Phạm vi Đợt kiểm thử');
+  if(screen.getByLabelText('Phạm vi Đợt kiểm thử').value!==scope)fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:scope}});
+  await screen.findByText(`Member ${scope||'all'}`);
+  expect(screen.getByText(`Ticket ${scope||'all'}`)).toBeVisible();
+  expect(api.analytics).toHaveBeenLastCalledWith(1,expect.objectContaining({featureId:scope}),expect.anything());
+  const count=scope==='42'?2:scope==='43'?3:5;
+  expect(document.querySelector('.test-analytics-pie-details li strong')).toHaveTextContent(String(count));
+  expect(document.querySelectorAll('.testing-trend polyline')).toHaveLength(2);
+  expect(screen.getByLabelText(`12/12/2026 · Case OK: ${count}`)).toBeInTheDocument();
+  expect(screen.getByLabelText(`12/12/2026 · Case NG: ${count+3}`)).toBeInTheDocument();
+  expect(screen.getAllByRole('progressbar')).toHaveLength(scope?1:2);
+  for(const other of ['all','42','43'].filter(x=>x!==(scope||'all'))){
+   expect(screen.queryByText(`Member ${other}`)).toBeNull();
+   expect(screen.queryByText(`Ticket ${other}`)).toBeNull();
+  }
+ }
+});
+it('keeps the activity period while a new cycle summary is loading',async()=>{
+ let finish;
+ api.summary.mockResolvedValueOnce(summary).mockReturnValueOnce(new Promise(resolve=>{finish=resolve;}));
+ mount();await screen.findByRole('button',{name:'Toàn bộ',exact:true});
+ fireEvent.click(screen.getByRole('button',{name:'Toàn bộ',exact:true}));
+ await waitFor(()=>expect(api.analytics).toHaveBeenLastCalledWith(1,expect.objectContaining({from:'1000-01-01'}),expect.anything()));
+ fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});
+ await screen.findByText('Đang tải phân tích…');
+ await act(async()=>finish({...summary,feature:summary.features[0]}));
+ expect(screen.getByRole('button',{name:'Toàn bộ',exact:true})).toHaveAttribute('aria-pressed','true');
+ await waitFor(()=>expect(api.analytics).toHaveBeenLastCalledWith(1,expect.objectContaining({featureId:'42',from:'1000-01-01'}),expect.anything()));
 });
 it('restores a new report and its Đợt kiểm thử after route or project changes without browser storage',async()=>{
  const tree=(current=project,show=true)=><ReportDraftProvider>{show?<ManagementAnalysisPage project={current} api={api}/>:<p>Route khác</p>}</ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});
  fireEvent.change(screen.getByLabelText('Tiêu đề báo cáo'),{target:{value:'Nháp Đợt kiểm thử A'}});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp chưa lưu của A'}});
  view.rerender(tree(project,false));view.rerender(tree({...project,id:2,name:'B'}));expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('');
  view.rerender(tree());expect(screen.getByLabelText('Tiêu đề báo cáo')).toHaveValue('Nháp Đợt kiểm thử A');expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp chưa lưu của A');expect(screen.getByLabelText('Phạm vi Đợt kiểm thử')).toHaveValue('42');
@@ -93,7 +131,7 @@ it.each(['expired','unavailable'])('waits for active owner access before restori
 it('revalidates read access after 401 and same-owner reauthentication while preserving the editor and never saving automatically',async()=>{
  api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Phiên hết hạn'),{status:401})).mockResolvedValue(summary);
  const tree=()=> <ReportDraftProvider><ManagementAnalysisPage project={project} api={api}/></ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp cần giữ sau 401'}});
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp cần giữ sau 401'}});
  refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
  auth.status='expired';view.rerender(tree());auth.status='authenticated';view.rerender(tree());
  expect(await screen.findByLabelText('Nội dung Markdown')).toHaveValue('Nháp cần giữ sau 401');expect(api.summary).toHaveBeenCalledTimes(3);
@@ -102,7 +140,7 @@ it('revalidates read access after 401 and same-owner reauthentication while pres
 it('keeps a real 403 denial after same-owner reauthentication without probing or writing again',async()=>{
  api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Quyền đã bị thu hồi'),{status:403}));
  const tree=()=> <ReportDraftProvider><ManagementAnalysisPage project={project} api={api}/></ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp bị chặn quyền'}});
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp bị chặn quyền'}});
  refreshEvent.focus(window);await screen.findByRole('heading',{name:'Không có quyền truy cập'});
  auth.status='expired';view.rerender(tree());auth.status='authenticated';view.rerender(tree());
  expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull();expect(api.summary).toHaveBeenCalledTimes(2);expect(api.create).not.toHaveBeenCalled();
@@ -110,14 +148,14 @@ it('keeps a real 403 denial after same-owner reauthentication without probing or
 it('keeps denied content hidden if reauthentication read now returns 403',async()=>{
  api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Phiên hết hạn'),{status:401})).mockRejectedValueOnce(Object.assign(new Error('Không còn quyền'),{status:403}));
  const tree=()=> <ReportDraftProvider><ManagementAnalysisPage project={project} api={api}/></ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
  auth.status='expired';view.rerender(tree());auth.status='authenticated';view.rerender(tree());await waitFor(()=>expect(api.summary).toHaveBeenCalledTimes(3));
  expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull();expect(api.preview).not.toHaveBeenCalled();
 });
 it('offers an explicit read retry after reauthentication validation fails without losing the draft',async()=>{
  api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Phiên hết hạn'),{status:401})).mockRejectedValueOnce(new Error('Mạng chưa sẵn sàng')).mockResolvedValue(summary);
  const tree=()=> <ReportDraftProvider><ManagementAnalysisPage project={project} api={api}/></ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp qua lỗi mạng'}});refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp qua lỗi mạng'}});refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
  auth.status='expired';view.rerender(tree());auth.status='authenticated';view.rerender(tree());
  fireEvent.click(await screen.findByRole('button',{name:'Kiểm tra lại quyền báo cáo'}));expect(await screen.findByLabelText('Nội dung Markdown')).toHaveValue('Nháp qua lỗi mạng');expect(api.summary).toHaveBeenCalledTimes(4);expect(api.create).not.toHaveBeenCalled();
 });
@@ -133,7 +171,7 @@ it('does not let a successful reauthentication read clear a concurrent real 403 
  let failList,finishCheck;api.list.mockImplementation(()=>new Promise((_resolve,reject)=>{failList=reject;}));
  api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Phiên hết hạn'),{status:401})).mockReturnValueOnce(new Promise(resolve=>{finishCheck=resolve;}));
  const tree=()=> <ReportDraftProvider><ManagementAnalysisPage project={project} api={api}/></ReportDraftProvider>;
- const view=render(tree());await screen.findByText('3 / 5 case đã test · 60%');refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
+ const view=render(tree());await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});refreshEvent.focus(window);await waitFor(()=>expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull());
  auth.status='expired';view.rerender(tree());auth.status='authenticated';view.rerender(tree());await waitFor(()=>expect(api.summary).toHaveBeenCalledTimes(3));
  await act(async()=>{failList(Object.assign(new Error('Quyền đã bị thu hồi'),{status:403}));await Promise.resolve();await Promise.resolve();finishCheck(summary);});
  expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull();expect(api.update).not.toHaveBeenCalled();
@@ -161,19 +199,19 @@ it('FR12 shows readable percentages while keeping the exact progress value',asyn
 });
 it('FR12 displays the same Vietnamese Ticket status labels as the work board',async()=>{
  api.summary.mockResolvedValue({...summary,issues:[{type:'BUG',status:'progress',total:3},{type:'QA',status:'OPEN',total:1}]});
- mount();expect(await screen.findByRole('cell',{name:'Đang xử lý',exact:true})).toBeVisible();
- expect(screen.getByRole('cell',{name:'Chưa xử lý',exact:true})).toBeVisible();
- expect(screen.queryByRole('cell',{name:'progress',exact:true})).toBeNull();
+ mount();expect(await screen.findByText('Đang xử lý',{exact:true})).toBeVisible();
+ expect(screen.queryByText('Chưa xử lý',{exact:true})).toBeNull();
+ expect(screen.queryByText('progress',{exact:true})).toBeNull();
 });
 it('ARENA-D01 distinguishes Ticket closure reasons from legacy status mirrors',async()=>{
  api.summary.mockResolvedValue({...summary,issues:[{type:'BUG',status:'closed',ticketState:'CLOSED',closureReason:'FIXED',total:3},{type:'BUG',status:'resolved',ticketState:'CLOSED',closureReason:'PROCESSED',total:2},{type:'QA',status:'closed',ticketState:'CLOSED',closureReason:'UNSUPPORTED',total:1}]});
- mount();expect(await screen.findByRole('cell',{name:'Đóng – Đã sửa',exact:true})).toBeVisible();
- expect(screen.getByRole('cell',{name:'Đóng – Đã xử lý',exact:true})).toBeVisible();
- expect(screen.getByRole('cell',{name:'QA – Đóng – Không được hỗ trợ',exact:true})).toBeVisible();
- expect(screen.queryByRole('cell',{name:'Hoàn thành',exact:true})).toBeNull();
+ mount();expect(await screen.findByText('Đóng – Đã sửa',{exact:true})).toBeVisible();
+ expect(screen.getByText('Đóng – Đã xử lý',{exact:true})).toBeVisible();
+ expect(screen.queryByText('QA – Đóng – Không được hỗ trợ',{exact:true})).toBeNull();
+ expect(screen.queryByText('Hoàn thành',{exact:true})).toBeNull();
 });
 it('FR12 explains why AI generation is disabled without losing the manual report draft',async()=>{
- provider.ready=false;mount();await screen.findByText('3 / 5 case đã test · 60%');
+ provider.ready=false;mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});
  fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp thủ công đang viết'}});
  const button=screen.getByRole('button',{name:'Tạo gợi ý AI'});
  expect(button).toBeDisabled();expect(button).toHaveAccessibleDescription(/Nguồn AI chưa sẵn sàng/);
@@ -181,55 +219,67 @@ it('FR12 explains why AI generation is disabled without losing the manual report
  expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp thủ công đang viết');
  expect(api.preview).not.toHaveBeenCalled();
 });
-it.each(['TESTER','DEV'])('FR10 denies %s before fetching management data',role=>{
+it('allows project USER to read analysis and saved reports without management actions',async()=>{
+ auth.roles=['USER'];mount({project:{...project,projectRole:'USER'}});
+ await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});
+ fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});
+ await waitFor(()=>expect(api.summary).toHaveBeenLastCalledWith(1,{featureId:42},expect.anything()));
+ fireEvent.click(screen.getByRole('button',{name:'Mở báo cáo Báo cáo A'}));
+ expect(await screen.findByDisplayValue('10 lỗi')).toBeDisabled();
+ expect(screen.getByRole('button',{name:'Tải bản đã lưu'})).toBeVisible();
+ for(const name of ['Báo cáo mới','Lưu báo cáo','Tạo gợi ý AI','Duyệt & công bố cho Khách'])expect(screen.queryByRole('button',{name})).toBeNull();
+ expect(screen.queryByText(/Dự án đã lưu trữ/)).toBeNull();
+ expect(api.create).not.toHaveBeenCalled();expect(api.update).not.toHaveBeenCalled();expect(api.preview).not.toHaveBeenCalled();
+});
+it.each(['TESTER','DEV','GUEST'])('FR10 denies %s before fetching management data',role=>{
  auth.roles=[role];mount({project:{...project,projectRole:role}});expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();expect(api.summary).not.toHaveBeenCalled();expect(api.list).not.toHaveBeenCalled();
 });
-it('FR10 uses Đợt kiểm thử Status metrics with P and NA counted and optional whole-project scope',async()=>{
- mount();await screen.findByText('3 / 5 case đã test · 60%');expect(screen.getByRole('img',{name:/OK: 1.*P: 1.*NA: 1.*Unexecuted: 2/})).toBeVisible();
+it('shows the five dashboards without the removed summary chart or project subtitle',async()=>{
+ mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});expect(screen.queryByRole('img',{name:/OK: 1.*P: 1.*NA: 1.*Unexecuted: 2/})).toBeNull();expect(document.querySelector('.management-heading p')).toBeNull();
  fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});await waitFor(()=>expect(api.summary).toHaveBeenLastCalledWith(1,{featureId:42},expect.anything()));expect(screen.queryByLabelText('Build thực thi')).toBeNull();
 });
 it('FR10 saves edited report text and downloads the saved revision while issue counts stay unchanged',async()=>{
  api.update.mockResolvedValue({...saved,markdown:'8 lỗi',version:4});api.download.mockResolvedValue(new Response('8 lỗi'));const createURL=vi.fn().mockReturnValue('blob:report');vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:createURL,revokeObjectURL:vi.fn()}));vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
  mount();fireEvent.click(await screen.findByRole('button',{name:'Mở báo cáo Báo cáo A'}));await screen.findByDisplayValue('10 lỗi');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'8 lỗi'}});fireEvent.click(screen.getByRole('button',{name:'Lưu báo cáo'}));await screen.findByText('Đã lưu báo cáo.');
- expect(api.update).toHaveBeenCalledWith(1,7,{title:'Báo cáo A',markdown:'8 lỗi',expectedVersion:3},expect.anything());expect(screen.getByText('10',{selector:'td'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Tải bản đã lưu'}));await waitFor(()=>expect(createURL).toHaveBeenCalled());const downloaded=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsText(createURL.mock.calls[0][0]);});expect(downloaded).toBe('8 lỗi');expect(api.download).toHaveBeenCalledWith(1,7,expect.anything());
+ expect(api.update).toHaveBeenCalledWith(1,7,{title:'Báo cáo A',markdown:'8 lỗi',expectedVersion:3},expect.anything());expect(screen.getByText('10',{selector:'.test-analytics-pie-details li strong'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Tải bản đã lưu'}));await waitFor(()=>expect(createURL).toHaveBeenCalled());const downloaded=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsText(createURL.mock.calls[0][0]);});expect(downloaded).toBe('8 lỗi');expect(api.download).toHaveBeenCalledWith(1,7,expect.anything());
 });
 it('FR10 keeps the edit buffer on conflict and marks success only after the server saves',async()=>{
  api.update.mockRejectedValue(new Error('Phiên bản đã thay đổi'));mount();fireEvent.click(await screen.findByRole('button',{name:'Mở báo cáo Báo cáo A'}));await screen.findByDisplayValue('10 lỗi');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'8 lỗi chưa lưu'}});fireEvent.click(screen.getByRole('button',{name:'Lưu báo cáo'}));await screen.findByRole('alert');expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('8 lỗi chưa lưu');expect(screen.queryByText('Đã lưu báo cáo.')).toBeNull();
 });
 it('FR10 uses the same admitted AI request key while pending and never overwrites the edit buffer',async()=>{
- api.preview.mockResolvedValueOnce({state:'GENERATING',draftId:8}).mockResolvedValueOnce({state:'READY',draftId:8,markdown:'# Gợi ý AI'});mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Bản tôi đang sửa'}});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));fireEvent.click(await screen.findByRole('button',{name:'Kiểm tra gợi ý AI'}));await screen.findByRole('heading',{name:'Gợi ý AI'});
+ api.preview.mockResolvedValueOnce({state:'GENERATING',draftId:8}).mockResolvedValueOnce({state:'READY',draftId:8,markdown:'# Gợi ý AI'});mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Bản tôi đang sửa'}});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));fireEvent.click(await screen.findByRole('button',{name:'Kiểm tra gợi ý AI'}));await screen.findByRole('heading',{name:'Gợi ý AI'});
  expect(api.preview.mock.calls[0][1]).toEqual(api.preview.mock.calls[1][1]);expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Bản tôi đang sửa');expect(api.create).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Đưa vào bản soạn'}));expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('# Gợi ý AI');
 });
 it('FR10 saves manual text with nullable Đợt kiểm thử and no AI draft identity',async()=>{
- api.create.mockResolvedValue({...saved,title:'Báo cáo mới',markdown:'Nội dung mới',version:0});mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Tiêu đề báo cáo'),{target:{value:'Báo cáo mới'}});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nội dung mới'}});fireEvent.click(screen.getByRole('button',{name:'Lưu báo cáo'}));await screen.findByText('Đã lưu báo cáo.');expect(api.create).toHaveBeenCalledWith(1,{featureId:null,title:'Báo cáo mới',markdown:'Nội dung mới'},expect.anything());
+ api.create.mockResolvedValue({...saved,title:'Báo cáo mới',markdown:'Nội dung mới',version:0});mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Tiêu đề báo cáo'),{target:{value:'Báo cáo mới'}});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nội dung mới'}});fireEvent.click(screen.getByRole('button',{name:'Lưu báo cáo'}));await screen.findByText('Đã lưu báo cáo.');expect(api.create).toHaveBeenCalledWith(1,{featureId:null,title:'Báo cáo mới',markdown:'Nội dung mới'},expect.anything());
 });
 it('FR10 ignores stale summary and report reads after project changes',async()=>{
- let finish;api.summary.mockReturnValueOnce(new Promise(resolve=>{finish=resolve;})).mockResolvedValue({...summary,project:{...project,id:2},metrics:{...metrics,total:0,tested:0,executionPercent:0}});const view=mount();view.rerender(<ManagementAnalysisPage project={{...project,id:2,name:'B'}} api={api}/>);await screen.findByText('Chưa có case trong phạm vi này.');await act(async()=>finish(summary));expect(screen.queryByText('3 / 5 case đã test · 60%')).toBeNull();
+ let finish;api.summary.mockReturnValueOnce(new Promise(resolve=>{finish=resolve;})).mockResolvedValue({...summary,project:{...project,id:2},features:[],metrics:{...metrics,total:0,tested:0,executionPercent:0}});const view=mount();view.rerender(<ManagementAnalysisPage project={{...project,id:2,name:'B'}} api={api}/>);await screen.findByText('Chưa có đợt kiểm thử.');await act(async()=>finish(summary));expect(screen.queryByRole('progressbar',{name:'Tiến độ Đợt kiểm thử A'})).toBeNull();
 });
 it('FR10 keeps archived reports readable without write or AI generation actions',async()=>{
  mount({project:{...project,archived:true}});fireEvent.click(await screen.findByRole('button',{name:'Mở báo cáo Báo cáo A'}));await screen.findByDisplayValue('10 lỗi');expect(screen.getByLabelText('Nội dung Markdown')).toBeDisabled();expect(screen.queryByRole('button',{name:'Lưu báo cáo'})).toBeNull();expect(screen.queryByRole('button',{name:'Tạo gợi ý AI'})).toBeNull();
 });
 it('FR10 lets global Admin read without membership and denies a global PM outside the project',async()=>{
- auth.roles=['PM'];const view=mount({project:{...project,projectRole:null}});expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();auth.roles=['ADMIN'];view.rerender(<ManagementAnalysisPage project={{...project,projectRole:null}} api={api}/>);await screen.findByText('3 / 5 case đã test · 60%');
+ auth.roles=['PM'];const view=mount({project:{...project,projectRole:null}});expect(screen.getByRole('heading',{name:'Không có quyền truy cập'})).toBeVisible();auth.roles=['ADMIN'];view.rerender(<ManagementAnalysisPage project={{...project,projectRole:null}} api={api}/>);await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});
 });
 it('FR10 explains an absent project without fetching',()=>{
  mount({project:null});expect(screen.getByText('Chọn dự án để xem phân tích.')).toBeVisible();expect(api.summary).not.toHaveBeenCalled();
 });
 it('FR10 retries summary/list errors and paginates the saved report catalog',async()=>{
- api.summary.mockRejectedValueOnce(new Error('Số liệu chưa tải được')).mockResolvedValue({...summary,features:[],issues:[]});api.list.mockRejectedValueOnce(new Error('Báo cáo chưa tải được')).mockResolvedValue({items:[],page:0,totalItems:0,totalPages:2});mount();await screen.findAllByRole('alert');refreshEvent.focus(window);refreshEvent.focus(window);await screen.findByText('Chưa có Đợt kiểm thử.');await screen.findByText('Chưa có Bug/QA.');await screen.findByText('Chưa có báo cáo đã lưu.');fireEvent.click(screen.getByRole('button',{name:'Báo cáo sau'}));await waitFor(()=>expect(api.list).toHaveBeenLastCalledWith(1,{page:1,size:20},expect.anything()));fireEvent.click(await screen.findByRole('button',{name:'Báo cáo trước'}));await waitFor(()=>expect(api.list).toHaveBeenLastCalledWith(1,{page:0,size:20},expect.anything()));
+ api.summary.mockRejectedValueOnce(new Error('Số liệu chưa tải được')).mockResolvedValue({...summary,features:[],issues:[]});api.list.mockRejectedValueOnce(new Error('Báo cáo chưa tải được')).mockResolvedValue({items:[],page:0,totalItems:0,totalPages:2});mount();await screen.findAllByRole('alert');refreshEvent.focus(window);refreshEvent.focus(window);await screen.findByText('Chưa có đợt kiểm thử.');await screen.findByText('Chưa có lỗi trong phạm vi này.');await screen.findByText('Chưa có báo cáo đã lưu.');fireEvent.click(screen.getByRole('button',{name:'Báo cáo sau'}));await waitFor(()=>expect(api.list).toHaveBeenLastCalledWith(1,{page:1,size:20},expect.anything()));fireEvent.click(await screen.findByRole('button',{name:'Báo cáo trước'}));await waitFor(()=>expect(api.list).toHaveBeenLastCalledWith(1,{page:0,size:20},expect.anything()));
 });
 it('FR10 preserves edits on AI failure and does not create a stored report',async()=>{
- api.preview.mockResolvedValue({state:'FAILED',failureCode:'AI_INVALID_RESPONSE'});mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Bản soạn giữ lại'}});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));await screen.findByRole('alert');expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Bản soạn giữ lại');expect(api.create).not.toHaveBeenCalled();expect(api.update).not.toHaveBeenCalled();
+ api.preview.mockResolvedValue({state:'FAILED',failureCode:'AI_INVALID_RESPONSE'});mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Bản soạn giữ lại'}});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));await screen.findByRole('alert');expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Bản soạn giữ lại');expect(api.create).not.toHaveBeenCalled();expect(api.update).not.toHaveBeenCalled();
 });
 it('FR10 retries an uncertain AI request with the same provider model and key',async()=>{
- api.preview.mockRejectedValueOnce(Object.assign(new Error('Quá thời gian chờ'),{code:'TIMEOUT'})).mockResolvedValueOnce({state:'READY',markdown:'Bản gợi ý'});mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'Kiểm tra gợi ý AI'}));await waitFor(()=>expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Bản gợi ý'));expect(api.preview.mock.calls[0][1]).toEqual(api.preview.mock.calls[1][1]);
+ api.preview.mockRejectedValueOnce(Object.assign(new Error('Quá thời gian chờ'),{code:'TIMEOUT'})).mockResolvedValueOnce({state:'READY',markdown:'Bản gợi ý'});mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'Kiểm tra gợi ý AI'}));await waitFor(()=>expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Bản gợi ý'));expect(api.preview.mock.calls[0][1]).toEqual(api.preview.mock.calls[1][1]);
 });
 it('FR10 protects unsaved edits when a Đợt kiểm thử or saved-report switch is declined',async()=>{
- mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp chưa lưu'}});fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});expect(screen.getByRole('dialog',{name:'Bỏ nội dung chưa lưu?'})).toHaveAttribute('aria-modal','true');fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));fireEvent.click(screen.getByRole('button',{name:'Mở báo cáo Báo cáo A'}));fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));expect(api.get).not.toHaveBeenCalled();expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp chưa lưu');expect(screen.getByLabelText('Phạm vi Đợt kiểm thử')).toHaveValue('');fireEvent.click(screen.getByRole('button',{name:'Báo cáo mới'}));fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp chưa lưu');
+ mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.change(screen.getByLabelText('Nội dung Markdown'),{target:{value:'Nháp chưa lưu'}});fireEvent.change(screen.getByLabelText('Phạm vi Đợt kiểm thử'),{target:{value:'42'}});expect(screen.getByRole('dialog',{name:'Bỏ nội dung chưa lưu?'})).toHaveAttribute('aria-modal','true');fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));fireEvent.click(screen.getByRole('button',{name:'Mở báo cáo Báo cáo A'}));fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));expect(api.get).not.toHaveBeenCalled();expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp chưa lưu');expect(screen.getByLabelText('Phạm vi Đợt kiểm thử')).toHaveValue('');fireEvent.click(screen.getByRole('button',{name:'Báo cáo mới'}));fireEvent.click(screen.getByRole('button',{name:'Tiếp tục soạn'}));expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue('Nháp chưa lưu');
 });
 it('FR10 ignores saved-report and AI-preview responses after switching projects',async()=>{
- let finish;api.preview.mockReturnValue(new Promise(resolve=>{finish=resolve;}));const view=mount();await screen.findByText('3 / 5 case đã test · 60%');fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));view.rerender(<ManagementAnalysisPage project={{...project,id:2,name:'Dự án B'}} api={api}/>);await screen.findByDisplayValue('Báo cáo Dự án B');await act(async()=>finish({state:'READY',markdown:'Gợi ý dự án A'}));expect(screen.queryByText('Gợi ý dự án A')).toBeNull();
+ let finish;api.preview.mockReturnValue(new Promise(resolve=>{finish=resolve;}));const view=mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});fireEvent.click(screen.getByRole('button',{name:'Tạo gợi ý AI'}));view.rerender(<ManagementAnalysisPage project={{...project,id:2,name:'Dự án B'}} api={api}/>);await screen.findByDisplayValue('Báo cáo Dự án B');await act(async()=>finish({state:'READY',markdown:'Gợi ý dự án A'}));expect(screen.queryByText('Gợi ý dự án A')).toBeNull();
 });
 it('FR10 hides previously loaded management data after server-side permission revocation',async()=>{
- api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Không có quyền'),{status:403}));mount();await screen.findByText('3 / 5 case đã test · 60%');refreshEvent.focus(window);await screen.findByRole('heading',{name:'Không có quyền truy cập'});expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull();expect(screen.queryByText('10',{selector:'td'})).toBeNull();
+ api.summary.mockResolvedValueOnce(summary).mockRejectedValueOnce(Object.assign(new Error('Không có quyền'),{status:403}));mount();await screen.findByRole('heading',{name:'Tiến độ test các đợt kiểm thử'});refreshEvent.focus(window);await screen.findByRole('heading',{name:'Không có quyền truy cập'});expect(screen.queryByLabelText('Nội dung Markdown')).toBeNull();expect(screen.queryByText('10',{selector:'td'})).toBeNull();
 });

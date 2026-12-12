@@ -46,7 +46,7 @@ function OverviewSummary({projectId,navigate}) {
           <div className="d-progress-track" aria-hidden="true">{counts.items.filter(item=>item.count>0).map(item=><span key={item.id} style={{flex:item.count,background:item.color}}/>)}</div>
           <p className="d-completion">{completed}/{total} Ticket đã kết thúc · {total?Math.round(completed/total*100):0}%</p>
           {!total&&<p>Chưa có Bug hoặc QA trong dự án.</p>}
-          <div className="d-status-summary">{counts.items.filter(item=>item.id!=='legacy'||item.count>0).map(item=><button type="button" key={item.id} onClick={()=>navigate(`/board/list?projectId=${projectId}&column=${encodeURIComponent(item.id)}`)}><span>{item.label}</span><b style={{background:item.color}}>{item.count}</b></button>)}</div>
+          <div className="d-status-summary">{counts.items.filter(item=>item.id!=='legacy').map(item=><button type="button" key={item.id} onClick={()=>navigate(`/board/list?projectId=${projectId}&column=${encodeURIComponent(item.id)}`)}><span>{item.label}</span><b style={{background:item.color,color:item.textColor}}>{item.count}</b></button>)}</div>
         </>}
       </div>
     </section>

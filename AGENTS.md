@@ -1,5 +1,7 @@
 # Hướng dẫn làm việc trong repository
 
+- Quy ước người dùng nhắc lại ngày 21/11/2026: mật khẩu mặc định của tài khoản demo luôn là `@test1234`; không tự đặt mật khẩu mặc định khác khi bổ sung dữ liệu mẫu. Giữ nguyên mật khẩu người dùng đã tự đổi. Không sửa migration đã áp dụng; sửa dữ liệu cũ bằng migration tiếp nối và cập nhật hướng dẫn đăng nhập.
+
 @C:\Users\admin\.codex\RTK.md
 
 ## Kế hoạch phát triển và giới hạn sprint

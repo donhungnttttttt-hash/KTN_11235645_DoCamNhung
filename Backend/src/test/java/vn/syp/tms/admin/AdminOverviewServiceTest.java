@@ -9,6 +9,16 @@ import vn.syp.tms.shared.web.BusinessException;
 import vn.syp.tms.workitem.WorkItemStore;
 
 class AdminOverviewServiceTest {
+    @Test void fixedIsIncludedInOverviewProgressButKeptSeparateFromOk() {
+        var db=mock(WorkItemStore.class);var identity=mock(IdentityService.class);var service=new AdminOverviewService(db,identity);
+        when(identity.current("actor")).thenReturn(new IdentityUser("admin","Admin","SECRET","ADMIN"));
+        when(db.rows(java.util.Objects.requireNonNull(anyString()),any(Object[].class))).thenAnswer(call->{
+            String sql=call.getArgument(0);if(!sql.contains("COALESCE(m.members"))return List.of();
+            assertThat(sql).contains("SUM(r.result_status='FIXED') AS fixed");
+            var row=project(1,3,0,1,0,0);row.put("fixed",1L);return List.of(row);
+        });
+        assertThat(service.overview("actor",null).metrics()).containsEntry("fixed",1L).containsEntry("tested",2L).containsEntry("notRun",1L).containsEntry("passPercent",33.33);
+    }
     @Test void overviewReturnsEveryProjectIncludingTheEleventhAndKeepsArchiveCountSeparate() {
         var db=mock(WorkItemStore.class);var identity=mock(IdentityService.class);var service=new AdminOverviewService(db,identity);
         when(identity.current("actor")).thenReturn(new IdentityUser("admin","Admin","SECRET","ADMIN"));
@@ -92,7 +102,7 @@ class AdminOverviewServiceTest {
     }
     private Map<String,Object> project(long id,long total,long na,long ok,long ng,long pending) {
         var p=new LinkedHashMap<String,Object>();p.put("id",id);p.put("code","P"+id);p.put("name","Project "+id);p.put("activePmCount",0L);p.put("archivedAt",null);
-        p.put("total",total);p.put("na",na);p.put("ok",ok);p.put("ng",ng);p.put("pending",pending);p.put("openBugs",1L);p.put("awaitingVerification",1L);
+        p.put("total",total);p.put("na",na);p.put("ok",ok);p.put("ng",ng);p.put("pending",pending);p.put("fixed",0L);p.put("openBugs",1L);p.put("awaitingVerification",1L);
         p.put("fixedBugs",2L);p.put("cannotReproduceBugs",1L);p.put("wontFixBugs",3L);p.put("legacyBugs",1L);return p;
     }
     @Test void aggregatesCaseStatusCountsBeforeDividingAndIncludesPAndNaInProgress() {

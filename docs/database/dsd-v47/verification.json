@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "47",
+  "tables": 104,
+  "columns": 998,
+  "foreignKeys": 265,
+  "checksInNotes": 100,
+  "indexesIncludingPrimary": 482,
+  "wordTables": 105,
+  "metadataComparison": "PASS",
+  "dbmlParser": "@dbml/core 12.1.0 PASS",
+  "wordFieldCoverage": "PASS",
+  "groups": 10,
+  "visualReview": "Sample pages rendered by Microsoft Word reviewed; full visual pagination not manually inspected",
+  "pdfPages": 77,
+  "pdfAllTableNamesPresent": true
+}

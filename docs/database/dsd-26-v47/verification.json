@@ -1,0 +1,12 @@
+{
+  "tables": 26,
+  "columns": 304,
+  "foreignKeysDrawn": 82,
+  "externalForeignKeysDocumented": 16,
+  "DBML": "@dbml/core 12.1.0 PASS",
+  "metadataComparison": "PASS",
+  "wordCoverage": "26 tables / 304 fields PASS",
+  "pdfPages": 26,
+  "pdfAllTableNamesPresent": true,
+  "databaseChanged": false
+}

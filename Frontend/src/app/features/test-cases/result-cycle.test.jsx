@@ -14,7 +14,7 @@ describe('document result cycle and global administrator', () => {
     const user=userEvent.setup();render(<Cell/>);
     const button=screen.getByRole('button',{name:'Kết quả test case 1'});
     expect(button).toHaveTextContent('Unexecuted');
-    for(const expected of ['OK','NG','P','NA','Unexecuted','OK']) {
+    for(const expected of ['OK','NG','P','Fixed','NA','Unexecuted','OK']) {
       await user.click(button);expect(button).toHaveTextContent(expected);
     }
   });

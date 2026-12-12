@@ -379,6 +379,6 @@
   }
 }
 .wb-view-switch { display:inline-flex; border:1px solid #b7cdcf; border-radius:6px; overflow:hidden; }
-.wb-view-switch button { padding:7px 12px; min-height:36px; font-size:13px; color:#35535b; background:#fff; }
+.wb-view-switch button { padding:7px 12px; min-height:36px; font-size:var(--text-control); color:#35535b; background:#fff; }
 .wb-view-switch button[aria-pressed="true"] { background:#087e75; color:#fff; }
 .wb-kanban-help { margin:8px 0 12px; }

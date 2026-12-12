@@ -29,7 +29,7 @@ async function open(){const user=userEvent.setup();const view=render(<TestDocume
 
 it('cycles repeatedly on the cell without any extra row, form, modal or context picker',async()=>{
   const {user,button}=await open();expect(button).toHaveTextContent('Unexecuted');
-  for(let round=0;round<2;round++)for(const [label,color] of [['OK','ok'],['NG','ng'],['P','pending'],['NA','na'],['Unexecuted','-']]){
+  for(let round=0;round<2;round++)for(const [label,color] of [['OK','ok'],['NG','ng'],['P','pending'],['Fixed','fixed'],['NA','na'],['Unexecuted','-']]){
     await user.click(button);expect(button).toHaveTextContent(label);
     expect(button.closest('td')).toHaveClass(`td-outcome-${color}`);
     expect(screen.queryByRole('dialog')).toBeNull();

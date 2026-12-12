@@ -57,7 +57,9 @@ export function CreateProjectDialog({ onClose }) {
               onChange={handleChange}
               required
               maxLength={32}
-              placeholder="Vd: PRJ-01"
+              pattern="(?=.{2,32}$)[A-Za-z0-9][A-Za-z0-9_+\-]*(?: [A-Za-z0-9][A-Za-z0-9_+\-]*)*"
+              title="2–32 ký tự: chữ, số, dấu +, gạch ngang, gạch dưới; một khoảng trắng giữa các từ"
+              placeholder="S+, SPP, S+ Classic"
             />
           </div>
 

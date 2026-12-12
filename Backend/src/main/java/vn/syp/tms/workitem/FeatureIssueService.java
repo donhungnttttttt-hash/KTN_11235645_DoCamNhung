@@ -34,6 +34,7 @@ public class FeatureIssueService {
         JOIN identity_users author ON author.id=x.created_by_user_id
         LEFT JOIN project_memberships am ON am.project_id=w.project_id AND am.id=w.assignee_membership_id
         LEFT JOIN identity_users assignee ON assignee.id=am.user_id
+        LEFT JOIN identity_profiles ap ON ap.user_id=assignee.id
         LEFT JOIN identity_users verifier ON verifier.id=x.verifier_user_id
         LEFT JOIN ticket_qa_bug_links ql ON ql.project_id=w.project_id AND ql.qa_id=w.id
         LEFT JOIN work_items linked_bug ON linked_bug.project_id=ql.project_id AND linked_bug.id=ql.bug_id
@@ -45,6 +46,7 @@ public class FeatureIssueService {
     private static final String SELECT="""
         SELECT w.id,w.item_key AS `key`,w.item_type AS type,w.title,w.description,w.status_code AS status,s.label_vi AS statusLabel,
         w.priority_code AS priority,w.assignee_membership_id AS assigneeMembershipId,assignee.display_name AS assignee,
+        CASE WHEN ap.avatar IS NOT NULL THEN ap.profile_version END AS _assigneeAvatarVersion,
         w.lock_version AS version,w.created_at AS createdAt,w.updated_at AS updatedAt,x.created_by_user_id AS createdByUserId,
         author.display_name AS creator,x.feature_id AS featureId,f.name AS featureName,
         f.environment AS featureEnvironment,f.description AS featureDescription,x.document_id AS documentId,d.file_name AS fileName,
@@ -93,7 +95,7 @@ public class FeatureIssueService {
         result.put("title",cell(selected.cells(),detail.columns().getOrDefault("titleVi",2)));result.put("steps",cell(selected.cells(),detail.columns().getOrDefault("stepsVi",4)));result.put("expectedResult",cell(selected.cells(),detail.columns().getOrDefault("expectedVi",5)));
         result.put("preconditions",cell(selected.cells(),detail.columns().getOrDefault("preconditionsVi",3)));
         result.put("testObject",cell(selected.cells(),detail.columns().getOrDefault("titleVi",2)));
-        result.put("caseReference",result.get("caseNo"));result.put("resultVersion",selected.resultVersion());
+        result.put("caseReference",result.get("caseNo"));result.put("resultVersion",selected.resultVersion());result.put("resultStatus",selected.resultStatus());
         var execution=db.row("SELECT cc.test_version_id AS testVersionId,v.name AS testVersionName,cc.environment_id AS environmentId,env.name AS environmentName,e.executed_on AS executedOn FROM import_rows ir LEFT JOIN test_document_result_executions e ON e.project_id=ir.project_id AND e.row_id=ir.id AND e.result_version=ir.result_version LEFT JOIN test_document_case_contexts cc ON cc.project_id=ir.project_id AND cc.row_id=ir.id LEFT JOIN feature_test_versions v ON v.id=cc.test_version_id LEFT JOIN feature_test_environments env ON env.id=cc.environment_id WHERE ir.project_id=? AND ir.id=?"+(lock?" FOR UPDATE":""),p,row);
         result.putAll(execution);if(detail.columns().containsKey("actualResult"))result.put("actualResult",cell(selected.cells(),detail.columns().get("actualResult")));return result;
     }
@@ -114,7 +116,15 @@ public class FeatureIssueService {
     private Query filtered(long p,FeatureIssueDtos.Filter filter){
         String where=" WHERE w.project_id=? AND "+(filter.deleted()?"x.deleted_at IS NOT NULL AND x.monkey=TRUE":"x.deleted_at IS NULL AND f.archived_at IS NULL AND (d.id IS NULL OR d.archived_at IS NULL)")+" AND w.item_type IN ('BUG','QA')";var args=new ArrayList<Object>(List.of(p));
         Long[] ids={filter.featureId(),filter.documentId(),filter.rowId()};String[] fields={"x.feature_id","x.document_id","x.row_id"};
-        for(int i=0;i<ids.length;i++)if(ids[i]!=null){if(ids[i]<1)fail(422,"INVALID_FILTER","Phạm vi Ticket không hợp lệ.");where+=" AND "+fields[i]+"=?";args.add(ids[i]);}
+        String original="",linked="";
+        for(int i=0;i<ids.length;i++)if(ids[i]!=null){
+            if(ids[i]<1)fail(422,"INVALID_FILTER","Phạm vi Ticket không hợp lệ.");
+            original+=" AND "+fields[i]+"=?";linked+=" AND l."+fields[i].substring(2)+"=?";
+        }
+        if(!original.isEmpty()){
+            where+=" AND ((1=1"+original+") OR EXISTS (SELECT 1 FROM test_case_ticket_links l WHERE l.project_id=w.project_id AND l.work_item_id=w.id"+linked+"))";
+            for(int n=0;n<2;n++)for(Long id:ids)if(id!=null)args.add(id);
+        }
         if(!text(filter.type()).isEmpty()){where+=" AND w.item_type=?";args.add(filter.type());}
         if(!text(filter.status()).isEmpty()){where+=" AND w.status_code=?";args.add(filter.status());}
         var search=MultiWordSearch.sql(filter.keyword(),"w.item_key","w.title","w.description","f.name","d.file_name");where+=search.sql();args.addAll(search.args());
@@ -158,6 +168,9 @@ public class FeatureIssueService {
         return transitions(actor,item).stream().map(t->Map.<String,Object>of("id",TicketWorkflow.mirror(t),"label",t.label())).toList();
     }
     private void capabilities(Actor actor,Map<String,Object> item){
+        Object avatarVersion=item.remove("_assigneeAvatarVersion");
+        item.put("assigneeAvatarUrl",avatarVersion instanceof Number&&item.get("assigneeMembershipId") instanceof Number?
+            "/api/v1/projects/"+number(item,"projectId")+"/issues/"+number(item,"id")+"/assignee-avatar?membershipId="+number(item,"assigneeMembershipId")+"&v="+avatarVersion:null);
         boolean parentActive=!actor.archived()&&item.get("featureArchivedAt")==null&&item.get("documentArchivedAt")==null;
         boolean deleted=item.get("deletedAt")!=null;
         boolean recoveryAuthority=Boolean.TRUE.equals(item.get("monkey"))&&(actor.manager()||ownMonkey(actor,item));
@@ -176,6 +189,13 @@ public class FeatureIssueService {
     Map<String,Object> detail(long p,Actor actor,long id){var result=item(p,id,false);capabilities(actor,result);return result;}
     @Transactional(readOnly=true) public Map<String,Object> get(long p,String user,long id){return detail(p,authorize(p,user,false),id);}
 
+    @Transactional(readOnly=true) public byte[] assigneeAvatar(long p,String user,long id,long membershipId){
+        authorize(p,user,false);
+        var rows=db.rows("SELECT ap.avatar AS avatar "+FROM+" WHERE w.project_id=? AND w.id=? AND w.assignee_membership_id=? AND x.deleted_at IS NULL AND w.item_type IN ('BUG','QA')",p,id,membershipId);
+        if(rows.isEmpty()||!(rows.getFirst().get("avatar") instanceof byte[]))fail(404,"AVATAR_NOT_FOUND","Chưa có ảnh đại diện của người phụ trách hiện tại.");
+        return (byte[])rows.getFirst().get("avatar");
+    }
+
     private void validate(String type,Long f,Long d,Long row,boolean monkey,String title,String description,String steps,String expected,String actual,UUID key){
         if((!"BUG".equals(type)&&!"QA".equals(type))||monkey&&!"BUG".equals(type)||f==null||f<1||key==null)fail(422,"INVALID_ISSUE","Ticket cần Đợt kiểm thử, loại Bug/QA và mã yêu cầu hợp lệ.");
         if(monkey&&(d!=null||row!=null))fail(422,"INVALID_CONTEXT","Bug monkey độc lập không được gắn file hoặc case nguồn.");
@@ -192,6 +212,7 @@ public class FeatureIssueService {
         var duplicate=db.rows("SELECT w.id,w.request_checksum AS checksum,x.created_by_user_id AS author FROM work_items w LEFT JOIN work_item_feature_context x ON x.project_id=w.project_id AND x.work_item_id=w.id WHERE w.project_id=? AND w.request_key=? FOR UPDATE",p,input.requestKey().toString());
         if(!duplicate.isEmpty()){var old=duplicate.getFirst();if(!user.equals(old.get("author"))||!checksum.equals(old.get("checksum")))fail(409,"IDEMPOTENCY_CONFLICT","Mã yêu cầu đã dùng cho nội dung hoặc người khác.");return detail(p,actor,number(old,"id"));}
         Map<String,Object> source=input.rowId()==null?Map.of():source(p,user,input.featureId(),input.documentId(),input.rowId(),true);
+        if(!bug&&"OK".equals(source.get("resultStatus")))fail(409,"QA_ON_OK_CASE","Không thể tạo QA cho testcase đã OK.");
         if(input.sourceRevisionId()!=null&&!Objects.equals(input.sourceRevisionId(),source.get("revisionId"))||input.sourceResultVersion()!=null&&(!(source.get("resultVersion") instanceof Number revision)||revision.longValue()!=input.sourceResultVersion()))fail(409,"SOURCE_CHANGED","Case hoặc kết quả đã thay đổi. Tải lại nguồn để đối chiếu; giữ bản nháp Ticket.");
         var recipient=responsibilities.assignee(p,input.assigneeMembershipId(),bug?"BUG_COORDINATOR":"SPEC_REVIEWER",true);
         String state=input.ticketState()==null?TicketWorkflow.initial(input.type()):input.ticketState();var target=TicketWorkflow.combination(input.type(),state,input.closureReason());

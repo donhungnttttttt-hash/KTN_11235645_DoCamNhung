@@ -1,4 +1,6 @@
 .management-analysis { min-width:0; color:var(--color-text-main); overflow-wrap:anywhere; }
+.page-container.management-analysis { width:100%; max-width:none; margin:0; padding:20px 24px; box-sizing:border-box; }
+@media(max-width:600px){.page-container.management-analysis{padding:16px 12px;}}
 .management-analysis h1 { font-size:var(--text-title); font-weight:600; }
 .management-analysis h2 { font-size:var(--text-section); font-weight:600; margin:24px 0 12px; }
 .management-analysis h3 { font-size:var(--text-body); font-weight:600; margin:20px 0 12px; }
@@ -13,6 +15,7 @@
 .management-status-ok { background:var(--color-result-ok); }
 .management-status-ng { background:var(--color-result-ng); }
 .management-status-pending { background:var(--color-result-pending); }
+.management-status-fixed { background:var(--color-result-fixed); }
 .management-status-na { background:var(--color-result-na); }
 .management-status-notRun { background:var(--color-result-not-run); }
 .management-status-legend { display:flex; flex-wrap:wrap; gap:12px 20px; padding:12px 0; list-style:none; }

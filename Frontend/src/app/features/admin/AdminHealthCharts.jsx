@@ -43,7 +43,7 @@ function Indicators({ openBugs, awaitingVerification, overdueMilestones, insuffi
   </>;
 }
 
-export function AdminHealthCharts({ overview, projectId, api }) {
+export function AdminHealthCharts({ overview, projectId, api, children }) {
   const headingId = useId();
   const projectHeadingId = useId();
   const load = useCallback(signal => readProjects(api, overview, projectId, signal), [api, overview, projectId]);
@@ -61,6 +61,7 @@ export function AdminHealthCharts({ overview, projectId, api }) {
         insufficientMilestoneData={overview.attention.insufficientMilestoneData} />
       <p className="admin-health-definition">Tiến độ phản ánh case đã test, chưa kết luận chất lượng. Đối chiếu NG, bug và mốc quá hạn để theo dõi dự án.</p>
     </section>
+    {children}
     <section className="admin-health-projects" aria-labelledby={projectHeadingId}>
       <header className="admin-health-heading">
         <div><h2 id={projectHeadingId}>Biểu đồ từng dự án</h2><p>Chiều cao cột theo tỷ lệ 0–100% của từng dự án. Số case ở đầu cột, tỷ lệ ở dưới.</p></div>

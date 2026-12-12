@@ -10,8 +10,8 @@ import vn.syp.tms.testcase.TestDocumentService;
 import vn.syp.tms.shared.web.BusinessException;
 
 class DeveloperResultsTest {
-    private static @org.springframework.lang.NonNull String projectShareSql() {
-        String sql="SELECT archived_at IS NOT NULL FROM projects WHERE id=? FOR SHARE";
+    private static @org.springframework.lang.NonNull String projectLockSql() {
+        String sql="SELECT archived_at IS NOT NULL FROM projects WHERE id=? FOR UPDATE";
         eq(sql);return sql;
     }
     private static @org.springframework.lang.NonNull org.springframework.jdbc.core.RowMapper<Boolean> anyBooleanMapper() {
@@ -30,9 +30,9 @@ class DeveloperResultsTest {
         order.verify(guard).lockIdentity("dev");
         order.verify(jdbc).queryForList("SELECT id,archived_at FROM projects WHERE id=? FOR UPDATE",1L);
         order.verify(projects).requireWorkspaceAccess(1L,"dev");
-        when(jdbc.query(projectShareSql(),anyBooleanMapper(),eq(1L))).thenReturn(java.util.List.of(false));
+        when(jdbc.query(projectLockSql(),anyBooleanMapper(),eq(1L))).thenReturn(java.util.List.of(false));
         assertEquals(403,assertThrows(BusinessException.class,()->documents.updateResult(1L,"dev",1L,1L,null)).status());
-        order.verify(jdbc).query(projectShareSql(),anyBooleanMapper(),eq(1L));
+        order.verify(jdbc).query(projectLockSql(),anyBooleanMapper(),eq(1L));
         order.verify(projects).requireWorkspaceAccess(1L,"dev");
         verifyNoMoreInteractions(jdbc);verifyNoInteractions(audit);
     }

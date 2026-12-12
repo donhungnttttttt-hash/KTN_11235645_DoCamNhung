@@ -136,7 +136,7 @@
 .td-sheet-title,.td-sheet-tabs,.td-sheet-toolbar,.td-sheet-footer,.td-source-note { flex-shrink:0; }
 .td-sheet-toolbar .cat-btn { min-height:36px; }
 .td-document { min-height:560px; }
-.td-toolbar-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; width:100%; color:#49707b; font-size:12px; border-top:1px solid #d5dfe6; padding-top:5px; }
+.td-toolbar-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; width:100%; color:#49707b; font-size:var(--text-table); border-top:1px solid #d5dfe6; padding-top:5px; }
 .td-toolbar-pagination > span { margin-left:auto; white-space:nowrap; }
 .td-toolbar-pagination label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .td-toolbar-pagination .cat-btn { padding:3px 6px; }

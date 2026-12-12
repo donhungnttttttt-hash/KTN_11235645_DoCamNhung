@@ -1,0 +1,332 @@
+[
+  {
+    "name": "fk_bug_build",
+    "table": "bug_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "builds",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_bug_build",
+    "table": "bug_details",
+    "column": "build_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "builds",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_bug_device",
+    "table": "bug_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "devices",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_bug_device",
+    "table": "bug_details",
+    "column": "device_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "devices",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_bug_env",
+    "table": "bug_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "environments",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_bug_env",
+    "table": "bug_details",
+    "column": "environment_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "environments",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_bug_fixed_build",
+    "table": "bug_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "builds",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_bug_fixed_build",
+    "table": "bug_details",
+    "column": "fixed_build_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "builds",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_bug_rule_version",
+    "table": "bug_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "rule_versions",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_bug_rule_version",
+    "table": "bug_details",
+    "column": "rule_version_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "rule_versions",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_qa_current_answer_exact",
+    "table": "qa_details",
+    "column": "current_answer_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "qa_answers",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_qa_current_answer_exact",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "qa_answers",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_current_answer_exact",
+    "table": "qa_details",
+    "column": "work_item_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 3,
+    "refTable": "qa_answers",
+    "refColumn": "work_item_id"
+  },
+  {
+    "name": "fk_qa_current_answer_exact",
+    "table": "qa_details",
+    "column": "generation",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 4,
+    "refTable": "qa_answers",
+    "refColumn": "generation"
+  },
+  {
+    "name": "fk_qa_current_confirmation",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "qa_confirmations",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_current_confirmation",
+    "table": "qa_details",
+    "column": "work_item_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "qa_confirmations",
+    "refColumn": "work_item_id"
+  },
+  {
+    "name": "fk_qa_current_confirmation",
+    "table": "qa_details",
+    "column": "generation",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 3,
+    "refTable": "qa_confirmations",
+    "refColumn": "generation"
+  },
+  {
+    "name": "fk_qa_current_confirmation",
+    "table": "qa_details",
+    "column": "current_answer_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 4,
+    "refTable": "qa_confirmations",
+    "refColumn": "answer_id"
+  },
+  {
+    "name": "fk_qa_current_confirmation",
+    "table": "qa_details",
+    "column": "current_confirmation_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 5,
+    "refTable": "qa_confirmations",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_qa_group_document",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "file_work_groups",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_group_document",
+    "table": "qa_details",
+    "column": "group_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "file_work_groups",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_qa_group_document",
+    "table": "qa_details",
+    "column": "document_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 3,
+    "refTable": "file_work_groups",
+    "refColumn": "document_id"
+  },
+  {
+    "name": "fk_qa_group_exact",
+    "table": "qa_details",
+    "column": "group_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "file_work_groups",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_qa_group_exact",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "file_work_groups",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_group_run",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "file_work_group_items",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_group_run",
+    "table": "qa_details",
+    "column": "group_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "file_work_group_items",
+    "refColumn": "group_id"
+  },
+  {
+    "name": "fk_qa_group_run",
+    "table": "qa_details",
+    "column": "run_item_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 3,
+    "refTable": "file_work_group_items",
+    "refColumn": "run_item_id"
+  },
+  {
+    "name": "fk_qa_run",
+    "table": "qa_details",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "run_items",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_qa_run",
+    "table": "qa_details",
+    "column": "run_item_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "run_items",
+    "refColumn": "id"
+  },
+  {
+    "name": "testing_features_ibfk_2",
+    "table": "testing_features",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "test_cycles",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "testing_features_ibfk_2",
+    "table": "testing_features",
+    "column": "source_cycle_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "test_cycles",
+    "refColumn": "id"
+  },
+  {
+    "name": "fk_work_category",
+    "table": "work_items",
+    "column": "project_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 1,
+    "refTable": "categories",
+    "refColumn": "project_id"
+  },
+  {
+    "name": "fk_work_category",
+    "table": "work_items",
+    "column": "category_id",
+    "onDelete": "NO ACTION",
+    "onUpdate": "NO ACTION",
+    "position": 2,
+    "refTable": "categories",
+    "refColumn": "id"
+  }
+]

@@ -1,5 +1,5 @@
 .app-shell {
-  --sidebar-width: 200px;
+  --sidebar-width: 224px;
   --header-height: 48px;
   min-height: 100dvh;
   background: #f8fafc;
@@ -327,7 +327,8 @@
 .app-shell .work-items .d-board-page {
   height: calc(100dvh - 154px);
 }
-.app-shell.document-focus .app-workspace { margin-left: 0; }
+.app-shell.document-focus { --header-height: 0px; }
+.app-shell.document-focus .app-workspace { margin-left: 0; padding-top: 0; }
 .app-shell.document-focus .app-workspace { height:100dvh; min-height:0; }
 .document-focus .app-workspace > main { display:flex; flex-direction:column; flex:1; min-height:0; }
 .document-focus .app-workspace > main > :not(.td-document):not(.testing-document) { flex-shrink:0; }

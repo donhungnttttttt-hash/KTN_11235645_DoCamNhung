@@ -10,8 +10,8 @@ public final class FeatureFacts {
     public FeatureFacts(WorkItemStore db) { this.db=db; }
     private static final String ACTIVE=" FROM import_rows r JOIN import_batches b ON b.project_id=r.project_id AND b.id=r.batch_id JOIN testing_features f ON f.project_id=b.project_id AND f.id=b.feature_id WHERE r.project_id=? AND r.target_case_id IS NOT NULL AND b.status='COMMITTED' AND b.archived_at IS NULL AND f.archived_at IS NULL";
     public Map<String,Object> metrics(long project,Long feature) {
-        var values=db.row("SELECT COUNT(*) AS total,COALESCE(SUM(r.result_status='NA'),0) AS na,COALESCE(SUM(r.result_status='OK'),0) AS ok,COALESCE(SUM(r.result_status='NG'),0) AS ng,COALESCE(SUM(r.result_status='P'),0) AS pending"+ACTIVE+featureFilter(feature),args(project,feature));
-        return ReportMetrics.counts(number(values,"total"),number(values,"na"),number(values,"ok"),number(values,"ng"),number(values,"pending"));
+        var values=db.row("SELECT COUNT(*) AS total,COALESCE(SUM(r.result_status='NA'),0) AS na,COALESCE(SUM(r.result_status='OK'),0) AS ok,COALESCE(SUM(r.result_status='NG'),0) AS ng,COALESCE(SUM(r.result_status='P'),0) AS pending,COALESCE(SUM(r.result_status='FIXED'),0) AS fixed"+ACTIVE+featureFilter(feature),args(project,feature));
+        return ReportMetrics.counts(number(values,"total"),number(values,"na"),number(values,"ok"),number(values,"ng"),number(values,"pending"),number(values,"fixed"));
     }
     public Map<String,Object> snapshot(long project,Long feature,Long member,boolean management,String question) {
         var result=new LinkedHashMap<String,Object>();
@@ -59,8 +59,8 @@ public final class FeatureFacts {
     private List<Map<String,Object>> selectedFileProgress(long project,Long feature,String request) {
         if(request.isEmpty())return List.of();
         var values=append(args(project,feature),request);
-        var rows=db.rows("SELECT b.id AS documentId,b.file_name AS fileName,COUNT(r.id) AS total,COALESCE(SUM(r.result_status='NA'),0) AS na,COALESCE(SUM(r.result_status='OK'),0) AS ok,COALESCE(SUM(r.result_status='NG'),0) AS ng,COALESCE(SUM(r.result_status='P'),0) AS pending FROM import_batches b JOIN testing_features f ON f.project_id=b.project_id AND f.id=b.feature_id LEFT JOIN import_rows r ON r.project_id=b.project_id AND r.batch_id=b.id AND r.target_case_id IS NOT NULL WHERE b.project_id=? AND b.status='COMMITTED' AND b.archived_at IS NULL AND f.archived_at IS NULL"+featureFilter(feature)+" AND "+matchScore("b.file_name")+">0 GROUP BY b.id,b.file_name ORDER BY b.id DESC LIMIT 3",values);
-        for(var row:rows)row.putAll(ReportMetrics.counts(number(row,"total"),number(row,"na"),number(row,"ok"),number(row,"ng"),number(row,"pending")));
+        var rows=db.rows("SELECT b.id AS documentId,b.file_name AS fileName,COUNT(r.id) AS total,COALESCE(SUM(r.result_status='NA'),0) AS na,COALESCE(SUM(r.result_status='OK'),0) AS ok,COALESCE(SUM(r.result_status='NG'),0) AS ng,COALESCE(SUM(r.result_status='P'),0) AS pending,COALESCE(SUM(r.result_status='FIXED'),0) AS fixed FROM import_batches b JOIN testing_features f ON f.project_id=b.project_id AND f.id=b.feature_id LEFT JOIN import_rows r ON r.project_id=b.project_id AND r.batch_id=b.id AND r.target_case_id IS NOT NULL WHERE b.project_id=? AND b.status='COMMITTED' AND b.archived_at IS NULL AND f.archived_at IS NULL"+featureFilter(feature)+" AND "+matchScore("b.file_name")+">0 GROUP BY b.id,b.file_name ORDER BY b.id DESC LIMIT 3",values);
+        for(var row:rows)row.putAll(ReportMetrics.counts(number(row,"total"),number(row,"na"),number(row,"ok"),number(row,"ng"),number(row,"pending"),number(row,"fixed")));
         return rows;
     }
     private List<Map<String,Object>> cases(long project,Long feature,Long member,String question) {

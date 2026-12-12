@@ -8,14 +8,15 @@
 /* Use native scrolling so wheel/touch input reaches each page, table and dialog. */
 
 :root {
-  /* One compact, readable type scale for Admin and project workspaces. */
-  --text-caption: 0.75rem;
-  --text-table: 0.75rem;
-  --text-body: 0.8125rem;
-  --text-section: 0.9375rem;
-  --text-title: 1.125rem;
-  --text-brand: 1.25rem;
-  --text-metric: 1.5rem;
+  /* User-selected scale: 13px captions, 13.5px tables, 14px controls, 14.5px body. */
+  --text-caption: 0.8125rem;
+  --text-table: 0.84375rem;
+  --text-control: 0.875rem;
+  --text-body: 0.90625rem;
+  --text-section: 1.03125rem;
+  --text-title: 1.25rem;
+  --text-brand: 1.375rem;
+  --text-metric: 1.625rem;
   --color-sidebar-bg: #147e75;
   --color-sidebar-text: #ffffff;
   --color-sidebar-hover: #ffffff1c;
@@ -44,17 +45,19 @@
   --color-control-border: #8ba39e;
   --color-focus-ring: var(--color-mint);
   --shadow-panel: 0 1px 3px rgb(15 55 48 / .04);
-  /* Shared test-result palette. Change these five colors to update every result view. */
-  --color-result-ok: #0dd44c;
+  /* Shared result colors: OK/NG/P/NA match the user's selected chart palette. */
+  --color-result-ok: #018abe;
   --color-result-ok-text: #000000;
-  --color-result-ng: #b60202;
-  --color-result-ng-text: #ffffff;
-  --color-result-pending: #f8f835;
+  --color-result-ng: #e25b45;
+  --color-result-ng-text: #000000;
+  --color-result-pending: #ffc64f;
+  --color-result-fixed: #00c853;
+  --color-result-fixed-text: #17302e;
   --color-result-pending-text: #000000;
-  --color-result-not-run: #c0c0c0;
+  --color-result-not-run: #d1d3d4;
   --color-result-not-run-text: #333333;
-  --color-result-na: #7a7a7c;
-  --color-result-na-text: #000000;
+  --color-result-na: #666a70;
+  --color-result-na-text: #ffffff;
 }
 
 html { scrollbar-gutter: stable; scroll-padding-top:64px; }
@@ -85,7 +88,7 @@ body {
   min-width: 0;
   max-width: 100%;
   padding: 6px 8px;
-  font-size: var(--text-table);
+  font-size: var(--text-control);
   line-height: 1.5;
   color: #333333;
   background-color: #FFFFFF;
@@ -111,7 +114,7 @@ body {
   min-height: 36px;
   max-width: 100%;
   padding: 6px 10px;
-  font-size: var(--text-table);
+  font-size: var(--text-control);
   line-height: 1.5;
   font-weight: 500;
   border-radius: var(--radius-control);
@@ -148,7 +151,7 @@ body {
 .cat-btn:active:not(:disabled) { box-shadow:inset 0 1px 3px rgb(15 55 48 / .16); }
 
 @media (max-width: 640px) {
-  .cat-btn, .cat-input, .cat-select { min-height: 44px; font-size: var(--text-body); }
+  .cat-btn, .cat-input, .cat-select { min-height: 44px; font-size: var(--text-control); }
 }
 
 /* Shared form layouts also apply when a picker is embedded outside a form. */

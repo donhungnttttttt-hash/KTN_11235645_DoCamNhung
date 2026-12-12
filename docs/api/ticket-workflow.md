@@ -39,6 +39,8 @@ Thành viên active USER/PM được đọc và bình luận trong dự án; ADM
 
 ## API
 
+Ảnh người phụ trách (22/11/2026): phản hồi Ticket bổ sung `assigneeAvatarUrl` (nullable). URL chỉ có khi người nhận có ảnh, chứa membership và version hồ sơ; không trả email/điện thoại hay dữ liệu ảnh trong JSON. `GET /api/v1/projects/{projectId}/issues/{id}/assignee-avatar?membershipId=…` trả PNG với `Cache-Control: no-store, private` và `X-Content-Type-Options: nosniff`. Áp dụng cùng quyền đọc Ticket; 404 khi phiếu không thuộc dự án, đã xóa mềm, người nhận đã đổi hoặc chưa có ảnh. `v` trong URL giúp trình duyệt tải lại khi ảnh thay đổi. UI dùng avatar chữ viết tắt khi chưa có ảnh hoặc tải thất bại; tên và ảnh luôn theo người nhận đã lưu.
+
 Cookie session và CSRF cùng origin như API hiện tại. Guest không được thêm vào allowlist internal endpoints. Các lỗi giữ cấu trúc BusinessException hiện hành: 401 phiên, 403 quyền, 404 tài nguyên ngoài phạm vi, 409 xung đột/lưu trữ, 422 dữ liệu/người nhận/trạng thái không hợp lệ.
 
 | Endpoint | Mục đích |
