@@ -1,25 +1,25 @@
-# B?n giao code l?n system-design ? 12/12/2026
+# Source handover to system-design - 12 December 2026
 
-Ng??i d?ng y?u c?u ??y to?n b? code l?n nh?nh hi?n t?i. ?? commit 333 file trong commit `6b23c95db3fae1e7437e05b63e89c1fc4ad2e7d3` v? push th?nh c?ng l?n `origin/system-design`. ??i chi?u `git ls-remote` tr? ??ng commit n?y. Kh?ng merge v?o develop ho?c deploy.
+The user requested all current code to be pushed to the working branch. Commit `6b23c95db3fae1e7437e05b63e89c1fc4ad2e7d3` contains 333 changed files and was pushed to `origin/system-design`. A subsequent `git ls-remote` returned the same source commit. No merge to develop or deployment was performed.
 
-## N?i dung b?n giao
+## Included changes
 
-- Backend/frontend cho analytics theo ??t ki?m th?, bi?u ?? th?nh vi?n v? k?t qu? theo th?i gian, tr?ng th?i donut; c?c c?i ti?n giao di?n testing/Ticket.
-- Ph?n c?ng case, t?n ng??i nh?n tr?n danh s?ch file, th?ng b?o th?nh c?ng, nh?p ph?n c?ng n?i ti?p, l?c Tr?ng th?i v? n?t xu?t/t?i file.
-- Migration ti?p n?i, workbook ngu?n v? chu?n h?a, script chu?n b? workbook, m? s?n ph?m S+/SPP/S+ Classic; API, k? ho?ch, b?o c?o v? t?i li?u database.
-- C?p nh?t c?c fixture ki?m th? c? theo contract hi?n h?nh: caseLinks/openItems, v?ng Fixed, kh?a project FOR UPDATE, ki?m tra QA m? v? dependency session/transaction c?a MVC security tests. Kh?ng ??i code nghi?p v? ?? l?m c?c test n?y ??t.
+- Backend/frontend testing analytics scoped by test cycle, member comparisons, result trends, status donut and testing/Ticket UI refinements.
+- Case assignment summaries, success feedback, successive assignment entry, status column filtering and downloads on the file list.
+- Follow-up migrations, original/prepared workbooks, workbook preparation script, S+/SPP/S+ Classic product codes, API contracts, plans, reviews and database documentation.
+- Regression fixtures updated for the current caseLinks/openItems contract, Fixed result cycle, project FOR UPDATE lock, open-QA query and MVC session/transaction dependencies. Application behavior was not changed to make these test updates pass.
 
-## Ki?m ch?ng tr??c push
+## Verification
 
-- Frontend: `npm test -- --reporter=dot`: **172 file, 1.521 test PASS**. L??t ??u c? 5 test ch?a ??ng b? contract; sau s?a ?? ch?y l?i to?n b? v? ??t.
-- Backend: ch?n 111 l?p unit/MVC kh?ng d?ng native database/Testcontainers. L??t ??u 799 test c? 3 failure, 9 error v? 5 skip. Sau ??ng b? fixture k?t qu? v? dependency transaction, ch?y l?i to?n b? nh?m: 0 failure, 8 error do thi?u mock CurrentSessionIdentity trong 4 l?p MVC. B? sung mock theo c?c MVC test hi?n c?; ch?y l?i ??ng 4 l?p: **8 PASS, 0 failure/error/skip**. T?ng h?p k?t qu? m?i nh?t: **794 PASS, 5 skip**, kh?ng c?n failure/error trong nh?m ?? ch?y. Kh?ng m? t? l??t 799 test tr??c s?a cu?i l? BUILD SUCCESS.
-- 5 skip c? ?i?u ki?n g?m 3 test k?t n?i AI th?t v? 2 l?p sinh fixture browser. Kh?ng b?t ch?ng trong t?c v? push.
-- `npm run build`: PASS; c?n c?nh b?o chunk l?n h?n 500 kB v? c?nh b?o act trong m?t s? test frontend.
-- `git diff --cached --check`: PASS. ?? r? 296 file v?n b?n trong index b?ng m?u private key/token/credential URL; kh?ng c? m?u b? g?n c?. Index kh?ng ch?a .env, node_modules ho?c var.
-- Kh?ng ch?y ki?m th? t?ch h?p ghi/x?a tr?n MySQL ?ang d?ng; kh?ng ?o coverage m?i. Ki?m ch?ng Chrome/API/database c?a t?ng t?nh n?ng ???c gi? trong b?o c?o t??ng ?ng.
+- Frontend: `npm test -- --reporter=dot`: **172 files, 1,521 tests PASS**. The first run found 5 stale-contract failures; the entire frontend suite passed after updating those fixtures.
+- Backend: selected 111 unit/MVC classes without native-database or Testcontainers requirements. The initial 799-test run had 3 failures, 9 errors and 5 skips. After updating result fixtures and the transaction dependency, the repeated 799-test run had 0 failures, 8 errors and 5 skips. The remaining errors were missing CurrentSessionIdentity mocks in four MVC classes. After adding those mocks, rerunning these four classes returned **8 PASS, 0 failures/errors/skips**. Latest combined results: **794 PASS, 5 conditional skips**, with no unresolved failures/errors in the selected group. The earlier 799-test run is not reported as BUILD SUCCESS.
+- Conditional skips: three live AI connection tests and two browser fixture generators. They were not enabled for this push.
+- `npm run build`: PASS. Existing warnings remain for a frontend chunk over 500 kB and act warnings in some frontend tests.
+- `git diff --cached --check`: PASS. Scanned 296 staged text files for private-key/token/credential-URL patterns, with no matches. The index contained no .env, node_modules or var paths.
+- No destructive integration tests ran against the database in use. No new coverage measurement. Feature-specific Chrome/API/database evidence remains in the corresponding review reports.
 
-## Ph?m vi gi? local
+## Local-only files
 
-Dependency, c?u h?nh b? m?t, log/build, backup database, profile Chrome, b?n nh?p v? file t?m trong var gi? tr?n m?y. To?n b? file ngu?n ngo?i var ?? ???c ??a v?o commit. C?c ghi ch? ?ch?a commit/push? trong b?o c?o c? l? tr?ng th?i l?ch s? t?i th?i ?i?m ki?m tra; b?n ghi n?y x?c nh?n vi?c b?n giao source hi?n t?i.
+Dependencies, secrets, logs/build outputs, database backups, Chrome profiles and temporary var artifacts remain local. All source files outside var were included. Statements saying not committed/pushed in earlier reports describe their historical state; this handover records publication of the current source.
 
-Skill d?ng: git-workflow-and-versioning, systematic-debugging v? verification-before-completion. Kh?ng c? c?ng vi?c code b?t bu?c c?n l?i trong y?u c?u push n?y.
+Skills: git-workflow-and-versioning, systematic-debugging and verification-before-completion. No required source work remains for this push request.
