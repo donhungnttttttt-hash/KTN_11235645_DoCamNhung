@@ -1,6 +1,39 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
+  "aiConnectionGuide20261213": {
+    "status": "DONE",
+    "scope": "Vietnamese Caheo setup guide with simplified first page and no alternative-provider appendix",
+    "artifacts": ["docs/uat/Huong-dan-ket-noi-AI-TMS-co-anh.pdf", "docs/uat/Huong-dan-ket-noi-AI-TMS.txt"],
+    "verification": "PM on 5173, system API metadata available, gpt-5.6-luna selected, project and feature selected, send enabled. Reviewed all four pages, seven annotated figures and matching TXT. Verified the three full-screen figures embedded in the PDF match the redacted RGB renders pixel for pixel, with no attachments or transparency masks. The successful call is from the supplied dashboard. No live inference, OAuth, AI report generation or settings changes.",
+    "skills": ["openai-docs"],
+    "coverage": "NOT_MEASURED",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "mainFlowVerification20261213": {
+    "status": "DONE",
+    "scope": "LOGIN-01 main workflow only. Browser on 5173 with isolated API 8081. Login defect and application fix are scenario inputs.",
+    "report": "docs/uat/Huong-dan-luong-chinh-TMS.txt",
+    "artifacts": ["docs/uat/TMS-LOGIN-01.zip", "docs/uat/Luong-chinh-TMS.mp4", "docs/uat/Luong-chinh-TMS.srt", "docs/uat/Anh-LOGIN-01", "docs/uat/luong-chinh-test-cases.xlsx", "docs/uat/Ket-qua-LOGIN-01.xlsx", "docs/uat/Bao-cao-LOGIN-01.md"],
+    "verification": "UI and API checks passed. 3 imports, Tester owns file and claims rows 1–3. 2 OK and 1 NG. LOGIN-01-1 passed from PM to Dev. PROCESSED awaiting verification with TC02 NG. Tester saved OK on v1.1 and confirmed FIXED. 3 OK, 0 NG, 0 open Bugs. Verified original file bytes, exported rows, report, 57 marked steps and 63 ZIP entries.",
+    "skills": ["verification-loop", "computer-use"],
+    "coverage": "NOT_MEASURED",
+    "remainingRequiredWork": [],
+    "committed": false,
+    "pushed": false
+  },
+  "localBackendMigrationRecovery20261212": {
+    "status": "DONE",
+    "cause": "Remote renamed the already-applied QA migration V47 to V48; local V48 attempt failed on existing DDL and stale V47 SQL remained in target/classes",
+    "recovery": "Verified identical source/checksum and complete schema; backed up native database; transactionally reconciled only the known renamed history entry and failed duplicate; preserved original success metadata and removed the exact stale build resource",
+    "verification": "8 helper guard checks and 2 MySQL temporary-table transaction checks PASS; all102 business tables unchanged during history reconciliation; startup applied V49/V50/V52/V53; health/system status UP,50 successful migrations;100 original tables preserve data after startup,2 dashboard snapshot tables refreshed by the existing scheduler",
+    "runtime": "Verified UP at127.0.0.1:8080/PID28892, then stopped at the user's explicit request on2026-12-12 so they can run it themselves; port8080 free; native MySQL3307/V53 unchanged",
+    "limitations": "No full application regression/browser/UAT or new coverage measurement; backup excludes session rows; no application source changes",
+    "report": "docs/reviews/2026-12-12-local-backend-migration-recovery.md",
+    "commitPush": false
+  },
   "sourcePush20261212": {
     "status": "DONE",
     "branch": "system-design",

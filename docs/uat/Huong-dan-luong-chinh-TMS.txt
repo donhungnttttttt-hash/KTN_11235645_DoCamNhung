@@ -1,0 +1,187 @@
+﻿TMS  |  TỪ LÚC NHẬN DỰ ÁN ĐẾN LÚC BÀN GIAO KẾT QUẢ
+Dự án LOGIN-01 • Đăng nhập khách hàng • Đợt 01 - Đăng nhập
+Ngày kiểm tra 13/12/2026
+
+TMS GIÚP NHÓM LÀM GÌ?
+
+Khách hàng cần chức năng đăng nhập. Khi Dev báo đã viết xong, PM cần biết
+ai sẽ kiểm tra, còn lỗi nào, ai chịu trách nhiệm sửa và bản nào đã đạt.
+TMS là ứng dụng web giúp cả nhóm theo dõi các việc đó trên cùng một dự án.
+
+Trong ví dụ này, một trong ba tình huống không đạt. Hãy theo dõi TC02 từ
+dòng Excel ban đầu, qua Ticket LOGIN-01-1, đến lúc có kết quả trên bản sửa.
+Đó là cách lần ngược từ báo cáo của PM về bằng chứng của từng người.
+
+CÁCH DÙNG BỘ HƯỚNG DẪN
+
+• Mở video Luong-chinh-TMS.mp4. Số ở khung đỏ trùng với tên ảnh trong
+  thư mục Anh-LOGIN-01. BẤM chỉ nút cần chọn, NHẬP chỉ nơi điền dữ liệu,
+  KIỂM TRA chỉ nội dung cần đối chiếu. Có phụ đề rời Luong-chinh-TMS.srt.
+• Đầu vào là luong-chinh-test-cases.xlsx. Dùng file này để nhập lần đầu.
+• Mở http://127.0.0.1:5173/ khi ứng dụng đang chạy. Khi đổi người thao tác,
+  đăng xuất rồi đăng nhập bằng tài khoản tương ứng và chọn lại đúng dự án.
+  Video lược bớt các lần đăng nhập lặp lại. Khi chạy lại, dùng dự án thử
+  có mã mới nếu LOGIN-01 đã tồn tại. Mã Ticket sẽ thay đổi theo dự án.
+• Tài khoản demo trong lần chạy này dùng mật khẩu mặc định @test1234.
+  Admin    admin               Tạo dự án, thêm thành viên
+  PM       syp.demo.pm         Tổ chức đợt, phân công, tổng hợp kết quả
+  Tester   syp.demo.tester01   Nhận case, ghi kết quả, báo lỗi, kiểm tra lại
+  Dev      syp.demo.dev        Nhận lỗi, xử lý và bàn giao bản sửa
+  Tester và Dev đều có thể hiện là “User thường” trong danh sách thành viên.
+
+PHẦN 1   NHẬN DỰ ÁN VÀ LẬP NHÓM                                  Ảnh 01–05
+
+1. PM thống nhất với khách hàng ba yêu cầu. Đăng nhập đúng sẽ vào tổng quan.
+   Sai mật khẩu phải bị chặn. Đăng xuất phải trở về màn hình đăng nhập.
+2. Admin đăng nhập, mở Dự án → Tạo dự án mới. Điền mã LOGIN-01 và tên
+   Đăng nhập khách hàng. Tìm syp.demo. trong Thành viên & người quản lý.
+   Chọn đúng PM, Tester và Dev nêu trên. Chỉ dùng Chọn tất cả nếu kết quả
+   lọc đúng ba người. Kiểm tra đã chọn 3 người, 1 PM rồi bấm Tạo dự án.
+3. Trong tình huống mẫu, Dev viết chức năng, tự kiểm tra và bàn giao v1.0
+   trên môi trường QA. PM nhận bản chạy được, tài khoản thử, yêu cầu và
+   bảng test case. Việc viết mã và thử đăng nhập diễn ra ngoài TMS.
+   TMS lưu công việc và kết quả mà các thành viên nhập vào.
+
+PHẦN 2   PM LẬP ĐỢT, NHẬP EXCEL VÀ GIAO FILE                       Ảnh 06–16
+
+4. PM chọn dự án Đăng nhập khách hàng → Bảng công việc → Quản lý kiểm thử.
+   Bấm Tạo Đợt kiểm thử. Điền “Đợt 01 - Đăng nhập”, Môi trường / server
+   là QA. Bấm Lưu Đợt kiểm thử và mở đợt vừa tạo.
+5. Trong Version, nhập v1.0 rồi bấm Thêm. Trong Môi trường, thêm QA.
+   Kiểm tra hai giá trị đã chọn. Chúng giúp phân biệt lần test đầu với
+   lần kiểm tra sau khi sửa.
+6. Bấm Thêm Testcase → chọn luong-chinh-test-cases.xlsx → Xem trước kết quả.
+   Đối chiếu sheet TestCases, ba tiêu đề và số liệu 3 dòng, 3 hợp lệ, 0 lỗi.
+   Bấm Xác nhận nhập (3 dòng hợp lệ). File xuất hiện với tiến độ 0/3.
+7. Tại cột Người phụ trách, bấm biểu tượng thành viên. Chọn Tester luồng chính
+   rồi Lưu người phụ trách. PM kiểm tra tên Tester trên dòng file.
+   Người này chịu trách nhiệm theo dõi file. Phần nhận từng dòng thực hiện
+   bằng chính tài khoản Tester ở bước kế tiếp.
+
+PHẦN 3   TESTER NHẬN VIỆC VÀ THỰC HIỆN                             Ảnh 17–25
+
+8. Tester vào cùng dự án, mở Quản lý kiểm thử → Đợt 01 - Đăng nhập →
+   luong-chinh-test-cases.xlsx. Bấm Phân công test case, nhập 1-3 tại
+   Phạm vi case rồi Lưu phân công. Đây là số thứ tự trong file.
+   Kiểm tra “Tester luồng chính (Bạn)” có Case 1-3 và thông báo thành công.
+   Bấm Đóng. Có thể dùng Lịch sử phân công để đối chiếu người nhận.
+9. Kiểm tra QA, v1.0 và ngày thực hiện. Đọc điều kiện, bước test và kết quả
+   mong đợi trước khi thao tác trên ứng dụng cần kiểm thử. Quay về TMS,
+   bấm nút tại cột Trạng thái đến khi hiện kết quả tương ứng. Đợi báo đã lưu.
+
+   TC01 • Đăng nhập hợp lệ
+   Dùng tài khoản thử đang hoạt động và mật khẩu đúng. Bấm Đăng nhập.
+   Mong đợi và kết quả mẫu đều là vào được trang tổng quan. Ghi OK.
+
+   TC02 • Đăng nhập sai mật khẩu
+   Trở về màn đăng nhập, dùng tài khoản đúng nhưng nhập sai mật khẩu.
+   Mong đợi có thông báo lỗi và người dùng vẫn ở màn đăng nhập.
+   Giả lập v1.0 vẫn vào được tổng quan cả 3 lần. Ghi NG và tạo Bug.
+
+   TC03 • Đăng xuất
+   Từ một phiên đăng nhập hợp lệ, bấm Đăng xuất. Mong đợi và kết quả
+   mẫu đều là quay về màn đăng nhập. Ghi OK.
+
+   Điểm cần đọc trên màn hình
+   Tiến độ 3/3 = đã thực hiện 100%. Chỉ 2/3 đạt = 66,7%. Vẫn còn TC02 NG.
+   Nút chuyển trạng thái theo vòng. Từ Unexecuted bấm một lần để đến OK,
+   bấm thêm lần nữa để đến NG. Mỗi lần bấm có thể xuất hiện trong lịch sử.
+
+PHẦN 4   TESTER BÁO LỖI VÀ PM GIAO DEV                           Ảnh 26–34
+
+10. Tại dòng 2, bấm Ticket → Tạo Ticket từ case. Giữ loại Bug và trạng thái
+    Chưa xử lý. Đối chiếu file, số case và bản v1.0 để người nhận tìm lại
+    được nơi phát hiện. Nhập tiêu đề “Vẫn vào được tổng quan khi sai mật khẩu”.
+11. Ghi các bước tái hiện của TC02, mong đợi bị chặn, thực tế vào tổng quan,
+    tần suất 3/3, QA, Chrome trên Windows. Chọn PM luồng chính và Lưu Ticket.
+    Đầu ra là LOGIN-01-1 liên kết với TC02. Lưu NG và tạo Ticket là hai thao tác.
+12. PM vào Bảng công việc → Bảng trạng thái, mở LOGIN-01-1 ở Chưa xử lý.
+    Kiểm tra mô tả và các bước tái hiện. Bấm Thay đổi trạng thái, ghi yêu cầu
+    tái hiện trên QA v1.0 và phản hồi phiên bản đã sửa. Trong Người phụ trách,
+    chọn Dev luồng chính → Đăng → kiểm tra tên người nhận → Xác nhận cập nhật.
+    Dev nhận xử lý cùng Ticket. Tester vẫn là người kiểm tra lại.
+
+
+PHẦN 5   DEV NHẬN LỖI, XỬ LÝ VÀ BÀN GIAO                          Ảnh 35–41
+
+13. Dev vào Bảng trạng thái → LOGIN-01-1. Đọc ghi chú PM, kiểm tra người
+    phụ trách, TC02, phiên bản v1.0, môi trường và tần suất tái hiện.
+    Dùng lại các bước của Tester để tái hiện trên ứng dụng cần kiểm thử.
+14. Bấm Thay đổi trạng thái. Ghi đã tái hiện trên QA v1.0, chọn Đang xử lý
+    rồi Đăng → Xác nhận cập nhật. PM có thể thấy Dev đã nhận việc.
+15. Trong tình huống mẫu, Dev sửa chức năng, tự thử lại với mật khẩu đúng
+    và sai rồi chuyển v1.1 lên QA. Trên TMS, Dev ghi rõ bản bàn giao và
+    nhờ Tester kiểm tra TC02. Bấm Đặt là đã xử lý → Đăng → Xác nhận cập nhật.
+    Mốc đối chiếu quan trọng ở đây là Đóng – Đã xử lý. TC02 vẫn là NG,
+    Ticket còn chờ xác nhận. Chưa được tính là Tester đã kiểm tra đạt.
+16. PM vào Quản lý kiểm thử → Đợt 01 - Đăng nhập. Bấm Version, nhập v1.1
+    rồi Thêm. Giữ nguyên đợt, file và Ticket để nối tiếp lịch sử.
+
+PHẦN 6   TESTER KIỂM TRA LẠI VÀ XÁC NHẬN BUG                       Ảnh 42–49
+
+17. Tester mở lại đúng file. Xác nhận đợt, môi trường QA, phiên bản v1.1
+    và ngày thực hiện. Đọc lại các bước ở TC02. Trong tình huống mẫu,
+    thử sai mật khẩu đã hiện thông báo lỗi và không vào được tổng quan.
+18. Tại dòng 2, bấm nút trạng thái cho đến OK. Từ NG, nút đi qua P, Fixed,
+    NA và Unexecuted rồi về OK. Đợi lưu xong. Hai dòng 1 và 3 vẫn ở v1.0.
+    Mở nút ba gạch dưới ID 2. Đối chiếu lần ghi NG trên v1.0 và lần cuối
+    OK trên v1.1. Các nấc trung gian trong lịch sử là do cách bấm nút.
+19. Đóng lịch sử. Trên TC02, mở Ticket → LOGIN-01-1 → Thay đổi trạng thái.
+    Ghi “Đã kiểm tra lại TC02 trên QA v1.1. Sai mật khẩu bị chặn đúng.”
+    Trong Lý do hoàn thành, chọn Đã sửa rồi Đăng → Xác nhận cập nhật.
+    Lưu kết quả case và xác nhận Bug là hai bước riêng.
+
+PHẦN 7   PM ĐỐI CHIẾU VÀ BÀN GIAO                                 Ảnh 50–57
+
+20. PM vào Bảng trạng thái và tìm LOGIN-01-1 tại Đóng – Đã sửa. Vào
+    Tổng hợp & Phân tích, chọn Phạm vi Đợt kiểm thử → Đợt 01 - Đăng nhập.
+    Tại Tiến độ test các đợt kiểm thử, bấm Chi tiết. Đối chiếu cả số đã
+    chạy, số đạt và trạng thái Bug trước khi kết luận.
+21. Trong Báo cáo Markdown, nhập tiêu đề, phạm vi, kết quả từng phiên bản,
+    mã Bug và kết quả kiểm tra lại. Bấm Lưu báo cáo → Tải bản đã lưu.
+22. Quay lại Quản lý kiểm thử, mở đợt. Bấm Xuất Excel tại dòng file để
+    lấy dữ liệu đã cập nhật. Nút Tải file gốc dùng khi cần mẫu ban đầu.
+
+KẾT QUẢ THỰC TẾ CỦA LẦN CHẠY 13/12/2026
+
+Mốc                     Kỳ vọng                         Kết quả
+Nhập Excel              3 hợp lệ, 0 lỗi, 0 đã chạy      Đạt
+Phân công               Tester phụ trách, nhận 1-3      Đạt
+Chạy trên QA v1.0       OK / NG / OK, đạt 66,67%        Đạt
+Báo lỗi                 1 Bug gắn TC02, PM giao Dev     Đạt
+Dev bàn giao            Đã xử lý, TC02 vẫn NG           Đạt
+Kiểm tra TC02 v1.1      OK, Ticket Đóng – Đã sửa        Đạt
+Tổng kết                3/3 OK, 0 NG, 0 Bug mở          Đạt
+
+File kết quả Ket-qua-LOGIN-01.xlsx giữ TC01 và TC03 ở v1.0, TC02 ở v1.1.
+Cột Ticket của TC02 vẫn có LOGIN-01-1 dù số Ticket chưa kết thúc là 0.
+Báo cáo của PM nằm trong Bao-cao-LOGIN-01.md. Kết luận chỉ áp dụng cho
+ba tình huống nêu trên. Riêng v1.1 chỉ kiểm tra lại TC02.
+
+CÁCH KIỂM CHỨNG
+Đã thao tác tự động trên giao diện TMS tại http://127.0.0.1:5173/ và
+đối chiếu dữ liệu qua API cùng file tải về. Phiên quay dùng backend
+kiểm thử riêng trên cổng 8081. Dự án trong video có thể không xuất hiện
+khi mở hệ thống thường ngày. Đây là bài kiểm tra quy trình quản lý trên
+TMS. Lỗi đăng nhập và hai phiên bản của ứng dụng khách hàng là giả lập.
+
+
+TRA CỨU NHANH THEO VIDEO
+
+Phút    Ảnh   Vai trò  Nội dung
+00:10    01    ADMIN    Lập dự án và chọn nhóm
+00:54    06    PM       Lập đợt kiểm thử
+01:19    10    PM       Chuẩn bị bản kiểm thử
+01:32    12    PM       Nhập test case từ Excel
+01:51    15    PM       Giao file cho Tester
+02:04    17    TESTER   Nhận phạm vi kiểm thử
+02:36    22    TESTER   Ghi kết quả trên v1.0
+03:04    26    TESTER   Báo lỗi từ TC02
+03:45    31    PM       Giao Bug cho Dev
+04:11    35    DEV      Nhận và kiểm tra lỗi
+04:31    38    DEV      Bàn giao bản sửa
+04:53    40    PM       Cập nhật phiên bản
+05:06    42    TESTER   Kiểm tra lại trên v1.1
+05:38    46    TESTER   Xác nhận đã sửa
+06:04    50    PM       Đối chiếu kết quả
+06:37    55    PM       Báo cáo và bàn giao

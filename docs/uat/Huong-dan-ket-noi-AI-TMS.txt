@@ -1,0 +1,83 @@
+﻿01 | Caheo AI và VS Code | Kết nối AI với TMS
+
+1. Lấy API Key trên Caheo
+Đăng nhập tại https://caheoai.com/vi để mua API. Nếu đã có khóa, chuyển sang bước 2.
+Chọn API Key & Model ở menu bên trái hoặc Tạo API Key trong phần Thiết lập tài khoản bên phải. Tạo khóa riêng cho TMS rồi sao chép khóa.
+
+2. Mở file cấu hình trong VS Code
+Mở thư mục dự án chứa Backend, Frontend và scripts. Trong Explorer, bấm .env.mysql.local ở khung đỏ phía dưới bên trái. File .env.mysql.example đang mở trong ảnh chỉ là file mẫu.
+
+02 | Cấu hình và khởi động | Bật AI trong TMS
+
+Điền khóa vào .env.mysql.local
+Giữ nguyên cấu hình MySQL. Cập nhật 5 dòng sau, mỗi biến chỉ xuất hiện một lần.
+
+TMS_OPENAI_ENABLED=true
+TMS_OPENAI_BASE_URL=https://caheoai.com/v1
+TMS_OPENAI_MODEL=gpt-5.6-luna
+TMS_OPENAI_TIMEOUT_SECONDS=30
+OPENAI_API_KEY=<KHOA_CAHEO_CUA_NHOM>
+
+Thay toàn bộ <KHOA_CAHEO_CUA_NHOM> bằng khóa thật rồi lưu file. Ví dụ sk-cho-xxxx… đã được che bớt. Không chia sẻ khóa đầy đủ.
+
+3. Khởi động lại để nhận cấu hình
+Nếu backend đang chạy, nhấn Ctrl+C trong terminal của backend. Chỉ chọn một cách để chạy lại.
+Cách 1. Mở PowerShell tại thư mục gốc của dự án và chạy lệnh sau.
+
+rtk proxy powershell -NoProfile -File scripts/Start-Backend.ps1
+
+Cách 2. Dùng Maven trong terminal tại thư mục Backend.
+
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+
+Nếu frontend chưa chạy, mở terminal khác tại thư mục Frontend và chạy
+
+npm run dev
+
+4. Mở Chat AI riêng
+Khi backend chạy ở cổng 8080 và frontend ở cổng 5173, mở http://127.0.0.1:5173/ rồi đăng nhập bằng tài khoản nội bộ có quyền xem dự án.
+
+Bấm bong bóng thoại ở góc trên bên phải.
+
+5. Chọn nguồn và model
+Hội thoại cũ giữ nguyên cấu hình. Bấm Mới, mở Cấu hình AI và chọn API của hệ thống trong Nguồn AI. Kiểm tra Model AI là gpt-5.6-luna.
+
+6. Đọc trạng thái
+“Đã cấu hình API · chưa xác nhận live” nghĩa là backend đã nhận khóa. Gửi câu hỏi ở trang 3 để kiểm tra kết nối.
+Bạn không cần nhập lại khóa trên web. Nút kiểm tra model dành cho ChatGPT cá nhân.
+
+03 | Kiểm tra kết nối | Gửi câu hỏi đầu tiên
+
+7. Chọn dữ liệu để hỏi
+Trong Chat AI riêng, bấm Phạm vi chat. Chọn một dự án demo mà bạn có quyền xem, sau đó chọn Đợt kiểm thử cho chat.
+Ảnh dùng “Demo thư viện kiểm thử” và “Dữ liệu cũ chưa phân đợt”. Trên máy khác, chọn dự án và đợt có dữ liệu tương ứng.
+Đọc lại tên ở đầu khung chat. Nếu để “Toàn bộ dự án được phép”, câu hỏi không còn giới hạn ở một đợt.
+
+8. Nhập và gửi
+Gõ vào ô Tin nhắn AI. Bấm nút máy bay giấy hoặc nhấn Enter để gửi. Shift+Enter dùng để xuống dòng.
+
+Câu hỏi mẫu
+Tóm tắt tiến độ đợt này. Có bao nhiêu case OK, NG và Bug còn mở?
+
+9. Xác nhận đã chạy được
+Sau khi gửi, chờ “AI đang trả lời…” chuyển thành câu trả lời có nội dung. Mở Nguồn đối chiếu nếu có. Vào Lịch sử và mở lại hội thoại để kiểm tra câu trả lời đã lưu.
+Đối chiếu số liệu với Tổng hợp & Phân tích của cùng đợt. Kết nối thành công và số liệu đúng là hai điều cần kiểm tra riêng.
+Ảnh trên dừng ở bước sẵn sàng gửi. Khi gửi thật, câu hỏi và ngữ cảnh do TMS chọn sẽ được chuyển tới nguồn AI đã chọn và có thể dùng hạn mức.
+
+04 | Kiểm tra kết quả | Từ câu trả lời đến báo cáo
+
+Đối chiếu lượt gọi trên Caheo
+Sau khi gửi câu hỏi, mở Tổng quan & Tài khoản trên Caheo. Trong Lượt gọi gần đây, tìm dòng khớp với thời gian gửi và model. Cột ngoài cùng bên phải trong ảnh hiển thị THÀNH CÔNG.
+
+10. Dùng AI để soạn báo cáo
+PM phụ trách hoặc Admin mở dự án đang hoạt động, chọn Tổng hợp & Phân tích. Chọn lại đúng đợt trong Phạm vi Đợt kiểm thử. Bộ lọc này độc lập với Phạm vi chat.
+Trong Báo cáo Markdown, chọn Báo cáo mới nếu cần. Kiểm tra nguồn AI và model, sau đó bấm Tạo gợi ý AI một lần. Nếu đã có bản soạn, chỉ bấm Đưa vào bản soạn khi muốn thay nội dung hiện tại.
+Kiểm tra số case, Bug và kết luận. Điền tiêu đề, sửa nội dung rồi bấm Lưu báo cáo. Mở lại báo cáo hoặc chọn Tải bản đã lưu để kiểm tra.
+Ví dụ, nếu đã chạy cả 3 case và có 2 OK, 1 NG thì tiến độ là 100% và tỷ lệ đạt là 66,7%.
+
+Khi chưa nhận được câu trả lời
+Không thấy nút chat. Về Tổng quan và kiểm tra bạn đang dùng tài khoản nội bộ.
+Sai model. Bấm Mới. Nếu vẫn sai, kiểm tra cấu hình ở trang 2 và profile local. Script ưu tiên biến của tiến trình, sau đó tới Windows User, cuối cùng là file local. Khởi động lại backend và tải lại trang.
+Nút Gửi mờ. Kiểm tra model, phạm vi chat, quyền xem dự án, nội dung nhập và yêu cầu đang chờ.
+Chưa rõ kết quả. Chọn Kiểm tra yêu cầu chat trước hoặc Kiểm tra gợi ý AI nếu có. Chỉ gửi lại khi biết lần trước đã thất bại.
+Lỗi quyền, hạn mức hoặc hết thời gian. Kiểm tra khóa, quyền dùng model và số dư. Nếu mạng chậm, thu hẹp phạm vi rồi thử lại. Backend cho phép thời gian chờ từ 1 đến 30 giây.
